@@ -1,5 +1,363 @@
-/* Fondations communes du site public : polices, palette et accessibilité. */
-@import url("../../public/css/global.css");
+/*
+  BOLINGO — feuille de style unique de l'espace de gestion.
+  Elle regroupe, dans leur ordre de chargement d'origine :
+  1. les fondations communes du site public (ex public/css/global.css, auparavant importée)
+  2. gestion.css     mise en page et composants de la gestion
+  3. navigation.css  menu et fiches avec details/summary et :target
+  4. rapports.css    couleurs et proportions des graphiques de la page Rapports
+  5. donnees.css     présentation des exemples fictifs
+  Les polices restent partagées avec le site public dans public/assets/fonts.
+*/
+
+/* ==========================================================================
+   1. FONDATIONS COMMUNES (ex public/css/global.css)
+   ========================================================================== */
+
+/* Bolingo — fondations partagées, sans dépendance ni JavaScript. */
+/*
+ * Polices locales : le navigateur charge Poppins depuis assets/fonts. Les trois blocs
+ * correspondent aux graisses normale (400), semi-grasse (600) et grasse (700). font-display: swap
+ * laisse le texte lisible pendant le chargement.
+ */
+@font-face {
+  font-family: Poppins;
+  src: url('../../public/assets/fonts/poppins-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('../../public/assets/fonts/poppins-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('../../public/assets/fonts/poppins-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/*
+ * Palette et valeurs communes. Une variable commence par deux tirets et se lit avec var(...).
+ * Modifier ces valeurs permet de changer l’identité visuelle sans retoucher chaque composant. Les
+ * variables --color-* sont des alias utilisés par le parcours de réservation.
+ */
+:root {
+  --blue: #0063ff;
+  --blue-dark: #004ccb;
+  --navy: #081d4a;
+  --muted: #526583;
+  --pale: #f2f8ff;
+  --border: #dce9f8;
+  --white: #fff;
+  --radius: 14px;
+  --shadow: 0 5px 20px #163c7310;
+  --color-primary: var(--blue);
+  --color-text: var(--navy);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--white);
+  --color-background: var(--pale);
+}
+
+/*
+ * Le sélecteur * vise tous les éléments. border-box inclut les bordures et espacements intérieurs
+ * dans la largeur annoncée : une carte à 100% ne déborde pas à cause de son padding.
+ */
+* {
+  box-sizing: border-box;
+}
+
+/*
+ * Déplacement doux vers les ancres (#mission, #contenu…). scroll-padding-top laisse un peu
+ * d’espace au-dessus de la cible ; la préférence de réduction des mouvements est traitée en fin
+ * de fichier.
+ */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+}
+
+/*
+ * Style de base hérité par les pages : suppression de la marge du navigateur, couleurs, police et
+ * hauteur des lignes. Les polices suivantes servent de secours si Poppins ne peut pas charger.
+ */
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--navy);
+  font-family: Poppins,'Segoe UI',Arial,sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
+/*
+ * Une image ne dépasse pas son conteneur. height: auto conserve ses proportions ; display: block
+ * retire le petit espace réservé aux lettres sous les images en ligne.
+ */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+ * Apparence des liens et de leur survol. Le soulignement au survol aide à identifier les zones
+ * cliquables ; le focus clavier est défini plus bas.
+ */
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/*
+ * Les contrôles de formulaire utilisent la même police que le texte. Sans font: inherit, certains
+ * navigateurs leur imposent une typographie différente.
+ */
+button,input,select,textarea {
+  font: inherit;
+}
+
+/*
+ * Retire uniquement la surbrillance tactile propre à WebKit. Cela ne remplace pas les états de
+ * focus clavier ni les styles de sélection.
+ */
+button,summary,a,input,select,textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Le curseur signale une action possible. Les éléments réellement désactivés dans le HTML
+ * reçoivent ensuite le curseur not-allowed ; le CSS seul ne désactive rien.
+ */
+button {
+  cursor: pointer;
+}
+
+button:disabled,input:disabled,select:disabled {
+  cursor: not-allowed;
+}
+
+/*
+ * Accessibilité clavier : un contour jaune repère le lien ou le champ actuellement sélectionné.
+ * outline ne modifie pas la place occupée par l’élément.
+ */
+:focus-visible {
+  outline: 3px solid #f0a800;
+  outline-offset: 4px;
+}
+
+/*
+ * Réinitialise les marges automatiques pour maîtriser les espacements. Les règles suivantes
+ * fixent la hiérarchie visuelle des titres ; h1/h2/h3 gardent leur sens sémantique dans le HTML.
+ */
+h1,h2,h3,p,figure {
+  margin: 0;
+}
+
+h1,h2,h3 {
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+/*
+ * clamp(minimum, valeur fluide, maximum) adapte la taille du titre à la fenêtre sans le rendre
+ * trop petit ni trop grand. vw représente un pourcentage de la largeur de la fenêtre.
+ */
+h1 {
+  font-size: clamp(30px,3.5vw,46px);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: clamp(25px,2.6vw,34px);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/*
+ * Le signe + vise un paragraphe placé immédiatement après un autre paragraphe. On espace ainsi le
+ * texte courant sans ajouter une marge avant tous les premiers paragraphes.
+ */
+p+p {
+  margin-top: 12px;
+}
+
+/* Garde une indentation commune aux listes à puces et aux listes numérotées. */
+ul,ol {
+  padding-left: 1.3rem;
+}
+
+/*
+ * Autorise les groupes de champs à rétrécir dans une grille, ce qui évite des débordements sur
+ * petit écran.
+ */
+fieldset {
+  min-width: 0;
+}
+
+/* Couleurs du texte lorsque le visiteur le sélectionne avec la souris ou le clavier. */
+::selection {
+  background: #cce2ff;
+  color: var(--navy);
+}
+
+/*
+ * Conteneur centré réutilisé partout : au maximum 1180px, avec 32px d’espace de chaque côté sur
+ * ordinateur. min() choisit la plus petite largeur ; margin-inline: auto centre horizontalement.
+ */
+.container {
+  width: min(1180px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+/*
+ * Classe utilitaire pour une information secondaire, avec une couleur moins forte que celle des
+ * titres.
+ */
+.muted {
+  color: var(--muted);
+}
+
+/*
+ * Petit libellé au-dessus d’un titre. Flexbox aligne le texte et son trait décoratif ; gap règle
+ * leur écart, text-transform affiche les capitales sans modifier le texte source.
+ */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/*
+ * Pseudo-élément décoratif : le trait est dessiné en CSS, sans balise supplémentaire.
+ * currentColor reprend la couleur du libellé.
+ */
+.eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Espacement commun sous certains titres de section. */
+.section-title {
+  margin-bottom: 10px;
+}
+
+/*
+ * Zone d’introduction des pages de catalogue : espacement en haut et limite de largeur pour que
+ * la description reste facile à lire.
+ */
+.page-heading {
+  padding-top: 44px;
+  margin-bottom: 30px;
+}
+
+.page-heading p {
+  margin-top: 12px;
+  max-width: 780px;
+  color: var(--muted);
+}
+
+/*
+ * Lien d’évitement : invisible en dehors de l’écran au repos, il apparaît au focus. Il permet à
+ * une personne utilisant le clavier de rejoindre directement <main id="contenu">.
+ */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 16px;
+  z-index: 10;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  transform: translateY(-180%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/*
+ * Texte disponible pour les lecteurs d’écran, mais visuellement masqué. Ne pas utiliser display:
+ * none ici : le texte doit rester accessible aux technologies d’assistance.
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+/*
+ * Lorsqu’un lien pointe vers un identifiant, la cible conserve un espace au-dessus pour éviter un
+ * titre collé au bord de la fenêtre.
+ */
+[id] {
+  scroll-margin-top: 28px;
+}
+
+/*
+ * Adaptation aux fenêtres de 700px ou moins : marges latérales ramenées à 18px, texte et
+ * introduction plus compacts. Ces règles remplacent uniquement les propriétés indiquées ; les
+ * autres styles restent actifs.
+ */
+@media(max-width:700px) {
+  .container {
+    width: calc(100% - 36px);
+  }
+  body {
+    font-size: 14px;
+  }
+  .page-heading {
+    padding-top: 28px;
+    margin-bottom: 24px;
+  }
+}
+
+/*
+ * Respect du réglage d’accessibilité du système : retire animations, transitions et défilement
+ * doux pour les personnes qui demandent moins de mouvements. !important garantit ici la priorité
+ * de cette préférence.
+ */
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,*::before,*::after {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+
+/* ==========================================================================
+   2. GESTION (ex gestion.css)
+   ========================================================================== */
+
 
 /* BOLINGO — espace du personnel en HTML/CSS. Fondations et polices publiques réutilisées. */
 html:has(.management),
@@ -2324,4 +2682,560 @@ html:has(.login-page) {
     width: 45px;
     height: 45px;
   }
+}
+
+/* ==========================================================================
+   3. NAVIGATION ET FICHES (ex navigation.css)
+   ========================================================================== */
+
+/* Comportements natifs de la version statique. Aucun script n’est nécessaire.
+   details/summary gère les ouvertures ; :target affiche la fiche visée par un lien. */
+
+.mobile-menu {
+  display: none;
+}
+.mobile-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  list-style: none;
+  border: 1px solid #dce7f8;
+  border-radius: 8px;
+}
+.mobile-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-menu nav {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(290px, calc(100vw - 34px));
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+  padding: 12px;
+  border-radius: 12px;
+  background: #0b2949;
+  box-shadow: 0 14px 35px #0b294930;
+}
+.mobile-menu nav a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 13px;
+  color: white;
+  border-radius: 8px;
+}
+.mobile-menu nav a:hover {
+  background: #173b5e;
+  text-decoration: none;
+}
+.mobile-menu nav a[aria-current="page"] {
+  background: #0758ee;
+}
+.record-details {
+  min-width: 0;
+}
+.record-details > .record-detail {
+  display: none;
+}
+.record-details > .default-detail {
+  display: block;
+}
+.record-details:has(> .record-detail:target) > .record-detail:not(:target) {
+  display: none;
+}
+.record-details > .record-detail:target {
+  display: block;
+}
+.record-detail {
+  scroll-margin-top: 20px;
+}
+.record-detail:target {
+  outline: 2px solid #b4ceff;
+  outline-offset: 3px;
+}
+.record-detail .form-grid {
+  grid-template-columns: 1fr;
+}
+.record-detail .detail-list dd {
+  overflow-wrap: anywhere;
+}
+.record-detail .detail-person {
+  flex-wrap: wrap;
+}
+
+/* Les fieldset restent hors form pendant la phase frontend : la touche Entrée
+   et les boutons désactivés ne peuvent envoyer aucune donnée. */
+.static-fields,
+.native-disclosure fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.native-disclosure {
+  border: 1px solid #dce7f8;
+  border-radius: 10px;
+  background: white;
+  margin-top: 16px;
+  min-width: 0;
+}
+.native-disclosure > summary {
+  cursor: pointer;
+  padding: 14px 18px;
+  font-weight: 600;
+  color: #0758ee;
+  border-radius: 10px;
+}
+.native-disclosure > summary:hover {
+  background: #f2f7ff;
+}
+.native-disclosure[open] {
+  padding: 0 18px 18px;
+}
+.native-disclosure[open] > summary {
+  margin: 0 -18px 14px;
+  border-bottom: 1px solid #e3ecfa;
+}
+.native-disclosure .field {
+  margin-bottom: 14px;
+}
+.native-disclosure .form-grid .field {
+  margin-bottom: 0;
+}
+.native-disclosure .form-actions {
+  flex-wrap: wrap;
+}
+.native-disclosure legend {
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+.native-disclosure p {
+  overflow-wrap: anywhere;
+}
+.btn:disabled {
+  cursor: not-allowed;
+}
+.field :disabled,
+.global-search input:disabled {
+  opacity: 1;
+  color: #637391;
+  cursor: not-allowed;
+}
+.field :disabled {
+  background: #f3f6fc;
+}
+.filter-note {
+  margin: -8px 0 20px;
+  font-size: 12px;
+  color: #526789;
+}
+.filters .filter-note {
+  margin: 0;
+}
+fieldset.filters {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.pending-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#en-attente + .record-details {
+  margin-top: 18px;
+}
+.prepared-addition {
+  margin-top: 20px;
+}
+.static-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+.static-slots li {
+  padding: 6px 10px;
+  border: 1px solid #dce7f8;
+  border-radius: 6px;
+  color: #0758ee;
+  background: #f2f7ff;
+}
+#page-content > .panel + .panel {
+  margin-top: 18px;
+}
+.record-details .panel + .panel {
+  margin-top: 0;
+}
+.static-fields .form-help {
+  margin-top: 14px;
+}
+
+@media (max-width: 1100px) {
+  .mobile-menu {
+    display: block;
+    position: relative;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 800px) {
+  .record-detail .detail-list > div {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .native-disclosure .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .native-disclosure .full-width {
+    grid-column: auto;
+  }
+  .native-disclosure .schedule-form-row {
+    grid-template-columns: 1fr;
+  }
+  .preview-bar {
+    font-size: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .topbar .global-search {
+    display: none;
+  }
+  .topbar-end {
+    margin-left: auto;
+  }
+  .profile-copy {
+    display: flex;
+  }
+  .profile-copy strong {
+    font-size: 10px;
+  }
+  .profile-copy small {
+    font-size: 9px;
+  }
+  .native-disclosure[open] {
+    padding: 0 12px 12px;
+  }
+  .native-disclosure[open] > summary {
+    margin: 0 -12px 12px;
+  }
+}
+@media print {
+  .native-disclosure,
+  .filter-note,
+  .static-fields {
+    display: none !important;
+  }
+  .record-detail:target {
+    outline: 0;
+  }
+  .report-method {
+    display: block;
+  }
+}
+
+/* ==========================================================================
+   4. RAPPORTS (ex rapports.css)
+   ========================================================================== */
+
+/* Statistiques entièrement fictives pour la maquette. Aucun calcul à l’ouverture. */
+.source-status-0 {
+  background: #0875ff;
+}
+.source-status-1 {
+  background: #ff930f;
+}
+.source-status-2 {
+  background: #00a984;
+}
+.source-status-3 {
+  background: #f33d59;
+}
+.source-status-4 {
+  background: #8662d9;
+}
+.source-status-donut {
+  background: conic-gradient(
+    #0875ff 0% 33.3333%,
+    #ff930f 33.3333% 66.6667%,
+    #00a984 66.6667% 66.6667%,
+    #f33d59 66.6667% 100%,
+    #8662d9 100% 100%
+  );
+}
+.report-bar-track > .source-specialty-0 {
+  width: 33.333%;
+}
+.report-bar-track > .source-specialty-1 {
+  width: 33.333%;
+}
+.report-bar-track > .source-specialty-2 {
+  width: 33.333%;
+}
+.month-bar-space > .source-month-0 {
+  height: 100%;
+}
+
+/* ==========================================================================
+   5. DONNÉES FICTIVES (ex donnees.css)
+   ========================================================================== */
+
+/* Présentation des exemples fictifs et des actions à raccorder.
+   Les valeurs sont écrites dans le HTML : aucune lecture d’Excel à l’ouverture. */
+.data-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.source-note {
+  margin: 14px 0 20px;
+  color: #506385;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.cell-note {
+  display: block;
+  font-size: 10px;
+  color: #657694;
+  margin-top: 4px;
+}
+.badge-purple {
+  color: #6940af;
+  background: #eee7fc;
+}
+.record-detail input[readonly] {
+  background: #f5f7fc;
+}
+.source-months {
+  margin: 18px 0;
+}
+.source-months .month-chart {
+  overflow-x: auto;
+  justify-content: space-between;
+  padding-bottom: 12px;
+}
+.source-months .month-column {
+  min-width: 52px;
+}
+.source-months .month-column > span:last-child {
+  font-size: 10px;
+}
+.report-bars > li {
+  grid-template-columns: minmax(100px, 1.3fr) minmax(50px, 1fr) 44px 58px;
+}
+.report-bars {
+  gap: 16px;
+}
+.source-status-donut strong {
+  font-size: 24px;
+}
+.report-status-content {
+  flex-wrap: wrap;
+}
+.report-legend {
+  min-width: 235px;
+}
+.report-capacity-grid {
+  margin-top: 18px;
+}
+.filters .filter-note {
+  flex-basis: 100%;
+}
+.filters label.field {
+  margin: 0;
+}
+@media (max-width: 800px) {
+  .data-toolbar .btn {
+    flex: 1 1 180px;
+  }
+  .source-note {
+    font-size: 11px;
+  }
+  .report-bars > li {
+    grid-template-columns: minmax(85px, 1.4fr) minmax(30px, 1fr) 38px 52px;
+    gap: 8px;
+  }
+  .report-bars > li,
+  .report-specialty-name {
+    font-size: 11px;
+  }
+  .report-legend {
+    min-width: 0;
+    width: 100%;
+  }
+  .record-detail .form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  /* Impression de la maquette : masquer les actions. */
+  .data-toolbar,
+  .screen-only {
+    display: none !important;
+  }
+  .patient-register .table-wrap {
+    overflow: visible;
+    max-height: none;
+  }
+  .patient-register thead {
+    display: table-header-group;
+  }
+  .patient-register .data-table th,
+  .patient-register tr {
+    break-inside: avoid;
+  }
+  .source-months .month-chart {
+    overflow: visible;
+  }
+  .management-heading::after {
+    content: "BOLINGO — Clinique Médicale";
+  }
+}
+
+/* ==========================================================================
+   MICRO-INTERACTIONS DES BOUTONS
+   ========================================================================== */
+
+/*
+ * Boutons plus vivants, en CSS uniquement :
+ * - au survol (souris), le bouton se soulève légèrement et s’illumine d’un halo coloré ;
+ * - un reflet lumineux (pseudo-élément ::after) traverse les boutons pleins ;
+ * - au toucher ou au clic (:active), il s’enfonce et le halo s’élargit, ce qui donne un retour
+ *   visible aussi sur tablette et téléphone ;
+ * - au clavier (:focus-visible), un anneau bleu net signale le bouton actif.
+ * Les sélecteurs commencent par body pour passer devant la règle « .management button
+ * { transition: none } » plus haut dans le fichier. @media (hover: hover) réserve le
+ * soulèvement aux appareils avec souris. La préférence « moins d’animations » (début du
+ * fichier) coupe les transitions : les couleurs changent alors sans mouvement.
+ */
+body .btn,
+body .icon-btn,
+body .text-button,
+body .pagination button,
+body .actions-popover button {
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease,
+    box-shadow .25s ease, transform .2s cubic-bezier(.2,.8,.2,1), filter .2s ease;
+}
+
+body .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+body .btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+body .btn-outline::after,
+body .btn:not(.btn-primary):not(.btn-success):not(.btn-danger)::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(0,99,255,.1) 50%, transparent 70%);
+}
+
+body .btn-danger::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(232,35,63,.1) 50%, transparent 70%);
+}
+
+@media (hover: hover) {
+  body .btn:not(:disabled):hover {
+    filter: none;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0,99,255,.16), 0 0 0 4px rgba(0,99,255,.08);
+  }
+  body .btn:not(:disabled):hover::after {
+    transform: translateX(120%);
+    transition: transform .7s ease;
+  }
+  body .btn-primary:not(:disabled):hover {
+    background: #004ccb;
+    border-color: #004ccb;
+    box-shadow: 0 10px 24px rgba(7,91,255,.32), 0 0 0 4px rgba(7,91,255,.12);
+  }
+  body .btn-success:not(:disabled):hover {
+    background: #008f6e;
+    border-color: #008f6e;
+    box-shadow: 0 10px 24px rgba(0,167,128,.3), 0 0 0 4px rgba(0,167,128,.12);
+  }
+  body .btn-danger:not(:disabled):hover {
+    background: #ffeef0;
+    box-shadow: 0 8px 20px rgba(232,35,63,.16), 0 0 0 4px rgba(232,35,63,.08);
+  }
+  body .btn-outline:not(:disabled):hover {
+    background: #f2f7ff;
+    border-color: #0063ff;
+  }
+  body .icon-btn:not(:disabled):hover {
+    border-color: #9cbcf6;
+    color: #0063ff;
+    box-shadow: 0 0 0 4px rgba(0,99,255,.08);
+  }
+  body .pagination button:not(:disabled):hover {
+    border-color: #9cbcf6;
+    color: #0063ff;
+    transform: translateY(-1px);
+  }
+  body .text-button:hover {
+    color: #004ccb;
+  }
+}
+
+body .btn:not(:disabled):active {
+  transform: translateY(0) scale(.97);
+  transition-duration: .08s;
+  box-shadow: 0 0 0 6px rgba(0,99,255,.14);
+}
+
+body .btn-primary:not(:disabled):active {
+  background: #004ccb;
+  box-shadow: 0 3px 10px rgba(7,91,255,.3), 0 0 0 6px rgba(7,91,255,.2);
+}
+
+body .btn-success:not(:disabled):active {
+  background: #008f6e;
+  box-shadow: 0 0 0 6px rgba(0,167,128,.2);
+}
+
+body .btn-danger:not(:disabled):active {
+  box-shadow: 0 0 0 6px rgba(232,35,63,.16);
+}
+
+body .icon-btn:not(:disabled):active,
+body .pagination button:not(:disabled):active {
+  transform: scale(.92);
+  transition-duration: .08s;
+  background: #e3efff;
+  box-shadow: 0 0 0 5px rgba(0,99,255,.14);
+}
+
+body .actions-popover button:active {
+  background: #e3efff;
+}
+
+body .text-button:active {
+  transform: scale(.97);
+}
+
+body .btn:focus-visible,
+body .icon-btn:focus-visible,
+body .pagination button:focus-visible,
+body .text-button:focus-visible {
+  outline: 3px solid #0063ff;
+  outline-offset: 3px;
+}
+
+body .btn:disabled::after {
+  display: none;
 }

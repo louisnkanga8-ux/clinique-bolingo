@@ -1,10 +1,10 @@
 # BOLINGO — Maquette de gestion HTML/CSS
 
-Ouvrir [html/index.html](html/index.html) directement dans un navigateur. Aucun serveur, JavaScript ou PHP n’est nécessaire à cette étape.
+Ouvrir [html/accueil.html](html/accueil.html) directement dans un navigateur. Aucun serveur, JavaScript ou PHP n’est nécessaire à cette étape.
 
 ## Contenu et organisation
 
-Les neuf pages sont dans `html/` : tableau de bord, rendez-vous, patients, médecins, spécialités, salles, rapports, paramètres et connexion. Les feuilles de style sont dans `css/` et les ressources communes dans `../public/assets/`.
+Les neuf pages sont dans `html/` : tableau de bord, rendez-vous, patients, médecins, spécialités, salles, rapports, paramètres et connexion. La feuille de style unique est `css/gestion.css` et les ressources communes dans `../public/assets/`.
 
 Excel sert uniquement de référence à la structure des champs. Les dossiers du classeur ne sont plus copiés dans les pages. Quelques exemples fictifs, utilisés uniquement pour présenter les pages, montrent le rendu : 3 patients, 3 médecins, 2 salles et 3 rendez-vous. Les chiffres des rapports sont eux aussi fictifs.
 
@@ -18,10 +18,6 @@ Les noms de champs sont documentés dans [DONNEES.md](DONNEES.md), ainsi que le 
 
 ## Vérification
 
-Contrôler les liens, les ancres, les libellés et l’absence de script ou de formulaire soumis. Vérifier que les identifiants de dossiers affichés sont tous fictifs. Les captures de versions précédentes sont historiques et ne prouvent pas le rendu actuel.
-
-Aucun commit ni déploiement effectué.
-
-Contrôle statique de cette correction : neuf pages, 293 références locales et 236 champs vérifiés sans défaut. Aucun identifiant de dossier source ni lien vers l’ancien registre/PDF ne subsiste dans le HTML. Classeur source inchangé (empreinte vérifiée). Le rendu navigateur de cette correction n’a pas été revérifié.
+Contrôler les liens, les ancres, les libellés et l’absence de script ou de formulaire soumis. Vérifier que les identifiants de dossiers affichés sont tous fictifs. Examiner le rendu actuel dans un navigateur sur ordinateur et téléphone après chaque modification.
 
 Présentation du 30 octobre 2026 : les bandeaux de maquette et les explications techniques sont retirés des pages visibles. Les données restent fictives et les actions nécessitant le backend restent désactivées. Les limites sont documentées ici, sans encombrer les écrans.
