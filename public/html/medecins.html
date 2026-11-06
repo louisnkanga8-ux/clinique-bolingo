@@ -20,14 +20,10 @@
     <link rel="icon" href="../assets/icons/logo.svg" type="image/svg+xml">
     <title>Nos médecins — Bolingo</title>
     <!--
-      Ordre de la cascade : global.css pose les bases ; components.css fournit les éléments
-      communs ; les feuilles suivantes précisent cette page. Le paramètre ?v=... demande la
-      version récente au navigateur.
+      Feuille de style unique du site public : fondations, composants communs et sections
+      propres à chaque page, regroupés dans un seul fichier.
     -->
-    <link rel="stylesheet" href="../css/global.css?v=20261028-images">
-    <link rel="stylesheet" href="../css/components.css?v=20261028-images">
-    <link rel="stylesheet" href="../css/pages.css?v=20261028-images">
-    <link rel="stylesheet" href="../css/catalogue.css?v=20261028-images">
+    <link rel="stylesheet" href="../css/site.css">
   </head>
   <body>
     <!--
@@ -55,6 +51,15 @@
           </span>
         </a>
         <!--
+          Menu burger sans JavaScript, visible seulement sur mobile et tablette : la case à
+          cocher garde l'état ouvert ou fermé, le label dessine les trois traits. Sur PC, les
+          deux sont masqués et la navigation reste en ligne.
+        -->
+        <input class="menu-toggle" type="checkbox" id="menu-toggle" aria-label="Menu de navigation">
+        <label class="menu-button" for="menu-toggle" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </label>
+        <!--
           Navigation sémantique : aria-current="page" désigne uniquement la rubrique en
           cours. Les chemins sont relatifs au fichier présent : les cinq pages publiques se
           trouvent dans le même dossier.
@@ -67,10 +72,10 @@
           <a href="contact.html">Contact</a>
         </nav>
         <!--
-          Ce lien ouvre rendez-vous/index.html : il navigue vers le parcours sans créer ni
+          Ce lien ouvre rendez-vous.html : il navigue vers le parcours sans créer ni
           enregistrer de rendez-vous.
         -->
-        <a class="button button-primary header-cta" href="rendez-vous/index.html">
+        <a class="button button-primary header-cta" href="rendez-vous.html">
           <img class="icon" src="../assets/icons/calendar.svg" alt="" width="19" height="19">Prendre rendez-vous</a>
       </div>
     </header>

@@ -1,0 +1,4829 @@
+/*
+  BOLINGO — feuille de style unique du site public.
+  Elle regroupe, dans leur ordre de chargement d'origine, les anciennes feuilles :
+  1. global.css       fondations communes (polices, couleurs, accessibilité)
+  2. components.css   en-tête, pied de page, boutons et autres éléments partagés
+  3. pages.css        Accueil et À propos
+  4. catalogue.css    Médecins et Services
+  5. contact.css      Contact
+  6. reservation.css  parcours de prise de rendez-vous
+  Seule différence avec les feuilles séparées : les règles .doctor-specialty du catalogue et
+  du parcours sont limitées à leur page avec :where(), qui n'ajoute aucune spécificité.
+*/
+
+/* ==========================================================================
+   1. FONDATIONS (ex global.css)
+   ========================================================================== */
+
+/* Bolingo — fondations partagées, sans dépendance ni JavaScript. */
+/*
+ * Polices locales : le navigateur charge Poppins depuis assets/fonts. Les trois blocs
+ * correspondent aux graisses normale (400), semi-grasse (600) et grasse (700). font-display: swap
+ * laisse le texte lisible pendant le chargement.
+ */
+@font-face {
+  font-family: Poppins;
+  src: url('../assets/fonts/poppins-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('../assets/fonts/poppins-semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('../assets/fonts/poppins-bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/*
+ * Palette et valeurs communes. Une variable commence par deux tirets et se lit avec var(...).
+ * Modifier ces valeurs permet de changer l’identité visuelle sans retoucher chaque composant. Les
+ * variables --color-* sont des alias utilisés par le parcours de réservation.
+ */
+:root {
+  --blue: #0063ff;
+  --blue-dark: #004ccb;
+  --navy: #081d4a;
+  --muted: #526583;
+  --pale: #f2f8ff;
+  --border: #dce9f8;
+  --white: #fff;
+  --radius: 14px;
+  --shadow: 0 5px 20px #163c7310;
+  --color-primary: var(--blue);
+  --color-text: var(--navy);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--white);
+  --color-background: var(--pale);
+}
+
+/*
+ * Le sélecteur * vise tous les éléments. border-box inclut les bordures et espacements intérieurs
+ * dans la largeur annoncée : une carte à 100% ne déborde pas à cause de son padding.
+ */
+* {
+  box-sizing: border-box;
+}
+
+/*
+ * Déplacement doux vers les ancres (#mission, #contenu…). scroll-padding-top laisse la place de
+ * l’en-tête fixe au-dessus de la cible ; la préférence de réduction des mouvements est traitée en fin
+ * de fichier.
+ */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+/*
+ * Style de base hérité par les pages : suppression de la marge du navigateur, couleurs, police et
+ * hauteur des lignes. Les polices suivantes servent de secours si Poppins ne peut pas charger.
+ */
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--navy);
+  font-family: Poppins,'Segoe UI',Arial,sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-text-size-adjust: 100%;
+}
+
+/*
+ * Une image ne dépasse pas son conteneur. height: auto conserve ses proportions ; display: block
+ * retire le petit espace réservé aux lettres sous les images en ligne.
+ */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+ * Apparence des liens et de leur survol. Le soulignement au survol aide à identifier les zones
+ * cliquables ; le focus clavier est défini plus bas.
+ */
+a {
+  color: var(--blue);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/*
+ * Les contrôles de formulaire utilisent la même police que le texte. Sans font: inherit, certains
+ * navigateurs leur imposent une typographie différente.
+ */
+button,input,select,textarea {
+  font: inherit;
+}
+
+/*
+ * Retire uniquement la surbrillance tactile propre à WebKit. Cela ne remplace pas les états de
+ * focus clavier ni les styles de sélection.
+ */
+button,summary,a,input,select,textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Le curseur signale une action possible. Les éléments réellement désactivés dans le HTML
+ * reçoivent ensuite le curseur not-allowed ; le CSS seul ne désactive rien.
+ */
+button {
+  cursor: pointer;
+}
+
+button:disabled,input:disabled,select:disabled {
+  cursor: not-allowed;
+}
+
+/*
+ * Accessibilité clavier : un contour jaune repère le lien ou le champ actuellement sélectionné.
+ * outline ne modifie pas la place occupée par l’élément.
+ */
+:focus-visible {
+  outline: 3px solid #f0a800;
+  outline-offset: 4px;
+}
+
+/*
+ * Réinitialise les marges automatiques pour maîtriser les espacements. Les règles suivantes
+ * fixent la hiérarchie visuelle des titres ; h1/h2/h3 gardent leur sens sémantique dans le HTML.
+ */
+h1,h2,h3,p,figure {
+  margin: 0;
+}
+
+h1,h2,h3 {
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+/*
+ * clamp(minimum, valeur fluide, maximum) adapte la taille du titre à la fenêtre sans le rendre
+ * trop petit ni trop grand. vw représente un pourcentage de la largeur de la fenêtre.
+ */
+h1 {
+  font-size: clamp(30px,3.5vw,46px);
+  font-weight: 700;
+}
+
+h2 {
+  font-size: clamp(25px,2.6vw,34px);
+  font-weight: 600;
+}
+
+h3 {
+  font-size: 19px;
+  font-weight: 600;
+}
+
+/*
+ * Le signe + vise un paragraphe placé immédiatement après un autre paragraphe. On espace ainsi le
+ * texte courant sans ajouter une marge avant tous les premiers paragraphes.
+ */
+p+p {
+  margin-top: 12px;
+}
+
+/* Garde une indentation commune aux listes à puces et aux listes numérotées. */
+ul,ol {
+  padding-left: 1.3rem;
+}
+
+/*
+ * Autorise les groupes de champs à rétrécir dans une grille, ce qui évite des débordements sur
+ * petit écran.
+ */
+fieldset {
+  min-width: 0;
+}
+
+/* Couleurs du texte lorsque le visiteur le sélectionne avec la souris ou le clavier. */
+::selection {
+  background: #cce2ff;
+  color: var(--navy);
+}
+
+/*
+ * Conteneur centré réutilisé partout : au maximum 1180px, avec 32px d’espace de chaque côté sur
+ * ordinateur. min() choisit la plus petite largeur ; margin-inline: auto centre horizontalement.
+ */
+.container {
+  width: min(1180px,calc(100% - 64px));
+  margin-inline: auto;
+}
+
+/*
+ * Classe utilitaire pour une information secondaire, avec une couleur moins forte que celle des
+ * titres.
+ */
+.muted {
+  color: var(--muted);
+}
+
+/*
+ * Petit libellé au-dessus d’un titre. Flexbox aligne le texte et son trait décoratif ; gap règle
+ * leur écart, text-transform affiche les capitales sans modifier le texte source.
+ */
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--blue);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+/*
+ * Pseudo-élément décoratif : le trait est dessiné en CSS, sans balise supplémentaire.
+ * currentColor reprend la couleur du libellé.
+ */
+.eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+
+/* Espacement commun sous certains titres de section. */
+.section-title {
+  margin-bottom: 10px;
+}
+
+/*
+ * Zone d’introduction des pages de catalogue : espacement en haut et limite de largeur pour que
+ * la description reste facile à lire.
+ */
+.page-heading {
+  padding-top: 44px;
+  margin-bottom: 30px;
+}
+
+.page-heading p {
+  margin-top: 12px;
+  max-width: 780px;
+  color: var(--muted);
+}
+
+/*
+ * Lien d’évitement : invisible en dehors de l’écran au repos, il apparaît au focus. Il permet à
+ * une personne utilisant le clavier de rejoindre directement <main id="contenu">.
+ */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 16px;
+  z-index: 10;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  transform: translateY(-180%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/*
+ * Texte disponible pour les lecteurs d’écran, mais visuellement masqué. Ne pas utiliser display:
+ * none ici : le texte doit rester accessible aux technologies d’assistance.
+ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  white-space: nowrap;
+}
+
+/*
+ * Lorsqu’un lien pointe vers un identifiant, la cible conserve un espace au-dessus pour éviter un
+ * titre collé au bord de la fenêtre.
+ */
+[id] {
+  scroll-margin-top: 28px;
+}
+
+/*
+ * Adaptation aux fenêtres de 700px ou moins : marges latérales ramenées à 18px, texte et
+ * introduction plus compacts. Ces règles remplacent uniquement les propriétés indiquées ; les
+ * autres styles restent actifs.
+ */
+@media(max-width:700px) {
+  .container {
+    width: calc(100% - 36px);
+  }
+  body {
+    font-size: 14px;
+  }
+  .page-heading {
+    padding-top: 28px;
+    margin-bottom: 24px;
+  }
+}
+
+/*
+ * Respect du réglage d’accessibilité du système : retire animations, transitions et défilement
+ * doux pour les personnes qui demandent moins de mouvements. !important garantit ici la priorité
+ * de cette préférence.
+ */
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,*::before,*::after {
+    animation: none!important;
+    transition: none!important;
+  }
+}
+
+/* ==========================================================================
+   2. COMPOSANTS PARTAGÉS (ex components.css)
+   ========================================================================== */
+
+/* Éléments communs aux pages publiques et au parcours. */
+/*
+ * En-tête partagé. Ces styles s’appliquent aux mêmes classes sur chaque page ; le HTML de la
+ * navigation est répété car il n’y a pas de moteur de modèles.
+ */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #fff;
+  border-bottom: 1px solid #edf3fb;
+}
+
+/*
+ * En-tête transparent de l’accueil : position: fixed le pose sur la vidéo et le garde en haut
+ * de l’écran pendant le défilement. Sans prise en charge des animations liées au défilement,
+ * il garde un fond blanc translucide flouté pour rester lisible sur le contenu.
+ */
+.site-header-transparent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,.72);
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/*
+ * Navigateurs récents : l’en-tête est entièrement transparent en haut de page, puis devient
+ * blanc translucide pendant les 140 premiers pixels de défilement (animation pilotée par le
+ * défilement, sans JavaScript).
+ */
+@supports (animation-timeline: scroll()) {
+  .site-header-transparent {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: en-tete-opaque linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 140px;
+  }
+}
+
+@keyframes en-tete-opaque {
+  to {
+    background: rgba(255,255,255,.9);
+    border-bottom-color: #edf3fb;
+    box-shadow: 0 6px 24px rgba(8,29,74,.08);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* Moins d’animations demandé : l’animation est coupée, on garde donc un fond lisible. */
+@media(prefers-reduced-motion:reduce) {
+  .site-header-transparent {
+    background: rgba(255,255,255,.9);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/*
+ * Flexbox place le logo, la navigation et l’action principale sur une ligne. space-between
+ * répartit l’espace libre ; gap garantit un écart minimal.
+ */
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  min-height: 78px;
+}
+
+/*
+ * Bloc du logo cliquable : icône et nom alignés. flex-shrink: 0 empêche le logo de se comprimer
+ * quand la navigation demande de la place.
+ */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand>img {
+  width: 46px;
+  height: 46px;
+}
+
+/*
+ * Le nom et le sous-titre sont empilés verticalement. Les sélecteurs strong et small ne ciblent
+ * que le texte situé dans ce bloc.
+ */
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-copy strong {
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+}
+
+.brand-copy small {
+  font-size: 10px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+/*
+ * Liens de navigation horizontaux. white-space: nowrap évite de couper un libellé sur deux lignes
+ * ; la bordure transparente réserve la place du soulignement actif.
+ */
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+}
+
+.main-nav a {
+  padding: 2px 0 2px;
+  color: var(--navy);
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  border-radius: 3px;
+  transition: 2.8s ease-in-out;
+}
+
+/*
+ * Même repère bleu pour le survol et pour la page courante. aria-current="page" est renseigné
+ * dans chaque HTML : le CSS ne déduit pas automatiquement l’URL active.
+ */
+.main-nav a:hover,.main-nav [aria-current=page] {
+  color: var(--blue);
+  border-color: var(--blue);
+  text-decoration: none;
+  transform: scale(1.1);
+}
+
+/*
+ * Base commune aux boutons et aux liens présentés comme boutons. inline-flex centre icône et
+ * libellé ; seules les couleurs de fond et de bordure ont une courte transition.
+ */
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: background-color .15s,border-color .15s;
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+/*
+ * Taille homogène des petites icônes. flex-shrink: 0 garde leur forme lorsque le libellé occupe
+ * plusieurs lignes.
+ */
+.button img,.icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+
+/*
+ * Variante principale : fond bleu et texte blanc. Le filtre des images transforme les icônes
+ * bleues en blanc sans dupliquer les fichiers SVG.
+ */
+.button-primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.button-primary:hover {
+  background: var(--blue-dark);
+}
+
+.button-primary img {
+  filter: brightness(0) invert(1);
+}
+
+/*
+ * Variante secondaire : contour bleu sur fond blanc, avec un fond pâle au survol. Elle s’utilise
+ * avec la classe de base button.
+ */
+.button-secondary {
+  border-color: #6ca3ff;
+  color: var(--blue);
+  background: #fff;
+}
+
+.button-secondary:hover {
+  background: #eef6ff;
+  border-color: var(--blue);
+}
+
+/*
+ * CTA signifie action principale : ici le lien de prise de rendez-vous du haut de page. Il est un
+ * peu plus compact que les boutons du contenu.
+ */
+.header-cta {
+  white-space: nowrap;
+  min-height: 42px;
+  padding: 10px 16px;
+  font-size: 11px;
+}
+
+/*
+ * Apparence d’un vrai bouton HTML portant disabled. Cet état est notamment utilisé pour la
+ * confirmation de réservation qui n’est pas reliée à un serveur.
+ */
+.button:disabled {
+  background: #e4ebf4;
+  border-color: #ced8e6;
+  color: #526583;
+}
+
+/*
+ * Pastille ronde réutilisée autour des icônes. Grid et place-items: center centrent l’icône sur
+ * les deux axes.
+ */
+.icon-bubble {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #e9f3ff;
+  flex-shrink: 0;
+}
+
+.icon-bubble img {
+  width: 30px;
+  height: 30px;
+}
+
+/*
+ * Lien discret accompagné d’une flèche, utilisé dans les cartes. Il partage l’alignement des
+ * boutons, sans leur fond ni leur bordure.
+ */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.text-link img {
+  width: 19px;
+  height: 19px;
+}
+
+/*
+ * Pied de page partagé : dégradé bleu, texte clair et espacements. Les règles suivantes adaptent
+ * aussi le logo et les liens à ce fond sombre.
+ */
+.site-footer {
+  background: linear-gradient(115deg,#064b9c,#063574);
+  color: #fff;
+  margin-top: 20px;
+  padding: 40px 0 18px;
+}
+
+/*
+ * Trois colonnes pour présentation, liens utiles et coordonnées. fr partage l’espace disponible
+ * selon les proportions indiquées.
+ */
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.25fr;
+  gap: 46px;
+}
+
+.site-footer .brand {
+  color: #fff;
+}
+
+.site-footer .brand>img {
+  filter: none;
+}
+
+/*
+ * Limite la largeur et la taille du paragraphe de présentation pour garder des lignes courtes
+ * dans le pied de page.
+ */
+.footer-intro p {
+  max-width: 285px;
+  margin-top: 16px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: #d3e2f8;
+}
+
+/* Titres du pied de page : taille compacte et couleur des liens adaptée au fond foncé. */
+.site-footer h2,.site-footer h3 {
+  margin-bottom: 15px;
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+.site-footer a {
+  color: #fff;
+}
+
+/*
+ * Les liens utiles sont répartis sur deux colonnes, avec un écart horizontal et vertical
+ * distinct.
+ */
+.footer-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 18px;
+  font-size: 12px;
+}
+
+/*
+ * Coordonnées en lignes : chaque span aligne une icône et un texte. font-style: normal annule
+ * l’italique que les navigateurs appliquent normalement à <address>.
+ */
+.footer-contact {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.footer-contact span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/*
+ * Icônes blanches et de petite taille dans les coordonnées ; le filtre n’affecte que les images
+ * de ce bloc.
+ */
+.footer-contact img {
+  width: 16px;
+  height: 16px;
+  filter: brightness(0) invert(1);
+}
+
+.footer-contact small {
+  color: #d3e2f8;
+  font-size: 11px;
+}
+
+/*
+ * Dernière ligne séparée par une bordure légère : copyright à gauche, signature à droite sur
+ * ordinateur.
+ */
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid #ffffff30;
+  padding-top: 18px;
+  margin-top: 30px;
+  font-size: 11px;
+  color: #c1d5f0;
+}
+
+/* Portraits individuels : image entière, sans recadrage ni agrandissement. */
+/*
+ * La photo prend toute la largeur de sa carte, dans un carré. object-fit: contain conserve tous
+ * les bords du portrait, même si une future image a d’autres proportions ; aucun zoom CSS n’est
+ * appliqué.
+ */
+.portrait {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  background: #edf4f9;
+}
+
+/* Cadrages des services depuis la maquette fournie. */
+/*
+ * Trois services utilisent encore un extrait de la maquette, faute de photos individuelles
+ * correspondantes. background-size agrandit la capture entière ; chaque position ci-dessous cadre
+ * l’ancienne vignette. Les nouveaux visuels utilisent service-image dans catalogue.css.
+ */
+.service-photo {
+  aspect-ratio: 1.2;
+  background-image: url('../assets/images/reference-services.webp');
+  background-size: 347.11864% 812.69841%;
+  background-repeat: no-repeat;
+  background-color: #edf4f9;
+  transition: 0.4s ease;
+}
+
+/*
+ * Positions des anciennes vignettes de cardiologie, d’ophtalmologie et d’orthopédie dans la
+ * capture commune. Ne pas réutiliser ces coordonnées pour une photo individuelle.
+ */
+.service-cardiologie {
+  background-position: 50.34294% 21.45509%;
+}
+
+.service-ophtalmologie {
+  background-position: 6.17284% 51.67038%;
+}
+
+.service-orthopedie {
+  background-position: 50.34294% 51.67038%;
+}
+
+/*
+ * Premier seuil responsive : réduit les écarts de navigation et la taille du logo pour garder
+ * l’en-tête sur une ligne tant que la place suffit.
+ */
+@media(max-width:1050px) {
+  .header-inner {
+    gap: 16px;
+  }
+  .main-nav {
+    gap: 18px;
+  }
+  .header-cta {
+    padding: 9px 12px;
+  }
+  .brand-copy strong {
+    font-size: 22px;
+  }
+  .brand>img {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/*
+ * Tablette : le pied de page passe à deux colonnes ; son introduction occupe toute la largeur.
+ * L'en-tête est géré plus haut par le bloc « menu burger ».
+ */
+@media(max-width:850px) {
+  .footer-grid {
+    gap: 24px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .footer-intro {
+    grid-column: 1/-1;
+  }
+  .footer-intro p {
+    max-width: 460px;
+  }
+}
+
+/*
+ * Téléphone : logo plus compact. Les colonnes du pied de page et sa dernière ligne s’empilent verticalement.
+ */
+@media(max-width:480px) {
+  .brand-copy strong {
+    font-size: 20px;
+  }
+  .brand-copy small {
+    font-size: 9px;
+  }
+  .brand>img {
+    width: 34px;
+    height: 34px;
+  }
+  .brand {
+    gap: 7px;
+  }
+  .button {
+    padding-inline: 16px;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+  .footer-intro {
+    grid-column: auto;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .site-footer {
+    padding-top: 30px;
+  }
+}
+
+/* Photos individuelles : proportions et cadrage intégral conservés. */
+/*
+ * Photos de consultation, façade et réception : largeur fluide et hauteur calculée selon le
+ * fichier. Cette classe conserve le cadrage intégral ; modifier les conteneurs plutôt que zoomer
+ * dans les images.
+ */
+.clinic-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+/*
+ * Menu burger (mobile et tablette, 1024px et moins), en CSS pur. La case à cocher
+ * .menu-toggle mémorise l'état : quand elle est cochée, le sélecteur ~ affiche la navigation
+ * en panneau déroulant sous l'en-tête, et les trois traits du label deviennent une croix.
+ * Le bouton « Prendre rendez-vous » est retiré de l'en-tête : il reste dans la page d'accueil.
+ * Sur PC, la case et le label sont masqués : l'en-tête garde sa ligne habituelle.
+ */
+.menu-toggle,
+.menu-button {
+  display: none;
+}
+
+@media(max-width:1024px) {
+  .home-hero {
+    --hauteur-en-tete: 71px;
+  }
+  .header-inner {
+    min-height: 70px;
+  }
+  .header-cta {
+    display: none;
+  }
+  /* Case masquée visuellement mais toujours atteignable au clavier (Tab puis Espace). */
+  .menu-toggle {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+  }
+  .menu-button {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 46px;
+    height: 46px;
+    padding: 0 12px;
+    margin-left: auto;
+    border: 1px solid #dbe6f5;
+    border-radius: 12px;
+    color: var(--navy);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .menu-button span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .menu-toggle:focus-visible+.menu-button {
+    outline: 3px solid var(--blue);
+    outline-offset: 2px;
+  }
+  .menu-toggle:checked+.menu-button {
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+  .menu-toggle:checked+.menu-button span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .menu-toggle:checked+.menu-button span:nth-child(2) {
+    opacity: 0;
+  }
+  .menu-toggle:checked+.menu-button span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  /* Panneau déroulant : pleine largeur, posé par-dessus le contenu de la page. */
+  .main-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 6px 0 14px;
+    background: #fff;
+    border-top: 1px solid #edf3fb;
+    border-bottom: 1px solid #edf3fb;
+    box-shadow: 0 18px 30px rgba(8,29,74,.12);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .menu-toggle:checked~.main-nav {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  .main-nav a {
+    width: min(1180px,calc(100% - 64px));
+    margin-inline: auto;
+    padding: 15px 0 15px 14px;
+    font-size: 15px;
+    border-bottom: 1px solid #edf3fb;
+    border-left: 3px solid transparent;
+  }
+  .main-nav a:last-child {
+    border-bottom-color: transparent;
+  }
+  .main-nav a:hover,.main-nav [aria-current=page] {
+    border-bottom-color: #edf3fb;
+    border-left-color: var(--blue);
+    background: #f5f9ff;
+  }
+  .main-nav [aria-current=page] {
+    font-weight: 600;
+  }
+}
+
+@media(max-width:700px) {
+  .main-nav a {
+    width: calc(100% - 36px);
+  }
+}
+
+/* ==========================================================================
+   3. ACCUEIL ET À PROPOS (ex pages.css)
+   ========================================================================== */
+
+/* Accueil et présentation de la clinique. */
+/*
+ * ACCUEIL — introduction. Le fond pâle et overflow: hidden contiennent le visuel et les éventuels
+ * débords décoratifs dans la section.
+ */
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  --hauteur-en-tete: 79px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: var(--hauteur-en-tete);
+  background: linear-gradient(100deg,#f2f8ff,#f8fbff);
+  overflow: hidden;
+}
+
+/*
+ * Vidéo d’arrière-plan : le conteneur couvre toute la section, derrière le texte (z-index: -1
+ * grâce à isolation: isolate sur la section). object-fit: cover remplit l’espace sans
+ * déformer l’image. Le fond reprend le poster, visible si la vidéo ne se lance pas.
+ */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(../assets/videos/presentation-poster.webp) center/cover no-repeat;
+}
+
+.hero-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/*
+ * Voile clair de gauche à droite : le texte reste lisible à gauche, la vidéo se voit
+ * pleinement à droite.
+ */
+.hero-video::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg,rgba(242,248,255,.55) 0,rgba(242,248,255,0) 150px),
+    linear-gradient(90deg,rgba(242,248,255,.9) 0%,rgba(242,248,255,.78) 34%,rgba(242,248,255,.3) 58%,rgba(242,248,255,0) 78%);
+}
+
+/* Moins d’animations demandé : la vidéo est masquée, l’image fixe du fond reste. */
+@media(prefers-reduced-motion:reduce) {
+  .hero-video video {
+    display: none;
+  }
+}
+
+/*
+ * Deux colonnes : texte légèrement plus large que la photo. align-items: center les centre
+ * verticalement ; min-height garantit une présence suffisante sur ordinateur.
+ */
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  align-items: center;
+  min-height: 480px;
+}
+
+/*
+ * Zone de texte du bandeau. z-index fonctionne avec position: relative et garde le contenu
+ * au-dessus d’un éventuel élément décoratif.
+ */
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 42px 0 34px;
+}
+
+/*
+ * Largeur de lecture du titre et mise en bleu de son span. La même accentuation est utilisée dans
+ * le titre de la page À propos.
+ */
+.hero-copy h1 {
+  max-width: 620px;
+}
+
+.hero-copy h1 span,.about-intro h1 span {
+  color: var(--blue);
+}
+
+/*
+ * Le signe > vise un enfant direct, et :not(.eyebrow) exclut le petit libellé. Cette règle
+ * concerne donc seulement le paragraphe principal de présentation.
+ */
+.hero-copy>p:not(.eyebrow) {
+  max-width: 540px;
+  margin-top: 17px;
+  font-size: 16px;
+  color: #344c74;
+}
+
+/*
+ * Actions placées côte à côte quand la place suffit ; flex-wrap autorise leur retour à la ligne
+ * sans déborder.
+ */
+.hero-actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+
+/*
+ * Conteneur de la photo de consultation entière. L’image clinic-photo garde sa hauteur naturelle
+ * ; ici on règle seulement la position, l’écart au texte et les coins.
+ */
+.hero-photo {
+  align-self: center;
+  margin-left: 24px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/*
+ * Rangée des trois arguments sous les boutons. Chaque bloc associe une petite pastille et deux
+ * niveaux de texte.
+ */
+.hero-benefits {
+  display: flex;
+  gap: 22px;
+  margin-top: 30px;
+}
+
+/*
+ * Chaque argument est un petit groupe Flexbox. La largeur maximale limite la longueur des lignes
+ * ; les règles suivantes dimensionnent l’icône et mettent son titre en valeur.
+ */
+.hero-benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  max-width: 175px;
+  font-size: 10px;
+  line-height: 1.55;
+  color: #435776;
+}
+
+.hero-benefit .icon-bubble {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: #dfedff;
+}
+
+.hero-benefit img {
+  width: 23px;
+  height: 23px;
+}
+
+.hero-benefit strong {
+  display: block;
+  font-size: 11px;
+  color: var(--navy);
+  margin: 1px 0 3px;
+}
+
+/* Espacement vertical commun aux sections de la page d’accueil. */
+.home-section {
+  padding: 46px 0;
+}
+
+/*
+ * Titre de section et lien vers la page complète sur une même ligne. Le lien ne se rétrécit pas ;
+ * la disposition change sur téléphone.
+ */
+.section-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.section-heading-row p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 9px;
+}
+
+.section-heading-row .button {
+  flex-shrink: 0;
+}
+
+/*
+ * Grille de quatre médecins. minmax(0, 1fr) donne des colonnes égales et les autorise à rétrécir
+ * malgré le contenu.
+ */
+.home-doctors {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 22px;
+}
+
+/*
+ * Cadre d’une fiche de médecin : fond blanc, bordure et ombre légère. overflow: hidden découpe la
+ * photo selon les coins arrondis sans changer son cadrage.
+ */
+.home-doctor {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  background: #fff;
+}
+
+/*
+ * Espacements et hiérarchie des informations dans la fiche : nom, spécialité puis lien de profil.
+ */
+.home-doctor-content {
+  padding: 18px;
+}
+
+.home-doctor h3 {
+  font-size: 16px;
+  letter-spacing: -.02em;
+}
+
+.home-doctor p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.home-doctor .text-link {
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+/* Style disponible pour une note sous la grille ; il ne crée aucun texte à lui seul. */
+.home-doctors-note {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+/*
+ * Fond distinct de la section Services pour séparer les blocs sans ajouter de décoration
+ * volumineuse.
+ */
+.home-services {
+  background: linear-gradient(#f7fbff,#f3f9ff);
+}
+
+/*
+ * Titre centré de section. Le petit libellé est lui aussi centré ; son ::before ajoute un second
+ * trait en complément du ::after de global.css.
+ */
+.center-heading {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.center-heading .eyebrow {
+  justify-content: center;
+}
+
+.center-heading .eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+}
+
+.center-heading>p:last-child {
+  color: var(--muted);
+  margin-top: 9px;
+  font-size: 13px;
+}
+
+/*
+ * Services compacts répartis en trois colonnes ; les seuils plus bas passent à deux puis une
+ * colonne.
+ */
+.home-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+}
+
+/*
+ * Chaque service est un lien qui englobe icône, titre, description et flèche. Flexbox aligne ces
+ * éléments et une bordure plus bleue marque le survol.
+ */
+.compact-service {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--navy);
+}
+
+.compact-service:hover {
+  text-decoration: none;
+  border-color: #8cb5fb;
+}
+
+/*
+ * Texte court des services : le titre est plus fort que la description. Les pastilles et la
+ * flèche gardent une taille constante.
+ */
+.compact-service h3 {
+  font-size: 14px;
+  letter-spacing: -.02em;
+}
+
+.compact-service p {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.compact-service .icon-bubble {
+  width: 52px;
+  height: 52px;
+}
+
+/*
+ * margin-left: auto pousse la flèche à droite ; flex-shrink: 0 évite qu’elle soit aplatie quand
+ * le texte est long.
+ */
+.compact-service .arrow {
+  width: 23px;
+  height: 23px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  padding: 3px;
+}
+
+/* Centre le lien qui mène au catalogue complet après la grille de services. */
+.center-action {
+  text-align: center;
+  margin-top: 24px;
+}
+
+/*
+ * Présentation courte de la clinique : deux colonnes réunies dans un même bloc bleu pâle. Les
+ * coins du bloc englobent aussi la photo.
+ */
+.home-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #edf6ff;
+  margin-block: 34px;
+}
+
+/*
+ * Centre verticalement la façade entière face au texte, sans lui imposer une hauteur ni couper
+ * ses bords.
+ */
+.home-about-photo {
+  display: flex;
+  align-items: center;
+}
+
+/* Marge intérieure et tailles de texte du résumé de la clinique sur l’accueil. */
+.home-about-copy {
+  padding: 32px 36px;
+}
+
+.home-about h2 {
+  font-size: 26px;
+}
+
+.home-about p:not(.eyebrow) {
+  font-size: 13px;
+  color: #435a7e;
+  margin: 12px 0 18px;
+}
+
+/* À PROPOS — introduction de la clinique. Ce groupe et les suivants concernent apropos.html. */
+.about-hero {
+  background: #f2f8ff;
+  overflow: hidden;
+}
+
+/*
+ * Texte et bâtiment sur deux colonnes, avec une photo légèrement plus large. Le même conteneur
+ * global limite la largeur de la page.
+ */
+.about-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  min-height: 390px;
+  align-items: center;
+  gap: 28px;
+}
+
+/*
+ * Espace autour de la présentation et taille fluide du titre. max-width limite les lignes du
+ * titre ; le paragraphe a une teinte secondaire.
+ */
+.about-intro {
+  padding: 36px 0;
+}
+
+.about-intro h1 {
+  font-size: clamp(30px,3.4vw,43px);
+  max-width: 440px;
+}
+
+.about-intro>p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 16px 0 22px;
+}
+
+/*
+ * Cadre arrondi de la façade. La classe clinic-photo gère les dimensions naturelles et préserve
+ * toute l’image.
+ */
+.about-building {
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/*
+ * Trois engagements présentés en ligne ; chaque article contient une pastille et une courte
+ * explication.
+ */
+.commitments {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+  margin: 28px 0 38px;
+}
+
+/*
+ * Carte d’engagement avec icône et texte côte à côte. Les tailles suivantes sont volontairement
+ * compactes pour garder cette rangée courte.
+ */
+.commitment {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.commitment .icon-bubble {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+}
+
+.commitment h2 {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.commitment p {
+  font-size: 11px;
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+/*
+ * Histoire et mission : photo intérieure puis texte sur deux colonnes. align-items: center
+ * équilibre leur position malgré des hauteurs différentes.
+ */
+.about-story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 48px;
+  margin: 38px 0;
+}
+
+/* Coins arrondis de la réception, affichée intégralement par l’image clinic-photo. */
+.clinic-interior {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/*
+ * Style des paragraphes d’histoire et de mission, sans modifier le petit libellé placé au-dessus
+ * du titre.
+ */
+.about-story p:not(.eyebrow) {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+
+.about-story h2 {
+  font-size: 30px;
+}
+
+/*
+ * Encadré des chiffres de présentation. Les chiffres appartiennent au scénario décrit dans README
+ * ; ce CSS ne les calcule pas.
+ */
+.statistics {
+  background: #f0f7ff;
+  border-radius: var(--radius);
+  padding: 24px;
+  margin: 36px 0;
+}
+
+.statistics h2 {
+  font-size: 26px;
+}
+
+/*
+ * Quatre chiffres dans des colonnes égales. Chaque chiffre associe une pastille, une valeur forte
+ * et un libellé secondaire.
+ */
+.statistics-list {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 24px;
+  margin: 24px 0 0;
+}
+
+/*
+ * Alignement interne d’un chiffre. strong affiche la valeur sur sa propre ligne ; span décrit ce
+ * que cette valeur représente.
+ */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.stat .icon-bubble {
+  background: #fff;
+  border: 1px solid #d4e7ff;
+}
+
+.stat strong {
+  font-size: 29px;
+  line-height: 1.2;
+  display: block;
+}
+
+.stat span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/*
+ * Style éventuel du paragraphe final de l’encadré ; il ne s’applique que si ce dernier enfant est
+ * bien un paragraphe.
+ */
+.statistics>p:last-child {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 20px;
+}
+
+/* Section des valeurs : espacements externes, puis grille de quatre cartes avec texte centré. */
+.values {
+  margin: 42px 0;
+}
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 20px;
+  margin-top: 22px;
+}
+.value:hover{
+  transform: scale(1.05);
+}
+
+/*
+ * Carte de valeur. La pastille est centrée avec une marge automatique ; le titre et la
+ * description restent distincts par leur taille et leur couleur.
+ */
+.value {
+  padding: 22px 17px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: 0.4s ease;
+}
+
+.value .icon-bubble {
+  margin: 0 auto 16px;
+}
+
+.value h3 {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.value p {
+  font-size: 12px;
+  margin-top: 10px;
+  color: var(--muted);
+}
+
+/*
+ * Styles de l’ancien bloc de coordonnées, conservés comme composants disponibles. La page À
+ * propos utilise aujourd’hui contact-invitation ; contact.html possède ses propres styles dans
+ * contact.css.
+ */
+.contact-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #f4f9ff;
+  padding: 28px;
+  margin: 38px 0;
+}
+
+.contact-block h2 {
+  font-size: 26px;
+}
+
+/*
+ * Variante de coordonnées en deux colonnes : détails d’un côté, horaires de l’autre. Ces règles
+ * ne créent pas de page Contact supplémentaire.
+ */
+.contact-columns {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 44px;
+  margin-top: 22px;
+}
+
+/*
+ * Présentation des coordonnées sous forme de lignes avec icônes ; le texte d’une balise address
+ * reste ici droit, sans italique.
+ */
+.contact-details {
+  display: grid;
+  gap: 14px;
+  font-style: normal;
+}
+
+/*
+ * Ligne de coordonnées : icône à gauche et deux niveaux de texte à droite. Le petit décalage
+ * vertical aligne l’icône avec le texte.
+ */
+.contact-line {
+  display: flex;
+  gap: 13px;
+  align-items: flex-start;
+}
+
+.contact-line>img {
+  width: 22px;
+  height: 22px;
+  margin-top: 3px;
+}
+
+.contact-line strong {
+  display: block;
+  font-size: 12px;
+}
+
+.contact-line span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/*
+ * Tableau d’horaires du composant historique : bordures fusionnées, légende alignée à gauche et
+ * heures à droite.
+ */
+.opening-hours {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.opening-hours caption {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.opening-hours th,.opening-hours td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-align: left;
+}
+
+.opening-hours td {
+  text-align: right;
+  color: var(--muted);
+}
+
+/*
+ * ORDINATEUR COMPACT / TABLETTE — titres, marges et icônes réduits. Le troisième argument de
+ * l’accueil est temporairement masqué quand la colonne de texte manque de place. Les grilles
+ * conservent ici leur nombre de colonnes.
+ */
+@media(max-width:1000px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    min-height: 445px;
+  }
+  .hero-copy {
+    max-width: 600px;
+  }
+  .hero-video::after {
+    background:
+      linear-gradient(180deg,rgba(242,248,255,.55) 0,rgba(242,248,255,0) 140px),
+      linear-gradient(90deg,rgba(242,248,255,.9) 0%,rgba(242,248,255,.8) 55%,rgba(242,248,255,.25) 100%);
+  }
+  .hero-copy h1 {
+    font-size: 38px;
+  }
+  .hero-copy>p:not(.eyebrow) {
+    font-size: 14px;
+    max-width: 440px;
+  }
+  .hero-benefits {
+    gap: 12px;
+  }
+  .hero-benefit {
+    max-width: 145px;
+  }
+  .home-doctors {
+    gap: 16px;
+  }
+  .home-doctor-content {
+    padding: 15px;
+  }
+  .compact-service {
+    gap: 10px;
+    padding: 14px;
+  }
+  .compact-service .icon-bubble {
+    width: 42px;
+    height: 42px;
+  }
+  .compact-service .icon-bubble img {
+    width: 26px;
+    height: 26px;
+  }
+  .home-about-copy {
+    padding: 26px;
+  }
+  .commitment {
+    padding: 15px;
+    gap: 10px;
+  }
+  .stat {
+    gap: 10px;
+  }
+  .stat .icon-bubble {
+    width: 42px;
+    height: 42px;
+  }
+  .stat strong {
+    font-size: 24px;
+  }
+}
+
+/*
+ * TABLETTE ÉTROITE / MOBILE — introductions et histoire s’empilent ; photos entières sous le
+ * texte. Les médecins, services, chiffres et valeurs passent à deux colonnes, les engagements à
+ * une colonne.
+ */
+@media(max-width:760px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+  .hero-video::after {
+    background: linear-gradient(180deg,rgba(242,248,255,.88) 0%,rgba(242,248,255,.8) 60%,rgba(242,248,255,.45) 100%);
+  }
+  .hero-copy {
+    padding: 32px 0 24px;
+  }
+  .hero-copy h1 {
+    font-size: 37px;
+    max-width: 580px;
+  }
+  .hero-copy>p:not(.eyebrow) {
+    max-width: 560px;
+  }
+  .hero-photo {
+    margin: 0 0 24px;
+    border-radius: 14px;
+  }
+  .hero-benefits {
+    margin-top: 23px;
+  }
+  .hero-benefit:last-child {
+    display: flex;
+  }
+  .hero-benefit {
+    max-width: 180px;
+  }
+  .home-section {
+    padding: 32px 0;
+  }
+  .home-doctors {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .home-services-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+  .section-heading-row {
+    align-items: flex-start;
+  }
+  .section-heading-row .button {
+    font-size: 11px;
+    padding: 10px 13px;
+  }
+  .home-about {
+    grid-template-columns: 1fr;
+  }
+  .home-about-copy {
+    padding: 26px;
+  }
+  .about-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .about-intro {
+    padding: 30px 0;
+  }
+  .about-building {
+    margin-bottom: 24px;
+  }
+  .commitments {
+    grid-template-columns: 1fr;
+    margin-bottom: 28px;
+  }
+  .commitment {
+    padding: 16px;
+  }
+  .about-story {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .statistics-list,.values-grid {
+    grid-template-columns: repeat(2,1fr);
+  }
+  .contact-columns {
+    grid-template-columns: 1fr;
+    gap: 26px;
+  }
+}
+
+/*
+ * PETIT TÉLÉPHONE — textes et espacements plus compacts, titre et action de section empilés,
+ * services sur une colonne. Les portraits restent en deux colonnes pour limiter la longueur de la
+ * page.
+ */
+@media(max-width:480px) {
+  .hero-copy h1 {
+    font-size: 31px;
+  }
+  .hero-copy .eyebrow {
+    font-size: 10px;
+  }
+  .hero-actions {
+    gap: 10px;
+  }
+  .hero-actions .button {
+    font-size: 11px;
+    padding: 11px 14px;
+  }
+  .hero-benefits {
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .hero-benefit {
+    max-width: 46%;
+  }
+  .hero-benefit:last-child {
+    display: none;
+  }
+  .section-heading-row {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .home-doctors {
+    gap: 12px;
+  }
+  .home-doctor-content {
+    padding: 13px 11px;
+  }
+  .home-doctor h3 {
+    font-size: 13px;
+  }
+  .home-doctor p {
+    font-size: 10px;
+  }
+  .home-doctor .text-link {
+    font-size: 10px;
+  }
+  .home-services-grid {
+    grid-template-columns: 1fr;
+  }
+  .compact-service {
+    padding: 17px;
+  }
+  .compact-service h3 {
+    font-size: 14px;
+  }
+  .home-about h2 {
+    font-size: 25px;
+  }
+  .values-grid {
+    gap: 12px;
+  }
+  .value {
+    padding: 20px 12px;
+  }
+  .value h3 {
+    font-size: 13px;
+  }
+  .value p {
+    font-size: 11px;
+  }
+  .statistics {
+    padding: 20px;
+  }
+  .statistics-list {
+    gap: 22px 12px;
+  }
+  .stat {
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .stat .icon-bubble {
+    width: 34px;
+    height: 34px;
+  }
+  .stat .icon-bubble img {
+    width: 22px;
+    height: 22px;
+  }
+  .stat strong {
+    font-size: 23px;
+  }
+  .stat span {
+    font-size: 10px;
+  }
+  .contact-block {
+    padding: 20px;
+  }
+  .contact-block h2 {
+    font-size: 23px;
+  }
+}
+
+/* Invitation à rejoindre la page Contact depuis À propos. */
+/*
+ * Bandeau actuel de contact dans À propos : icône, texte et lien vers contact.html. Il remplace
+ * le long bloc de coordonnées pour rendre l’accès à la page Contact explicite.
+ */
+.contact-invitation {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 28px;
+  margin: 28px 0;
+  border-radius: var(--radius);
+  background: #eef6ff;
+}
+
+.contact-invitation > .icon-bubble {
+  width: 72px;
+  height: 72px;
+  background: #deedff;
+}
+
+/*
+ * flex: 1 permet au texte de prendre l’espace restant entre la pastille et le bouton ; le bouton
+ * conserve sa largeur grâce à flex-shrink: 0.
+ */
+.contact-invitation-copy {
+  flex: 1;
+}
+
+.contact-invitation h2 {
+  font-size: 18px;
+  letter-spacing: -.3px;
+}
+
+.contact-invitation p {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.contact-invitation > .button {
+  flex-shrink: 0;
+}
+
+/*
+ * Invitation sur mobile : retour à la ligne autorisé et bouton sur toute la largeur. flex-basis
+ * réserve au texte la largeur restante à côté de la pastille.
+ */
+@media (max-width: 700px) {
+  .contact-invitation {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .contact-invitation > .icon-bubble {
+    width: 52px;
+    height: 52px;
+  }
+
+  .contact-invitation-copy {
+    flex-basis: calc(100% - 68px);
+  }
+
+  .contact-invitation h2 {
+    font-size: 16px;
+  }
+
+  .contact-invitation > .button {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   4. CATALOGUES MÉDECINS ET SERVICES (ex catalogue.css)
+   ========================================================================== */
+
+/*
+  Guide de lecture : les règles de base viennent d’abord ; les media queries finales les
+  adaptent à la largeur. Une règle plus tardive de même spécificité remplace les propriétés
+  qu’elle redéfinit. Ce fichier complète les styles communs chargés avant lui ; aucun
+  comportement serveur ou JavaScript n’y est défini.
+*/
+/* Catalogues publics : médecins et services. Les visuels sont partagés. */
+/*
+  Zone centrale commune aux deux catalogues : marges verticales et dégradé discret derrière
+  le contenu.
+*/
+.catalogue-main {
+  padding-block: 42px 64px;
+  background: linear-gradient(180deg, #f4f9ff 0, #ffffff 500px);
+}
+
+/*
+  Sépare le titre des outils ou des cartes sans ajouter de grand bandeau.
+*/
+.catalogue-heading {
+  padding-top: 0;
+  margin-bottom: 25px;
+}
+
+/*
+  Hiérarchie du titre principal : clamp limite la taille entre un minimum et un maximum tout
+  en suivant la largeur de l’écran.
+*/
+.catalogue-heading h1 {
+  margin: 0 0 12px;
+  color: #081d4a;
+  font-size: clamp(1.9rem, 3.8vw, 2.8rem);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+
+/*
+  Réserve un espace après les outils de recherche avant la grille des médecins.
+*/
+.catalogue-tools {
+  margin-bottom: 30px;
+}
+
+/*
+  Grille des outils : les unités fr distribuent la largeur, avec davantage d’espace pour le
+  champ de recherche.
+*/
+.catalogue-search {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 18px;
+}
+
+/*
+  min-width: 0 autorise un élément de grille à rétrécir au lieu de provoquer un débordement.
+*/
+.catalogue-field {
+  min-width: 0;
+}
+
+/*
+  Le label reste au-dessus du contrôle ; son poids et son espacement le distinguent du texte
+  saisi.
+*/
+.catalogue-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #081d4a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+/*
+  Apparence des contrôles désactivés : bordure, hauteur tactile et police héritée. box-sizing
+  inclut bordure et padding dans la largeur ; opacity et -webkit-text-fill-color maintiennent
+  leur lisibilité.
+*/
+.catalogue-field input,
+.catalogue-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid #c9ddf7;
+  border-radius: 10px;
+  padding: 13px 17px;
+  background-color: #ffffff;
+  color: #526583;
+  font: inherit;
+  opacity: 1;
+  -webkit-text-fill-color: #526583;
+  cursor: not-allowed;
+}
+
+/*
+  Pseudo-élément du texte d’exemple : sa couleur reste lisible, même dans le contrôle
+  désactivé.
+*/
+.catalogue-field input::placeholder {
+  color: #526583;
+  opacity: 1;
+}
+
+/*
+  Aide sous les contrôles : explique que les outils ne filtrent pas encore le contenu.
+*/
+.catalogue-tool-note {
+  margin: 10px 0 18px;
+  color: #526583;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+/*
+  Flex aligne les pastilles et flex-wrap les renvoie à la ligne lorsque l’espace manque.
+*/
+.specialty-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/*
+  Pastilles avec limites de largeur et hauteur minimale pour des libellés lisibles. Le
+  curseur indique leur état statique ; ce CSS ne réalise aucun filtrage.
+*/
+.specialty-filter {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 37px;
+  border: 1px solid #c9ddf7;
+  border-radius: 24px;
+  padding: 8px 13px;
+  background: #f4f9ff;
+  color: #36537d;
+  font: inherit;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/*
+  Variante bleue de la pastille Tous, pour matérialiser l’état de présentation initial.
+*/
+.specialty-filter-all {
+  border-color: #0063ff;
+  background: #0063ff;
+  color: #ffffff;
+}
+
+/*
+  Grille de médecins : colonnes égales avec minmax(0, 1fr) pour autoriser leur réduction.
+  align-items: start évite d’étirer toutes les fiches lorsqu’un profil est déplié.
+*/
+.doctors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  gap: 30px;
+}
+
+/*
+  Coque partagée des cartes : bordure, fond, ombre légère et coins arrondis. overflow: hidden
+  maintient les images dans les coins ; min-width: 0 évite le débordement de la grille.
+*/
+.doctor-card,
+.service-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #dce9f8;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 4px 15px rgb(8 29 74 / 4%);
+  transition: 0.4s ease;
+}
+.doctor-card:hover{
+  transform: scale(1.05);
+}
+
+/*
+  Le portrait remplit la largeur de la carte avec un cadre carré. Le cadrage entier vient de
+  object-fit: contain dans components.css.
+*/
+.doctor-card .portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  background-color: #e9f2fc;
+}
+
+/*
+  Espacement interne entre le bord de la carte et ses informations textuelles.
+*/
+.doctor-card-body {
+  padding: 18px;
+}
+
+/*
+  Nom du médecin : taille et interligne compacts, distincts du h1 de la page.
+*/
+.doctor-card h2 {
+  margin: 0 0 10px;
+  color: #081d4a;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+/*
+  Alignement horizontal de l’icône et du texte pour la spécialité et l’évaluation.
+*/
+:where(.catalogue-main) .doctor-specialty,
+.doctor-rating {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #526583;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+/*
+  Prévoit la place des spécialités longues et aligne leur icône sur le début du texte.
+*/
+:where(.catalogue-main) .doctor-specialty {
+  min-height: 20px;
+  margin: 0 0 15px;
+  align-items: flex-start;
+}
+
+/*
+  Petit décalage vertical pour accorder l’icône à la première ligne de texte.
+*/
+:where(.catalogue-main) .doctor-specialty .icon {
+  margin-top: 1px;
+}
+
+/*
+  Les icônes gardent leur taille dans les lignes flex grâce à flex: 0 0 auto.
+*/
+.doctor-card .icon,
+.service-card .icon {
+  display: inline-block;
+  flex: 0 0 auto;
+}
+
+/*
+  Sépare l’évaluation de la ligne d’expérience professionnelle.
+*/
+.doctor-rating {
+  margin: 0 0 9px;
+}
+
+/*
+  Met la note numérique en évidence sans donner le même poids au nombre d’avis.
+*/
+.doctor-rating strong {
+  color: #081d4a;
+  font-weight: 600;
+}
+
+/*
+  Texte secondaire et marge avant le contrôle qui ouvre le profil.
+*/
+.doctor-experience {
+  margin: 0 0 19px;
+  color: #526583;
+  font-size: 0.83rem;
+}
+
+/*
+  summary reste le contrôle natif de details, stylisé comme une action. Flex aligne texte et
+  flèche ; list-style masque le marqueur standard sans retirer l’interaction clavier.
+*/
+.doctor-profile summary,
+.service-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  color: #0054db;
+  font-size: 0.88rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+/*
+  Pseudo-élément spécifique à certains navigateurs : supprime le triangle natif pour
+  conserver la flèche commune.
+*/
+.doctor-profile summary::-webkit-details-marker,
+.service-details summary::-webkit-details-marker {
+  display: none;
+}
+
+/*
+  Encadrement du bouton de profil ; le comportement ouvrir/fermer appartient toujours à HTML.
+*/
+.doctor-profile summary {
+  border: 1px solid #a4c9ff;
+  border-radius: 8px;
+  padding: 8px 6px;
+  line-height: 1.3;
+}
+
+/*
+  Accent visuel au survol et lorsque le profil est ouvert ; [open] reflète l’état natif de
+  details.
+*/
+.doctor-profile summary:hover,
+.doctor-profile[open] summary {
+  background: #f4f9ff;
+  border-color: #0063ff;
+}
+
+/*
+  Contour de focus visible pendant la navigation clavier ; outline-offset le sépare de la
+  bordure.
+*/
+.doctor-profile summary:focus-visible,
+.service-details summary:focus-visible {
+  outline: 3px solid #0063ff;
+  outline-offset: 4px;
+}
+
+/*
+  La flèche tourne quand details possède l’attribut open ; aucun script n’est nécessaire.
+*/
+.doctor-profile[open] summary .icon,
+.service-details[open] summary .icon {
+  transform: rotate(90deg);
+}
+
+/*
+  Texte révélé : > cible uniquement le paragraphe directement contenu dans details.
+*/
+.doctor-profile > p,
+.service-details > p {
+  margin: 14px 0 0;
+  color: #526583;
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+/*
+  Ajustement de la marge haute pour la page Services.
+*/
+.services-main {
+  padding-top: 48px;
+}
+
+/*
+  Espace sous l’introduction du catalogue de services.
+*/
+.services-heading {
+  margin-bottom: 34px;
+}
+
+/*
+  Petit surtitre bleu qui annonce la rubrique avant le h1.
+*/
+.services-heading .eyebrow {
+  margin: 0 0 14px;
+  color: #0063ff;
+}
+
+/*
+  Accent bleu limité au fragment de titre entouré par span.
+*/
+.services-heading h1 span {
+  color: #0063ff;
+}
+
+/*
+  Limite la longueur de ligne du paragraphe de présentation pour faciliter la lecture.
+*/
+.services-intro {
+  max-width: 780px;
+  margin: 0 0 14px;
+  color: #526583;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+/*
+  Grille des six services : colonnes égales et cartes alignées en haut, même si un détail est
+  ouvert.
+*/
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+/*
+  Cadre des visuels encore tirés de la maquette ; le fond et son positionnement viennent de
+  components.css.
+*/
+.service-card .service-photo {
+  width: 100%;
+  aspect-ratio: 1.56;
+  background-color: #e9f2fc;
+}
+
+/*
+  Photos individuelles : même ratio de cadre que les autres cartes. object-fit: contain
+  affiche la photo entière, sans zoom ; le fond pâle remplit les éventuelles bandes
+  restantes.
+*/
+.service-card .service-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  background-color: #e9f2fc;
+  transition: 0.4S ease;
+}
+.service-image:hover{
+  transform: scale(1.1);
+}
+.service-photo:hover{
+  transform: scale(1.1);
+}
+
+/*
+  position: relative sert de repère à la pastille en position absolue ; le padding supérieur
+  lui réserve de la place.
+*/
+.service-card-body {
+  position: relative;
+  padding: 49px 23px 20px;
+}
+
+/*
+  Pastille à cheval sur image et texte : top négatif la remonte, la bordure blanche la
+  détache du fond. Grid et place-items centrent le pictogramme dans le cercle.
+*/
+.service-icon {
+  position: absolute;
+  top: -32px;
+  left: 20px;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  border: 7px solid #ffffff;
+  border-radius: 50%;
+  background: #eaf3ff;
+}
+
+/*
+  Titre du service : niveau h2 et interligne lisible dans une carte.
+*/
+.service-card h2 {
+  margin: 0 0 10px;
+  color: #081d4a;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+}
+
+/*
+  La hauteur minimale rapproche les positions des actions entre cartes de même rangée malgré
+  des descriptions de longueurs différentes.
+*/
+.service-card-body > p {
+  min-height: 70px;
+  margin: 0 0 12px;
+  color: #526583;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+/*
+  En savoir plus s’aligne à gauche et prend la largeur de son contenu sans dépasser la carte.
+*/
+.service-details summary {
+  justify-content: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 4px;
+  font-size: 0.92rem;
+}
+
+/*
+  Souligne l’action au survol pour compléter le changement de curseur.
+*/
+.service-details summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/*
+  Texte conservé pour les lecteurs d’écran mais masqué visuellement dans un rectangle de 1
+  pixel. Ne pas utiliser display: none, qui supprimerait aussi son annonce.
+*/
+.catalogue-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+  Adaptation tablette : ces règles remplacent les propriétés nécessaires quand la fenêtre
+  fait au plus 1000 pixels. Les grilles passent de trois ou quatre colonnes à deux.
+*/
+@media (max-width: 1000px) {
+  /*
+    Tablette : les quatre colonnes de médecins deviennent deux, avec un espacement adapté.
+  */
+  .doctors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px;
+  }
+  /*
+    Tablette : les trois colonnes de services deviennent deux.
+  */
+  .services-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+  /*
+    La spécialité reprend sa hauteur naturelle quand les cartes disposent de plus de largeur.
+  */
+  :where(.catalogue-main) .doctor-specialty {
+    min-height: auto;
+  }
+}
+
+/*
+  Adaptation mobile : une seule colonne, plus d’espace de lecture et suppression de la rangée
+  de filtres redondante.
+*/
+@media (max-width: 600px) {
+  /*
+    Réduit les marges verticales de la page sur mobile pour rapprocher les informations.
+  */
+  .catalogue-main {
+    padding-block: 30px 42px;
+  }
+  /*
+    Sur mobile, outils et cartes utilisent une seule colonne qui peut rétrécir sans dépasser
+    la fenêtre.
+  */
+  .catalogue-search,
+  .doctors-grid,
+  .services-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /*
+    Resserre l’espace entre les champs désormais empilés.
+  */
+  .catalogue-search {
+    gap: 15px;
+  }
+  /*
+    Rapproche le titre du contenu qui le suit sur petit écran.
+  */
+  .catalogue-heading {
+    margin-bottom: 24px;
+  }
+  /*
+    Masque la rangée de pastilles, dont le rôle est déjà représenté par le sélecteur de
+    spécialité.
+  */
+  .specialty-filters {
+    /* Le sélecteur reste visible : éviter sa répétition sur mobile. */
+    display: none;
+  }
+  /*
+    Réduit les marges latérales de cette variante mobile des pastilles ; leur groupe reste
+    masqué à ce palier.
+  */
+  .specialty-filter {
+    padding-inline: 11px;
+  }
+  /*
+    Conserve un espace intérieur confortable quand une fiche occupe toute la largeur.
+  */
+  .doctor-card-body {
+    padding: 15px;
+  }
+  /*
+    Agrandit légèrement le nom du médecin dans les cartes sur une seule colonne.
+  */
+  .doctor-card h2 {
+    font-size: 1.15rem;
+  }
+  /*
+    Sur mobile, les lignes secondaires gagnent en taille pour rester confortables à lire.
+  */
+  :where(.catalogue-main) .doctor-specialty,
+  .doctor-rating,
+  .doctor-experience {
+    font-size: 0.9rem;
+  }
+  .doctor-card:hover{
+  transform: none;
+  }
+  /*
+    Retire la hauteur minimale des descriptions : des cartes empilées n’ont plus besoin
+    d’aligner leurs actions.
+  */
+  .service-card-body > p {
+    min-height: auto;
+  }
+  /*
+    Ajuste la taille du paragraphe de présentation à la largeur réduite.
+  */
+  .services-intro {
+    font-size: 1rem;
+  }
+}
+
+/* ==========================================================================
+   5. CONTACT (ex contact.css)
+   ========================================================================== */
+
+/*
+  Guide de lecture : les règles de base viennent d’abord ; les media queries finales les
+  adaptent à la largeur. Une règle plus tardive de même spécificité remplace les propriétés
+  qu’elle redéfinit. Ce fichier complète les styles communs chargés avant lui ; aucun
+  comportement serveur ou JavaScript n’y est défini.
+*/
+/* Page Contact : coordonnées, message et plan d’accès. */
+/*
+  Fond du bandeau d’introduction ; overflow garde son contenu dans la zone colorée.
+*/
+.contact-hero {
+  background: var(--pale);
+  overflow: hidden;
+}
+
+/*
+  Grille texte/photo : fr répartit la place, align-items centre les contenus en hauteur et
+  gap les sépare.
+*/
+.contact-hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 28px;
+  min-height: 230px;
+}
+
+/*
+  Positionnement du texte et marges internes ; z-index le place au-dessus des éléments
+  superposés éventuels.
+*/
+.contact-intro {
+  position: relative;
+  z-index: 1;
+  padding: 38px 0;
+}
+
+/*
+  Le titre utilise une taille fluide bornée avec clamp pour rester lisible du mobile au grand
+  écran.
+*/
+.contact-intro h1 {
+  font-size: clamp(30px, 3.25vw, 43px);
+}
+
+/*
+  Colore le fragment de titre entouré par span, sans modifier sa sémantique.
+*/
+.contact-intro h1 span {
+  color: var(--blue);
+}
+
+/*
+  Cible le paragraphe de présentation, dernier enfant direct ; sa largeur maximale limite les
+  lignes trop longues.
+*/
+.contact-intro > p:last-child {
+  max-width: 620px;
+  margin-top: 12px;
+  font-size: 17px;
+  color: var(--muted);
+}
+
+/*
+  Cadre de réception : marges et coins arrondis. La photo entière est gérée par clinic-photo
+  dans components.css.
+*/
+.contact-hero-photo {
+  margin-block: 24px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/*
+  Le SVG remplit le cadre du plan ; son viewBox dans le HTML détermine la zone visible de la
+  maquette.
+*/
+.contact-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+  Espacement vertical logique : padding-block règle le haut et le bas sans toucher les marges
+  latérales du container.
+*/
+.contact-content {
+  padding-block: 26px 14px;
+}
+
+/*
+  Trois cartes égales : minmax(0, 1fr) permet leur réduction sans imposer la largeur du
+  texte.
+*/
+.contact-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+/*
+  Flex aligne pastille et coordonnées ; padding, bordure et ombre reprennent le langage
+  visuel des cartes.
+*/
+.contact-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/*
+  Dimension de la pastille dans les cartes de contact ; les règles responsive la réduisent si
+  nécessaire.
+*/
+.contact-card .icon-bubble {
+  width: 66px;
+  height: 66px;
+}
+
+/*
+  Permet au texte de rétrécir dans flex au lieu de pousser la carte hors de l’écran.
+*/
+.contact-card > div {
+  min-width: 0;
+}
+
+/*
+  Titre court de la coordonnée : téléphone, e-mail ou adresse.
+*/
+.contact-card h2 {
+  margin-bottom: 6px;
+  font-size: 16px;
+  letter-spacing: -.02em;
+}
+
+/*
+  Coordonnée mise en évidence. overflow-wrap: anywhere autorise les coupures dans une longue
+  adresse e-mail ; font-style: normal neutralise l’italique par défaut de address.
+*/
+.contact-card-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  font-style: normal;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/*
+  Sélecteur d’attribut : cible les href qui commencent par tel: pour conserver le numéro en
+  bleu marine.
+*/
+.contact-card a[href^="tel:"] {
+  color: var(--navy);
+}
+
+/*
+  Informations complémentaires sous la coordonnée, avec une hiérarchie visuelle secondaire.
+*/
+.contact-card p {
+  margin-top: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/*
+  Grille formulaire/plan : align-items: start évite d’étirer artificiellement leurs panneaux.
+*/
+.contact-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: start;
+  gap: 24px;
+}
+
+/*
+  Cadre commun aux deux panneaux ; min-width: 0 limite les risques de débordement de la
+  grille.
+*/
+.contact-panel {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+/*
+  Titre de panneau, distinct du grand h1 de la page.
+*/
+.contact-panel h2 {
+  font-size: 24px;
+}
+
+/*
+  Aide sous le titre du panneau, avant les champs ou la carte.
+*/
+.panel-intro {
+  margin-top: 7px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/*
+  Sépare le formulaire de son introduction.
+*/
+.contact-form {
+  margin-top: 22px;
+}
+
+/*
+  Légende des astérisques de champs obligatoires, placée avant les contrôles.
+*/
+.required-help {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/*
+  Grille des champs : deux colonnes égales, puis une seule sur les écrans les plus étroits.
+*/
+.contact-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+/*
+  Autorise la réduction d’un champ de grille sans débordement horizontal.
+*/
+.contact-field {
+  min-width: 0;
+}
+
+/*
+  Le message occupe toutes les colonnes : la ligne -1 désigne la dernière ligne de la grille.
+*/
+.contact-field-full {
+  grid-column: 1 / -1;
+}
+
+/*
+  Labels au-dessus des contrôles : le sens du champ reste visible quand le placeholder
+  disparaît.
+*/
+.contact-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/*
+  Couleur des astérisques visuels ; le caractère obligatoire reste défini par required dans
+  le HTML.
+*/
+.contact-field label span,
+.required-help > span[aria-hidden] {
+  color: #b12e32;
+}
+
+/*
+  Mention facultatif du téléphone, secondaire mais toujours visible.
+*/
+.contact-field label small {
+  font-size: 10px;
+}
+
+/*
+  Style partagé des contrôles : largeur, bordure, fond, hauteur minimale et typographie.
+  Validation et comportement de saisie viennent des attributs HTML, pas de ces règles.
+*/
+.contact-field input,
+.contact-field select,
+.contact-field textarea {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 13px;
+  border: 1px solid #c4daf9;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/*
+  Couleur des exemples et du choix initial vide : ::placeholder cible le texte indicatif ;
+  :invalid correspond ici au select required tant qu’aucune option valide n’a été choisie.
+*/
+.contact-field input::placeholder,
+.contact-field textarea::placeholder,
+.contact-field select:invalid {
+  color: #657b9e;
+  opacity: 1;
+}
+
+/*
+  Hauteur initiale du message ; resize: vertical permet de l’agrandir sans casser la largeur
+  de la page.
+*/
+.contact-field textarea {
+  min-height: 108px;
+  resize: vertical;
+}
+
+/*
+  Après une interaction, le navigateur peut marquer un champ invalide : sa bordure devient
+  rouge. :is regroupe les contrôles ; les messages d’erreur natifs restent fournis par le
+  navigateur.
+*/
+.contact-field :is(input, select, textarea):user-invalid {
+  border-color: #b12e32;
+}
+
+/*
+  Action principale sur toute la largeur du formulaire, avec une zone de clic confortable.
+*/
+.contact-submit {
+  width: 100%;
+  margin-top: 20px;
+  min-height: 48px;
+  font-size: 14px;
+}
+
+/*
+  Explication du passage à la messagerie, avec une taille discrète et un interligne lisible.
+*/
+.form-help {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+/*
+  Cadre au ratio du plan extrait de la maquette ; overflow masque les parties situées hors du
+  cadre.
+*/
+.contact-map {
+  aspect-ratio: 440 / 242;
+  overflow: hidden;
+  margin-top: 20px;
+  border-radius: 10px;
+  background: #edf3f7;
+}
+
+/*
+  Lien externe sous le plan : l’accès à une vraie carte se fait par cette ancre, pas par
+  l’image statique.
+*/
+.map-link {
+  margin-top: 13px;
+  font-size: 12px;
+}
+
+/*
+  Bloc des horaires : flex associe l’icône et le tableau sur un fond pâle.
+*/
+.contact-hours {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 18px;
+  margin-top: 20px;
+  border-radius: 10px;
+  background: var(--pale);
+}
+
+/*
+  L’icône conserve sa taille dans flex avec flex-shrink: 0.
+*/
+.hours-icon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+/*
+  Tableau sur la largeur disponible ; border-collapse fusionne les bordures des cellules
+  voisines.
+*/
+.contact-hours table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/*
+  Titre sémantique du tableau, aligné à gauche et mis en évidence au-dessus des jours.
+*/
+.contact-hours caption {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  text-align: left;
+}
+
+/*
+  Espacement et séparateurs horizontaux communs aux cellules de jours et d’horaires.
+*/
+.contact-hours th,
+.contact-hours td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/*
+  Retire le dernier séparateur pour terminer proprement le tableau dans son panneau.
+*/
+.contact-hours tr:last-child > * {
+  border: 0;
+}
+
+/*
+  Jour aligné à gauche ; le poids normal évite un contraste typographique excessif.
+*/
+.contact-hours th {
+  padding-right: 12px;
+  text-align: left;
+  font-weight: 400;
+}
+
+/*
+  Horaire aligné à droite ; nowrap garde une plage horaire sur une même ligne.
+*/
+.contact-hours td {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/*
+  Premier palier responsive : compacte les cartes de coordonnées avant qu’elles deviennent
+  trop étroites.
+*/
+@media (max-width: 1244px) {
+/*
+  Réduit padding et distance entre icône et texte pour conserver trois coordonnées lisibles.
+*/
+.contact-card {
+    gap: 14px;
+    padding: 20px 16px;
+  }
+
+  /*
+    Diminue la pastille de 66 à 52 pixels pour laisser davantage de place au texte.
+  */
+  .contact-card .icon-bubble {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/*
+  Palier tablette : réduit certaines tailles et empile les grands panneaux
+  formulaire/localisation.
+*/
+@media (max-width: 1000px) {
+  /*
+    Conserve la répartition texte/photo du bandeau au palier tablette.
+  */
+  .contact-hero-inner {
+    grid-template-columns: 1.25fr 1fr;
+  }
+
+  /*
+    Limite la longueur des lignes du titre lorsque le bandeau se resserre.
+  */
+  .contact-intro h1 {
+    max-width: 450px;
+  }
+
+  /*
+    Aligne les icônes sur le haut des textes et réduit leur écart pour les cartes compactes.
+  */
+  .contact-card {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  /*
+    Réduit encore la pastille pour les trois cartes sur une largeur intermédiaire.
+  */
+  .contact-card .icon-bubble {
+    width: 42px;
+    height: 42px;
+  }
+
+  /*
+    Réduit le pictogramme avec sa pastille pour conserver leurs proportions dans les cartes
+    compactes.
+  */
+  .contact-card .icon-bubble img {
+    width: 25px;
+    height: 25px;
+  }
+
+  /*
+    Réduit la taille des coordonnées afin de conserver leur lisibilité dans les cartes
+    étroites.
+  */
+  .contact-card-value {
+    font-size: 13px;
+  }
+
+  /*
+    Empile formulaire et localisation sur une seule colonne dès le palier tablette.
+  */
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  /*
+    Réduit légèrement les marges intérieures des panneaux.
+  */
+  .contact-panel {
+    padding: 20px;
+  }
+
+  /*
+    Ajuste la taille des titres des deux panneaux à la largeur disponible.
+  */
+  .contact-panel h2 {
+    font-size: 21px;
+  }
+
+  /*
+    Garde deux colonnes de champs puisque le formulaire occupe désormais tout le panneau.
+  */
+  .contact-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /*
+    Compacte les marges et l’espace entre icône et tableau d’horaires.
+  */
+  .contact-hours {
+    gap: 10px;
+    padding: 16px 12px;
+  }
+
+  /*
+    Réduit l’horloge à 26 pixels pour préserver la place des horaires.
+  */
+  .hours-icon {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/*
+  Palier mobile : texte et photo s’empilent, les coordonnées passent sur une colonne et les
+  espacements sont ajustés.
+*/
+@media (max-width: 760px) {
+  /*
+    Empile texte et photo sur une seule colonne et supprime l’écart horizontal de la grille.
+  */
+  .contact-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /*
+    Resserre l’introduction sur mobile tout en séparant le texte de la photo.
+  */
+  .contact-intro {
+    padding: 28px 0 22px;
+  }
+
+  /*
+    Libère la largeur maximale du titre : il utilise maintenant toute la colonne.
+  */
+  .contact-intro h1 {
+    max-width: none;
+  }
+
+  /*
+    Réduit le paragraphe d’introduction pour éviter des lignes trop hautes sur mobile.
+  */
+  .contact-intro > p:last-child {
+    font-size: 14px;
+  }
+
+  /*
+    Conserve un espace sous la photo dans le bandeau empilé et adapte ses coins.
+  */
+  .contact-hero-photo {
+    margin: 0 0 24px;
+    border-radius: 12px;
+  }
+
+/*
+  Empile téléphone, e-mail et adresse sur une seule colonne.
+*/
+.contact-cards {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  /*
+    Recentre verticalement icône et texte, désormais moins contraints en largeur.
+  */
+  .contact-card {
+    align-items: center;
+    gap: 18px;
+  }
+
+  /*
+    Rétablit la taille des coordonnées à 15 pixels lorsque chaque carte utilise toute la
+    ligne.
+  */
+  .contact-card-value {
+    font-size: 15px;
+  }
+
+  /*
+    Maintient les panneaux empilés et augmente leur séparation sur mobile.
+  */
+  .contact-layout {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  /*
+    Conserve deux champs côte à côte jusqu’au dernier palier de 480 pixels.
+  */
+  .contact-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /*
+    Redonne de l’espace intérieur au bloc d’horaires devenu plus large.
+  */
+  .contact-hours {
+    padding: 18px;
+    gap: 16px;
+  }
+}
+
+/*
+  Petit mobile : champs sur une colonne et horaires autorisés à passer à la ligne autour de
+  l’icône.
+*/
+@media (max-width: 480px) {
+  /*
+    Sur petit mobile, chaque champ occupe une ligne entière pour faciliter la saisie.
+  */
+  .contact-fields {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  /*
+    Resserre les marges latérales des panneaux sans toucher à la taille des contrôles.
+  */
+  .contact-panel {
+    padding: 20px 16px;
+  }
+
+  /*
+    Autorise l’icône et le tableau à passer sur des lignes différentes si la largeur manque.
+  */
+  .contact-hours {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 12px;
+  }
+
+  /*
+    Réduit légèrement le texte du tableau pour garder jours et horaires sur deux colonnes.
+  */
+  .contact-hours table {
+    font-size: 11px;
+  }
+}
+
+/* ==========================================================================
+   6. PRISE DE RENDEZ-VOUS (ex reservation.css)
+   ========================================================================== */
+
+/*
+ * Section dédiée aux six étapes du parcours Bolingo (html/rendez-vous.html). Elle suit les
+ * fondations, les composants et la section Accueil ; ces règles spécialisent les bases communes.
+ * Lecture : structure et progression, service et médecin, calendrier, patient, récapitulatif,
+ * aperçu final, puis seuils responsive. Les sélections CSS reflètent des contrôles natifs ; elles
+ * ne recommandent aucun médecin et ne transmettent aucune donnée.
+ */
+/* Parcours statique : aucun traitement ni stockage de données. */
+/*
+ * Fond du parcours et respirations extérieures. Les unités rem suivent la taille de texte de
+ * référence définie par le navigateur.
+ */
+.booking-page {
+  padding: 2rem 0 4rem;
+  background: linear-gradient(180deg, #f4f9ff 0, #fff 44rem);
+}
+
+/*
+ * Limite de largeur spécifique au parcours ; la classe container partagée continue de centrer le
+ * contenu et de gérer les marges.
+ */
+.booking-page .booking-container {
+  max-width: 1140px;
+}
+
+/*
+ * Progression en cinq colonnes égales. minmax(0, 1fr) permet aux éléments de rétrécir sans
+ * imposer un débordement.
+ */
+.booking-stepper {
+  margin: 0 0 2.6rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+/*
+ * Chaque étape peut se réduire dans sa colonne ; position: relative prépare un repère local pour
+ * son habillage.
+ */
+.booking-stepper li {
+  position: relative;
+  min-width: 0;
+}
+
+/*
+ * Flexbox aligne numéro et libellé horizontalement ; gap espace les enfants sans ajouter une
+ * marge à chacun.
+ */
+.booking-stepper a {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  text-decoration: none;
+  color: #516689;
+  font-size: .86rem;
+  line-height: 1.35;
+  padding: .35rem 0;
+}
+
+/*
+ * L'attribut sémantique de l'étape courante pilote aussi son aspect. Il est défini dans le HTML
+ * de chaque écran, sans script.
+ */
+.booking-stepper a[aria-current="step"] {
+  color: #0056df;
+  font-weight: 700;
+}
+
+/*
+ * Pastille de numéro centrée grâce à Grid. flex-shrink: 0 conserve sa forme quand le libellé
+ * prend davantage de place.
+ */
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #c6d9f3;
+  font-weight: 700;
+}
+
+/*
+ * Couleurs de la pastille active ; le sélecteur dépend du même attribut aria-current que le lien.
+ */
+[aria-current="step"] .step-number {
+  background: #0063ff;
+  color: #fff;
+  border-color: #0063ff;
+}
+
+/*
+ * État visuel des étapes précédentes. La classe n'implique aucun calcul de progression ou
+ * enregistrement des réponses.
+ */
+.step-complete .step-number {
+  border-color: #8ebaff;
+  background: #e7f1ff;
+  color: #0056df;
+}
+
+/*
+ * Séparation entre l'introduction et les panneaux. Les règles suivantes hiérarchisent repère,
+ * titre et texte d'accompagnement.
+ */
+.booking-heading {
+  margin-bottom: 1.6rem;
+}
+
+.booking-heading .eyebrow {
+  margin: 0 0 .5rem;
+}
+
+/*
+ * clamp combine une taille minimale, une valeur liée à la largeur de fenêtre et une taille
+ * maximale pour un titre fluide.
+ */
+.booking-heading h1 {
+  margin: 0 0 .65rem;
+  color: #081d4a;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+/*
+ * Le dernier paragraphe de l'introduction reçoit une longueur de ligne limitée pour rester facile
+ * à lire.
+ */
+.booking-heading p:last-child {
+  margin: 0;
+  max-width: 760px;
+  color: #516689;
+  line-height: 1.65;
+}
+
+/*
+ * Grille principale : une colonne souple pour l'étape et 290 px pour le résumé. align-items:
+ * start évite d'étirer les cartes.
+ */
+.booking-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+/*
+ * Autorise la colonne principale à rétrécir dans la grille, même si elle contient un champ ou un
+ * texte long.
+ */
+.booking-main {
+  min-width: 0;
+}
+
+/*
+ * Habillage commun des cartes : surface blanche, bordure, coins arrondis et ombre légère. Le
+ * contenu reste porté par le HTML.
+ */
+.booking-panel {
+  background: #fff;
+  border: 1px solid #dfebfb;
+  border-radius: 16px;
+  padding: 1.6rem;
+  box-shadow: 0 5px 22px rgb(20 65 120 / 4%);
+}
+
+/*
+ * Le combinateur + ne sépare que deux panneaux immédiatement voisins ; le premier ne reçoit pas
+ * de marge haute supplémentaire.
+ */
+.booking-panel + .booking-panel {
+  margin-top: 1rem;
+}
+
+/*
+ * Titres secondaires des panneaux : échelle plus discrète que le h1. Le paragraphe conserve
+ * ensuite un interligne confortable.
+ */
+.booking-panel h2 {
+  font-size: 1.15rem;
+  margin: 0 0 .55rem;
+  color: #081d4a;
+  line-height: 1.4;
+}
+
+.booking-panel p {
+  line-height: 1.6;
+}
+
+/*
+ * Textes d'aide secondaires : leur discrétion visuelle ne remplace pas les associations
+ * aria-describedby du HTML.
+ */
+.booking-helper {
+  font-size: .875rem;
+  color: #516689;
+  margin: .7rem 0 0;
+}
+
+/*
+ * Retire la bordure native des groupes de champs sans supprimer leur sémantique. min-width: 0
+ * évite la largeur minimale imposée par défaut.
+ */
+.booking-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+/*
+ * La légende reste visible et identifie le groupe de contrôles ; son espacement la distingue des
+ * cartes de choix.
+ */
+.booking-fieldset legend {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #081d4a;
+  padding: 0;
+  margin-bottom: 1rem;
+}
+
+/*
+ * Deux cartes de services par ligne avant le seuil mobile ; chaque piste conserve une largeur
+ * flexible et un espace commun.
+ */
+.service-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .8rem;
+}
+
+/*
+ * Le label constitue toute la carte cliquable. Flexbox place le radio à côté du contenu et la
+ * hauteur minimale harmonise les cartes.
+ */
+.service-choice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1rem;
+  border: 1px solid #dce7f7;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #fff;
+  min-height: 110px;
+}
+
+/*
+ * Retour visuel au survol de la carte ; cette pseudo-classe ne sélectionne pas le service.
+ */
+.service-choice:hover {
+  border-color: #74a8fa;
+}
+
+/*
+ * :has inspecte l'état du radio enfant pour adapter son label. disabled reste la propriété HTML
+ * qui empêche réellement l'interaction.
+ */
+.service-choice:has(input:disabled) {
+  cursor: not-allowed;
+  background: #f8fbff;
+}
+
+/*
+ * La spécialité indisponible adopte un ton secondaire en complément du curseur et de son radio
+ * désactivé.
+ */
+.service-choice:has(input:disabled) strong {
+  color: #526583;
+}
+
+/*
+ * Le choix actif est lu directement dans le radio. calc compense le pixel de bordure
+ * supplémentaire pour éviter un changement de taille.
+ */
+.service-choice:has(input:checked) {
+  border: 2px solid #0063ff;
+  padding: calc(1rem - 1px);
+  background: #f0f6ff;
+}
+
+/*
+ * Le radio natif reste visible et utilisable au clavier. accent-color reprend le bleu de la
+ * clinique et la base Flexbox fixe son encombrement.
+ */
+.service-choice input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: .25rem 0 0;
+  accent-color: #0063ff;
+}
+
+/*
+ * Dimensions communes aux icônes de service, qui gardent leur place sans se comprimer. strong et
+ * small distinguent ensuite nom et description.
+ */
+.service-choice img {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  margin: 0 0 .55rem;
+}
+
+/*
+ * Le nom du service occupe sa propre ligne ; la description small utilise une taille et une
+ * couleur secondaires.
+ */
+.service-choice strong {
+  display: block;
+  color: #081d4a;
+  font-size: .95rem;
+  line-height: 1.35;
+}
+
+.service-choice small {
+  display: block;
+  margin-top: .3rem;
+  font-size: .8rem;
+  color: #516689;
+  line-height: 1.5;
+}
+
+/*
+ * Carte latérale du résumé, avec un fond distinct des panneaux de saisie. Son contenu reste fixe
+ * dans cette phase.
+ */
+.booking-summary {
+  background: #f0f6ff;
+  border: 1px solid #dbe9ff;
+  border-radius: 16px;
+  padding: 1.4rem;
+}
+
+/*
+ * Titre du résumé et espace avant la liste. La marge native de dl est ensuite retirée pour un
+ * alignement régulier.
+ */
+.booking-summary h2 {
+  color: #081d4a;
+  font-size: 1.05rem;
+  margin: 0 0 1rem;
+}
+
+.booking-summary dl {
+  margin: 0;
+}
+
+/*
+ * Chaque enfant direct de dl contient une paire libellé/valeur ; la bordure supérieure sépare les
+ * informations.
+ */
+.booking-summary dl > div {
+  padding: .8rem 0;
+  border-top: 1px solid #d7e6fb;
+}
+
+/*
+ * Le libellé dt est discret ; le dd suivant est plus soutenu. La marge gauche native des
+ * définitions est annulée.
+ */
+.booking-summary dt {
+  font-size: .78rem;
+  color: #516689;
+  margin-bottom: .2rem;
+}
+
+.booking-summary dd {
+  margin: 0;
+  color: #081d4a;
+  font-size: .9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/*
+ * Barre Flexbox : retour à gauche et suite du parcours à droite. Le retour à la ligne sera
+ * autorisé au seuil étroit.
+ */
+.booking-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/*
+ * Hauteur minimale des actions ; les icônes de ces boutons restent à une taille cohérente avec
+ * leur texte.
+ */
+.booking-actions .button {
+  min-height: 46px;
+}
+
+.booking-actions .button img {
+  width: 18px;
+  height: 18px;
+}
+
+/*
+ * Le filtre transforme les icônes en blanc pour leur lecture sur le bouton principal bleu, sans
+ * modifier les fichiers SVG.
+ */
+.booking-actions .button-primary img {
+  filter: brightness(0) invert(1);
+}
+
+/*
+ * Petit repère de la fiche médecin : inline-flex aligne l'icône et le texte tout en gardant une
+ * largeur liée au contenu.
+ */
+.recommendation-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  margin: 0 0 1.2rem;
+  border-radius: 20px;
+  padding: .4rem .7rem;
+  color: #0056df;
+  background: #e9f2ff;
+  font-weight: 600;
+  font-size: .78rem;
+}
+
+.recommendation-label img {
+  width: 16px;
+  height: 16px;
+}
+
+/*
+ * Portrait et description sont alignés côte à côte ; le gap évite de gérer séparément leurs
+ * marges.
+ */
+.recommended-doctor {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+}
+
+/*
+ * Conserve le portrait carré entier, sans zoom ni recadrage. height: auto respecte la proportion
+ * ; la base Flexbox empêche son écrasement.
+ */
+.recommended-doctor .portrait {
+  width: 150px;
+  height: auto;
+  aspect-ratio: 1;
+  flex: 0 0 150px;
+  border-radius: 12px;
+  background-color: #edf4fc;
+}
+
+/*
+ * Nom du médecin plus présent que les informations professionnelles ; les règles suivantes
+ * distinguent spécialité et détails.
+ */
+.recommended-doctor h2 {
+  margin-bottom: .25rem;
+  font-size: 1.4rem;
+}
+
+/*
+ * Spécialité en bleu pour la relier visuellement au service choisi ; ce style n'effectue aucun
+ * filtrage métier.
+ */
+:where(.booking-page) .doctor-specialty {
+  margin: 0 0 .65rem;
+  color: #0056df;
+  font-size: .95rem;
+}
+
+/*
+ * Informations professionnelles secondaires et marges compactes entre leurs lignes.
+ */
+.doctor-detail {
+  margin: .2rem 0;
+  color: #516689;
+  font-size: .87rem;
+}
+
+/*
+ * Label de sélection du médecin : Flexbox aligne le radio et son texte, séparés de la fiche par
+ * une bordure.
+ */
+.doctor-select {
+  display: flex;
+  align-items: flex-start;
+  gap: .7rem;
+  margin-top: 1.3rem;
+  border-top: 1px solid #e4edf9;
+  padding-top: 1.1rem;
+  color: #081d4a;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+/*
+ * Radio natif à taille stable et couleur personnalisée ; il conserve le fonctionnement clavier du
+ * navigateur.
+ */
+.doctor-select input {
+  width: 18px;
+  height: 18px;
+  accent-color: #0063ff;
+  margin: .1rem 0 0;
+  flex-shrink: 0;
+}
+
+/*
+ * Bloc réservé aux alternatives de même spécialité, avec une bordure en pointillés pour le
+ * distinguer de la fiche proposée.
+ */
+.doctor-unavailable {
+  padding: 1.1rem 1.25rem;
+  background: #f7f9fc;
+  border: 1px dashed #cbd9ec;
+  border-radius: 12px;
+  margin-top: 1rem;
+}
+
+/*
+ * Le titre et le paragraphe de l'alternative ont une hiérarchie sobre ; leurs marges sont
+ * maîtrisées à l'intérieur du bloc.
+ */
+.doctor-unavailable h2 {
+  margin: 0 0 .4rem;
+  font-size: 1rem;
+}
+
+.doctor-unavailable p {
+  font-size: .85rem;
+  color: #516689;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/*
+ * Ligne du mois : Flexbox répartit les éléments éventuels et aligne leurs lignes de texte sur la
+ * même base.
+ */
+.calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem;
+  margin: 0 0 1rem;
+}
+
+/*
+ * Hiérarchie du mois et d'un éventuel complément span ; ces règles n'ajoutent aucune navigation
+ * entre les mois.
+ */
+.calendar-head strong {
+  color: #081d4a;
+  font-size: 1.08rem;
+}
+
+.calendar-head span {
+  color: #516689;
+  font-size: .8rem;
+}
+
+/*
+ * Tableau de largeur complète et de colonnes régulières. border-spacing espace les cases sans
+ * modifier les dates du HTML.
+ */
+.booking-calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: .3rem;
+  font-size: .9rem;
+}
+
+/*
+ * Présentation de la légende du tableau lorsqu'elle est visible ; la classe sr-only partagée peut
+ * la réserver aux lecteurs d'écran.
+ */
+.booking-calendar caption {
+  text-align: left;
+  color: #516689;
+  font-size: .8rem;
+  margin-bottom: .5rem;
+}
+
+/*
+ * En-têtes de jours compacts ; les cellules td centrent ensuite les dates et retirent leurs
+ * espacements natifs.
+ */
+.booking-calendar th {
+  font-size: .75rem;
+  color: #516689;
+  font-weight: 500;
+  padding: 0 0 .45rem;
+}
+
+.booking-calendar td {
+  padding: 0;
+  text-align: center;
+}
+
+/*
+ * Case de date : Grid centre son contenu ; position: relative sert de repère au radio
+ * personnalisé positionné à l'intérieur.
+ */
+.calendar-day {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  position: relative;
+  border-radius: 9px;
+  color: #081d4a;
+  background: #f7faff;
+  border: 1px solid transparent;
+}
+
+/*
+ * Seules les dates constituées d'un label montrent un curseur de sélection et une bordure. Les
+ * dates textuelles restent inertes.
+ */
+label.calendar-day {
+  cursor: pointer;
+  border-color: #d8e6fa;
+}
+
+/*
+ * Le radio est masqué visuellement, pas retiré du document : il reste focusable et accessible. Ne
+ * pas utiliser display: none ici.
+ */
+.calendar-day input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/*
+ * La case reprend l'état checked de son radio sans JavaScript ; la date initiale est déterminée
+ * dans le HTML.
+ */
+.calendar-day:has(input:checked) {
+  background: #0063ff;
+  color: #fff;
+  font-weight: 700;
+  border-color: #0063ff;
+}
+
+/*
+ * Le focus clavier du radio invisible est reporté sur toute la case de date ou d'horaire pour
+ * rendre la navigation repérable.
+ */
+.calendar-day:has(input:focus-visible), .time-choice:has(input:focus-visible) {
+  outline: 3px solid #081d4a;
+  outline-offset: 3px;
+}
+
+/*
+ * État visuel des dates non sélectionnables, accompagné d'une formulation accessible dans le
+ * HTML.
+ */
+.calendar-day.is-muted {
+  color: #64748b;
+  background: #f2f4f7;
+}
+
+/*
+ * La légende utilise Flexbox et peut se répartir sur plusieurs lignes, plutôt que d'élargir le
+ * calendrier sur mobile.
+ */
+.calendar-key {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: .77rem;
+  color: #516689;
+  margin-top: .85rem;
+}
+
+/*
+ * Chaque item aligne son carré et son libellé ; les éléments i suivants fournissent uniquement
+ * les repères décoratifs.
+ */
+.calendar-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+
+.calendar-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #0063ff;
+  border-radius: 3px;
+}
+
+/*
+ * Variante du repère pour une date sélectionnable, différente du carré bleu de la sélection
+ * courante.
+ */
+.calendar-key .key-example {
+  background: #f7faff;
+  border: 1px solid #7da5d9;
+}
+
+/*
+ * Séparation entre calendrier et créneaux : marge, espace intérieur et bordure structurent les
+ * deux groupes de champs.
+ */
+.booking-times {
+  margin-top: 1.7rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid #e4edf9;
+}
+
+/*
+ * Quatre horaires par ligne sur grand écran. Les pistes minmax autorisent leur réduction sans
+ * imposer une largeur excessive.
+ */
+.time-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+}
+
+/*
+ * Le label forme le bouton visuel du créneau ; le positionnement relatif accueille le radio
+ * masqué.
+ */
+.time-choice {
+  position: relative;
+  text-align: center;
+  border: 1px solid #d4e3f8;
+  padding: .65rem .35rem;
+  border-radius: 9px;
+  color: #183968;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+/*
+ * Même principe que les dates : masquer l'apparence du radio tout en conservant la sémantique et
+ * les commandes clavier natives.
+ */
+.time-choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/*
+ * L'état sélectionné combine bordure, graisse et fond ; il reflète le radio, sans vérifier la
+ * disponibilité réelle du créneau.
+ */
+.time-choice:has(input:checked) {
+  border-color: #0063ff;
+  color: #0056df;
+  font-weight: 700;
+  background: #eaf3ff;
+  box-shadow: inset 0 0 0 1px #0063ff;
+}
+
+/*
+ * L'indisponibilité associe fond neutre, pointillés et curseur dédié. Le disabled du HTML bloque
+ * la sélection.
+ */
+.time-choice:has(input:disabled) {
+  color: #69788f;
+  border-style: dashed;
+  background: #f5f6f8;
+  cursor: not-allowed;
+}
+
+/*
+ * Le texte d'état passe sous l'heure pour rester lisible dans une case compacte.
+ */
+.time-choice small {
+  display: block;
+  font-size: .68rem;
+}
+
+/*
+ * Flexbox aligne l'horloge et la durée ; l'icône est dimensionnée séparément pour ne pas dominer
+ * le texte.
+ */
+.duration-note {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  color: #516689;
+  font-size: .84rem;
+  margin: 1.2rem 0 0;
+}
+
+.duration-note img {
+  width: 19px;
+  height: 19px;
+}
+
+/*
+ * Espace avant les champs du patient. Ce nom de classe est purement visuel : le HTML utilise un
+ * groupe sans formulaire soumis.
+ */
+.patient-form {
+  margin-top: 1.3rem;
+}
+
+/*
+ * Grille des champs sur deux colonnes ; le passage à une colonne est prévu à 420 px pour garder
+ * une saisie confortable.
+ */
+.patient-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+/*
+ * Chaque champ empile label, contrôle et aide en Flexbox vertical. min-width: 0 permet leur
+ * adaptation dans la grille.
+ */
+.patient-field {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  min-width: 0;
+}
+
+/*
+ * 1 / -1 couvre toutes les colonnes de la grille ; le nom, l'e-mail et le motif bénéficient de
+ * cette largeur.
+ */
+.patient-field.is-full {
+  grid-column: 1 / -1;
+}
+
+/*
+ * Le libellé reste clairement visible ; le small de la mention facultative utilise une graisse
+ * plus légère.
+ */
+.patient-field label {
+  font-size: .9rem;
+  color: #183968;
+  font-weight: 600;
+}
+
+.patient-field label small {
+  font-size: .8rem;
+  font-weight: 400;
+}
+
+/*
+ * Habillage commun des contrôles. box-sizing: border-box inclut bordure et padding dans width:
+ * 100 %, évitant un dépassement.
+ */
+.patient-field input, .patient-field textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c8daf1;
+  border-radius: 9px;
+  background: #fff;
+  padding: .8rem .85rem;
+  color: #081d4a;
+  font: inherit;
+  font-size: .95rem;
+  box-sizing: border-box;
+}
+
+/*
+ * Hauteur initiale du motif et redimensionnement vertical seulement, afin de préserver la largeur
+ * de la grille.
+ */
+.patient-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/*
+ * Aides des champs en taille secondaire avec un interligne lisible ; leur association accessible
+ * dépend des identifiants HTML.
+ */
+.patient-field small {
+  color: #516689;
+  font-size: .77rem;
+  line-height: 1.5;
+}
+
+/*
+ * En-tête du récapitulatif : Flexbox sépare le titre et le lien de retour tout en alignant leur
+ * texte.
+ */
+.review-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+
+.review-heading h2 {
+  margin: 0;
+}
+
+/*
+ * Le lien de retour garde une taille secondaire et un soulignement éloigné du texte lors de
+ * l'interaction.
+ */
+.review-heading a {
+  color: #0056df;
+  font-size: .8rem;
+  text-underline-offset: 3px;
+}
+
+/*
+ * La liste de descriptions devient une grille de deux colonnes : structure sémantique dans le
+ * HTML, présentation dans le CSS.
+ */
+.review-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.5rem;
+}
+
+/*
+ * Les paires libellé/valeur peuvent se réduire ; is-full étend le motif sur toute la largeur
+ * quand il est plus long.
+ */
+.review-list > div {
+  min-width: 0;
+}
+
+.review-list .is-full {
+  grid-column: 1 / -1;
+}
+
+/*
+ * Les libellés restent discrets pour que les valeurs soient la première information perçue.
+ */
+.review-list dt {
+  color: #516689;
+  font-size: .8rem;
+  margin-bottom: .3rem;
+}
+
+/*
+ * Les valeurs annulent la marge native des définitions. overflow-wrap permet notamment de couper
+ * une longue adresse e-mail.
+ */
+.review-list dd {
+  color: #081d4a;
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * Aspect du bouton de confirmation indisponible. Le CSS le distingue, mais seule la propriété
+ * disabled du HTML bloque l'action.
+ */
+.booking-actions button:disabled {
+  background: #dfe7f4;
+  color: #53647d;
+  border: 1px solid #c5d2e4;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+/*
+ * Lien distinct du bouton de confirmation : il donne accès à l'aperçu de l'écran final sans
+ * déclencher de réservation.
+ */
+.preview-link {
+  text-align: center;
+  margin: 1.1rem 0 0;
+  font-size: .85rem;
+}
+
+.preview-link a {
+  color: #0056df;
+  text-underline-offset: 4px;
+}
+
+/*
+ * L'aperçu final n'a pas de colonne latérale : une largeur maximale et des marges automatiques le
+ * centrent.
+ */
+.confirmation-preview {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+/*
+ * Titre et message de l'aperçu centrés ; l'espace inférieur les distingue des deux
+ * récapitulatifs.
+ */
+.confirmation-heading {
+  text-align: center;
+  padding: .5rem 0 1.6rem;
+}
+
+/*
+ * Grid centre l'icône dans une pastille ronde. Ces styles sont décoratifs et ne représentent pas
+ * une validation métier.
+ */
+.confirmation-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  background: #e5f0ff;
+  border: 1px solid #c7dcff;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+}
+
+.confirmation-icon img {
+  width: 36px;
+  height: 36px;
+}
+
+/*
+ * Titre fluide avec clamp ; ses bornes évitent une taille trop petite sur mobile ou trop grande
+ * sur ordinateur.
+ */
+.confirmation-heading h1 {
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  line-height: 1.2;
+  color: #081d4a;
+  margin: .6rem 0 .8rem;
+}
+
+/*
+ * Limite la largeur du message et centre le paragraphe pour une lecture aisée sous le titre.
+ */
+.confirmation-heading p {
+  color: #516689;
+  font-size: .95rem;
+  line-height: 1.6;
+  margin: 0 auto;
+  max-width: 580px;
+}
+
+.confirmation-heading .eyebrow {
+  color: #0056df;
+}
+
+/*
+ * Les deux sorties de l'aperçu sont centrées et peuvent revenir à la ligne sans provoquer de
+ * débordement.
+ */
+.confirmation-preview .booking-actions {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/*
+ * Pied de page en Flexbox : le contenu se répartit sur la largeur et peut se replier quand
+ * l'espace manque.
+ */
+.booking-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 1.4rem;
+  padding-bottom: 1.4rem;
+}
+
+/*
+ * Texte du pied de page compact ; le lien qui suit hérite de sa couleur pour rester lisible sur
+ * le fond commun.
+ */
+.booking-footer-inner p {
+  margin: 0;
+  font-size: .85rem;
+  line-height: 1.6;
+}
+
+.booking-footer-inner a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+
+/*
+ * Anneau de focus local pour les contrôles natifs. :focus-visible aide à repérer l'élément actif
+ * lors de la navigation clavier.
+ */
+.booking-page input:focus-visible, .booking-page textarea:focus-visible, .booking-page summary:focus-visible {
+  outline: 3px solid #0056df;
+  outline-offset: 3px;
+}
+
+/*
+ * Premier seuil responsive : garder les deux colonnes en réduisant le résumé à 250 px et les
+ * espacements intérieurs. Les règles à l'intérieur ne s'appliquent que lorsque la fenêtre mesure
+ * au plus 1000 px.
+ */
+@media (max-width: 1000px) {
+  /*
+   * Le résumé se resserre ; la zone principale conserve tout l'espace restant avec une piste
+   * flexible.
+   */
+  .booking-layout {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 1rem;
+  }
+  /*
+   * Réduction du padding des panneaux pour conserver de la place au contenu sur les largeurs
+   * intermédiaires.
+   */
+  .booking-panel {
+    padding: 1.2rem;
+  }
+  /*
+   * Même réduction à l'intérieur du résumé latéral, sans changer sa structure HTML.
+   */
+  .booking-summary {
+    padding: 1.1rem;
+  }
+  /*
+   * Le numéro passe au-dessus du libellé afin que les cinq étapes tiennent dans leur grille.
+   */
+  .booking-stepper a {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: .8rem;
+  }
+}
+
+/*
+ * Deuxième seuil : empiler le contenu et le résumé. Les ajustements précédents restent actifs et
+ * sont complétés ou remplacés ici.
+ */
+@media (max-width: 760px) {
+  /*
+   * Réduit l'espace avant le parcours pour rapprocher les informations utiles du haut de l'écran.
+   */
+  .booking-page {
+    padding-top: 1.3rem;
+  }
+  /*
+   * Une seule colonne : le résumé suit naturellement le contenu dans l'ordre du document.
+   */
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * Légère séparation quand le résumé quitte la colonne latérale.
+   */
+  .booking-summary {
+    margin-top: .5rem;
+  }
+  /*
+   * À l'intérieur du résumé désormais large, les paires d'informations se répartissent sur deux
+   * colonnes.
+   */
+  .booking-summary dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+  /*
+   * Resserre les espaces entre étapes et sous le groupe pour préserver la place disponible.
+   */
+  .booking-stepper {
+    gap: .3rem;
+    margin-bottom: 1.8rem;
+  }
+  /*
+   * Numéro et libellé deviennent centrés, avec une taille ajustée à la largeur des cinq colonnes.
+   */
+  .booking-stepper a {
+    align-items: center;
+    text-align: center;
+    font-size: .68rem;
+  }
+  /*
+   * Les pastilles rétrécissent légèrement tout en conservant leur forme circulaire.
+   */
+  .step-number {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+/*
+ * Seuil des écrans étroits : simplifier les grilles, compacter le calendrier et laisser les
+ * actions revenir à la ligne. Ces règles suivent les précédentes dans la cascade et prennent le
+ * relais pour les mêmes sélecteurs.
+ */
+@media (max-width: 420px) {
+  /*
+   * Les cartes de service passent à une par ligne pour éviter les intitulés excessivement serrés.
+   */
+  .service-choices {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * La hauteur suit le contenu au lieu d'imposer la hauteur minimale de la disposition en deux
+   * colonnes.
+   */
+  .service-choice {
+    min-height: auto;
+  }
+  /*
+   * Dans la carte, une petite grille place l'icône à gauche et les textes à droite.
+   */
+  .service-choice > span {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    column-gap: .6rem;
+  }
+  /*
+   * L'icône occupe les deux lignes de texte ; sa taille est adaptée à cette disposition compacte.
+   */
+  .service-choice img {
+    grid-row: 1 / 3;
+    width: 25px;
+    height: 25px;
+    margin: .2rem 0 0;
+  }
+  /*
+   * La description reste dans la seconde colonne, sous le nom du service et non sous l'icône.
+   */
+  .service-choice small {
+    grid-column: 2;
+  }
+  /*
+   * Le portrait et le texte restent côte à côte avec moins d'espace et un alignement sur leur
+   * bord supérieur.
+   */
+  .recommended-doctor {
+    gap: .85rem;
+    align-items: flex-start;
+  }
+  /*
+   * Le portrait conserve son carré entier à 110 px ; height: auto empêche toute déformation.
+   */
+  .recommended-doctor .portrait {
+    width: 110px;
+    height: auto;
+    flex-basis: 110px;
+  }
+  /*
+   * Le nom du médecin réduit sa taille pour laisser une place suffisante au portrait.
+   */
+  .recommended-doctor h2 {
+    font-size: 1.15rem;
+  }
+  /*
+   * Une seule colonne de saisie : l'ordre des champs reste celui du HTML.
+   */
+  .patient-fields {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * Les paires libellé/valeur s'empilent, facilitant la lecture des récapitulatifs étroits.
+   */
+  .review-list {
+    grid-template-columns: 1fr;
+  }
+  /*
+   * Réduit l'espace entre les sept colonnes du calendrier sans supprimer aucune date.
+   */
+  .booking-calendar {
+    border-spacing: .15rem;
+  }
+  /*
+   * Les cases deviennent plus compactes afin de conserver la semaine complète dans l'écran.
+   */
+  .calendar-day {
+    min-height: 36px;
+  }
+  /*
+   * Trois horaires par ligne remplacent les quatre colonnes utilisées aux largeurs supérieures.
+   */
+  .time-choices {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /*
+   * Autorise le retour à la ligne des boutons plutôt que d'élargir la page.
+   */
+  .booking-actions {
+    gap: .7rem;
+    flex-wrap: wrap;
+  }
+  /*
+   * Les actions se partagent la place restante et gardent leur texte centré sur chaque ligne.
+   */
+  .booking-actions .button {
+    flex-grow: 1;
+    text-align: center;
+    justify-content: center;
+    font-size: .85rem;
+  }
+  /*
+   * La confirmation indisponible prend une ligne complète pour ne pas comprimer son libellé.
+   */
+  .booking-actions button:disabled {
+    flex-basis: 100%;
+  }
+}
+
+/*
+ * Parcours en une seule page (html/rendez-vous.html). Chaque étape est un bloc .booking-step
+ * dont l'id sert d'adresse : rendez-vous.html#medecin, #date-heure, etc. Seule l'étape ciblée
+ * (:target) est affichée ; sans cible, la première étape (service) s'affiche.
+ * scroll-margin-top très grand : le navigateur ne peut pas défiler au-dessus du haut de la page,
+ * donc l'en-tête reste visible comme lors d'un changement de page. Le défilement doux est
+ * désactivé sur cette page pour que le passage d'une étape à l'autre soit immédiat.
+ */
+html:has(.booking-step) {
+  scroll-behavior: auto;
+}
+
+.booking-step {
+  display: none;
+  scroll-margin-top: 100vh;
+}
+
+.booking-step:target,
+.booking-page:not(:has(.booking-step:target)) > #service {
+  display: block;
+}
+
+/*
+ * Un lien d'évitement par étape : seul celui de l'étape affichée reste disponible au clavier.
+ */
+.booking-skip {
+  display: none;
+}
+
+body:not(:has(.booking-step:target)) .booking-skip[href="#service"],
+body:has(#service:target) .booking-skip[href="#service"],
+body:has(#medecin:target) .booking-skip[href="#medecin"],
+body:has(#date-heure:target) .booking-skip[href="#date-heure"],
+body:has(#informations:target) .booking-skip[href="#informations"],
+body:has(#verification:target) .booking-skip[href="#verification"],
+body:has(#confirmation:target) .booking-skip[href="#confirmation"] {
+  display: block;
+}
+
+/* ==========================================================================
+   MICRO-INTERACTIONS DES BOUTONS
+   ========================================================================== */
+
+/*
+ * Boutons plus vivants, en CSS uniquement :
+ * - au survol (souris), le bouton se soulève légèrement et s’illumine d’un halo bleu ;
+ * - un reflet lumineux (pseudo-élément ::after) traverse le bouton de gauche à droite ;
+ * - au toucher ou au clic (:active), il s’enfonce et le halo s’élargit, ce qui donne un retour
+ *   visible aussi sur téléphone, où le survol n’existe pas ;
+ * - au clavier (:focus-visible), un anneau bleu net signale le bouton actif.
+ * @media (hover: hover) réserve le soulèvement aux appareils avec souris, pour éviter qu’un
+ * bouton reste « levé » après un toucher sur mobile. La préférence « moins d’animations »
+ * (début du fichier) coupe les transitions : les couleurs changent alors sans mouvement.
+ */
+.button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition: background-color .2s ease, border-color .2s ease, color .2s ease,
+    box-shadow .25s ease, transform .2s cubic-bezier(.2,.8,.2,1);
+}
+
+.button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.button-secondary::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(0,99,255,.12) 50%, transparent 70%);
+}
+
+/* Petite flèche de fin de libellé : elle avance d’un cran au survol. */
+.button img:last-child:not(:first-child) {
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    transform: translateY(-2px);
+  }
+  .button:hover::after {
+    transform: translateX(120%);
+    transition: transform .7s ease;
+  }
+  .button-primary:hover {
+    box-shadow: 0 10px 24px rgba(0,99,255,.32), 0 0 0 4px rgba(0,99,255,.12);
+  }
+  .button-secondary:hover {
+    box-shadow: 0 8px 20px rgba(0,99,255,.14), 0 0 0 4px rgba(0,99,255,.08);
+  }
+  .button:hover img:last-child:not(:first-child) {
+    transform: translateX(4px);
+  }
+}
+
+.button:active {
+  transform: translateY(0) scale(.97);
+  transition-duration: .08s;
+}
+
+.button-primary:active {
+  background: var(--blue-dark);
+  box-shadow: 0 3px 10px rgba(0,99,255,.3), 0 0 0 6px rgba(0,99,255,.2);
+}
+
+.button-secondary:active {
+  background: #e3efff;
+  box-shadow: 0 0 0 6px rgba(0,99,255,.14);
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.button:disabled,
+.button:disabled:hover,
+.button:disabled:active {
+  transform: none;
+  box-shadow: none;
+}
+
+.button:disabled::after {
+  display: none;
+}
+
+/* Liens du menu : changement de couleur et de trait en douceur au survol. */
+@media (min-width: 1025px) {
+  .main-nav a {
+    transition: color .2s ease, border-color .2s ease;
+  }
+}
+
+/* Bouton du menu burger : léger halo au toucher. */
+.menu-button {
+  transition: box-shadow .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.menu-button:active {
+  box-shadow: 0 0 0 5px rgba(0,99,255,.15);
+}
