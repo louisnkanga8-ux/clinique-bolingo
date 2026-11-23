@@ -436,6 +436,109 @@ fieldset {
 }
 
 /*
+ * Dans le parcours, la navigation garde le centre de l’en-tête malgré l’icône de profil,
+ * plus compacte que Prendre rendez-vous. Les deux colonnes latérales ont la même largeur.
+ * Cette variante ne change pas les en-têtes des autres pages.
+ */
+@media (min-width: 1025px) {
+  .booking-header .header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .booking-header .brand {
+    justify-self: start;
+  }
+  .booking-header .header-account {
+    justify-self: end;
+  }
+}
+
+/* Le compte reste directement accessible sur mobile, à côté du menu burger. */
+@media (max-width: 1024px) {
+  .booking-header .header-inner {
+    gap: 8px;
+  }
+}
+
+/*
+ * Compte patient : cible circulaire de 46 px et menu ancré à droite, contenu dans la fenêtre.
+ * details/summary fournit le comportement natif ; le menu ne simule pas de session connectée.
+ */
+.header-account {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.header-account > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #a4c9ff;
+  border-radius: 50%;
+  background: #edf5ff;
+  cursor: pointer;
+  list-style: none;
+}
+
+.header-account > summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-account > summary:hover,
+.header-account[open] > summary {
+  background: #dcecff;
+  border-color: #0063ff;
+}
+
+.header-account > summary:focus-visible {
+  outline: 3px solid #0063ff;
+  outline-offset: 3px;
+}
+
+.header-account-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 2;
+  width: min(270px, calc(100vw - 40px));
+  padding: 18px;
+  border: 1px solid #dce9f8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgb(8 29 74 / 12%);
+}
+
+.header-account-title {
+  margin: 0 0 6px;
+  color: var(--navy);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.header-account-note {
+  margin: 0 0 12px;
+  color: #526583;
+  font-size: 12px;
+}
+
+.header-account-menu button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid #c9ddf7;
+  border-radius: 8px;
+  background: #f4f9ff;
+  color: #36537d;
+  font: inherit;
+  font-size: 13px;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/*
  * Bloc du logo cliquable : icône et nom alignés. flex-shrink: 0 empêche le logo de se comprimer
  * quand la navigation demande de la place.
  */
@@ -882,7 +985,7 @@ fieldset {
  * Menu burger (mobile et tablette, 1024px et moins), en CSS pur. La case à cocher
  * .menu-toggle mémorise l'état : quand elle est cochée, le sélecteur ~ affiche la navigation
  * en panneau déroulant sous l'en-tête, et les trois traits du label deviennent une croix.
- * Le bouton « Prendre rendez-vous » est retiré de l'en-tête : il reste dans la page d'accueil.
+ * Les accès au compte rejoignent le panneau mobile ; Prendre rendez-vous reste dans l’accueil.
  * Sur PC, la case et le label sont masqués : l'en-tête garde sa ligne habituelle.
  */
 .menu-toggle,
@@ -2149,6 +2252,42 @@ fieldset {
 }
 
 /*
+  La loupe reste centrée dans le champ. Le padding réserve sa place sans recouvrir le texte.
+  Le fond blanc et la bordure bleue distinguent la recherche ; focus-within est prêt pour
+  la future activation du champ, sans ajouter de comportement JavaScript.
+*/
+.catalogue-search-input {
+  position: relative;
+}
+
+.catalogue-search-input > img {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.catalogue-search-input input {
+  min-height: 56px;
+  padding-left: 54px;
+  border-color: #9fc4fa;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgb(0 99 255 / 5%);
+}
+
+.catalogue-search-input:focus-within {
+  border-radius: 14px;
+  outline: 2px solid var(--blue, #0063ff);
+  outline-offset: 3px;
+}
+
+.catalogue-field select {
+  min-height: 56px;
+  border-radius: 14px;
+}
+
+/*
   Aide sous les contrôles : explique que les outils ne filtrent pas encore le contenu.
 */
 .catalogue-tool-note {
@@ -2159,9 +2298,28 @@ fieldset {
 }
 
 /*
-  Flex aligne les pastilles et flex-wrap les renvoie à la ligne lorsque l’espace manque.
+  Les deux groupes distinguent la période et l’horaire. Flex-wrap les empile si la place
+  manque ; chaque rangée de pastilles peut aussi revenir à la ligne sur mobile.
 */
-.specialty-filters {
+.catalogue-filter-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+
+.catalogue-filter-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.catalogue-filter-label {
+  margin: 0 0 10px;
+  color: #081d4a;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.catalogue-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -2171,29 +2329,69 @@ fieldset {
   Pastilles avec limites de largeur et hauteur minimale pour des libellés lisibles. Le
   curseur indique leur état statique ; ce CSS ne réalise aucun filtrage.
 */
-.specialty-filter {
+.catalogue-filter {
   min-width: 0;
   max-width: 100%;
-  min-height: 37px;
+  min-height: 44px;
   border: 1px solid #c9ddf7;
   border-radius: 24px;
-  padding: 8px 13px;
+  padding: 10px 18px;
   background: #f4f9ff;
   color: #36537d;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.85rem;
   line-height: 1.35;
   opacity: 1;
   cursor: not-allowed;
 }
 
 /*
-  Variante bleue de la pastille Tous, pour matérialiser l’état de présentation initial.
+  Variante bleue du choix sans restriction dans chaque groupe, état de présentation initial.
 */
-.specialty-filter-all {
+.catalogue-filter-all {
   border-color: #0063ff;
   background: #0063ff;
   color: #ffffff;
+}
+
+/*
+  Annuaire en deux groupes : même structure de cartes, titres distincts et séparation légère.
+  clamp adapte les espacements et titres sans ajouter de règles spécifiques à chaque écran.
+  Ces classes sont propres à la page Médecins et ne modifient pas le catalogue des services.
+*/
+.doctor-group + .doctor-group {
+  margin-top: clamp(36px, 5vw, 60px);
+  padding-top: clamp(28px, 4vw, 42px);
+  border-top: 1px solid var(--border);
+}
+
+.doctor-group-heading {
+  margin-bottom: 24px;
+}
+
+.doctor-group-heading h2 {
+  font-size: clamp(24px, 2.6vw, 32px);
+}
+
+.doctor-group-heading p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/*
+  État vide du second groupe : occupe toute la grille, quel que soit son nombre de colonnes.
+  Ce paragraphe sera remplacé par les cartes quand des profils supplémentaires seront fournis.
+*/
+.doctors-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 /*
@@ -2205,6 +2403,53 @@ fieldset {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   gap: 30px;
+}
+
+/*
+  Carrousel HTML/CSS : les colonnes se créent sur une seule rangée. Sur mobile, une carte
+  occupe 82 % de la zone : le début de la suivante invite au défilement. La largeur maximale
+  garde les portraits lisibles sans les agrandir. Le débordement reste dans ce conteneur.
+  Le sélecteur à deux classes prime sur les anciennes règles de grille tablette/mobile.
+*/
+.doctors-grid.doctors-carousel {
+  /* Contient aussi les textes accessibles positionnés en absolu dans les fiches. */
+  position: relative;
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 280px);
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 6px 4px 20px;
+  scroll-padding-inline: 4px;
+  scrollbar-color: #0063ff #e5effc;
+}
+
+.doctors-carousel > .doctor-card {
+  scroll-snap-align: start;
+}
+
+/* Évite que l’agrandissement au survol soit coupé par les bords de la zone défilante. */
+.doctors-carousel > .doctor-card:hover {
+  transform: none;
+}
+
+.doctors-carousel:focus-visible {
+  outline: 3px solid #0063ff;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.doctors-carousel-hint {
+  margin: -8px 0 14px;
+  color: #526583;
+  font-size: 0.85rem;
+}
+
+.doctors-carousel-hint > span[aria-hidden] {
+  margin-left: 8px;
+  color: #0063ff;
 }
 
 /*
@@ -2243,9 +2488,9 @@ fieldset {
 }
 
 /*
-  Nom du médecin : taille et interligne compacts, distincts du h1 de la page.
+  Nom du médecin en h3 : placé sous le h2 du groupe, avec une taille compacte.
 */
-.doctor-card h2 {
+.doctor-card h3 {
   margin: 0 0 10px;
   color: #081d4a;
   font-size: 1.05rem;
@@ -2582,8 +2827,8 @@ fieldset {
 }
 
 /*
-  Adaptation mobile : une seule colonne, plus d’espace de lecture et suppression de la rangée
-  de filtres redondante.
+  Adaptation mobile : une seule colonne, plus d’espace de lecture et filtres pratiques
+  répartis sur plusieurs lignes lorsque nécessaire.
 */
 @media (max-width: 600px) {
   /*
@@ -2614,18 +2859,16 @@ fieldset {
     margin-bottom: 24px;
   }
   /*
-    Masque la rangée de pastilles, dont le rôle est déjà représenté par le sélecteur de
-    spécialité.
+    Les critères complètent la spécialité : ils restent visibles sur mobile et reviennent
+    naturellement à la ligne grâce à flex-wrap, sans défilement horizontal.
   */
-  .specialty-filters {
-    /* Le sélecteur reste visible : éviter sa répétition sur mobile. */
-    display: none;
+  .catalogue-filters {
+    gap: 8px;
   }
   /*
-    Réduit les marges latérales de cette variante mobile des pastilles ; leur groupe reste
-    masqué à ce palier.
+    Réduit les marges latérales des critères en conservant une cible de 44 pixels de haut.
   */
-  .specialty-filter {
+  .catalogue-filter {
     padding-inline: 11px;
   }
   /*
@@ -2637,7 +2880,7 @@ fieldset {
   /*
     Agrandit légèrement le nom du médecin dans les cartes sur une seule colonne.
   */
-  .doctor-card h2 {
+  .doctor-card h3 {
     font-size: 1.15rem;
   }
   /*
@@ -3507,12 +3750,13 @@ fieldset {
 }
 
 /*
- * Grille principale : une colonne souple pour l'étape et 290 px pour le résumé. align-items:
+ * Grille principale : une colonne souple pour l'étape et 290 px pour le guide. align-items:
  * start évite d'étirer les cartes.
  */
 .booking-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;
+  grid-template-areas: "main guide";
   gap: 1.6rem;
   align-items: start;
 }
@@ -3522,6 +3766,7 @@ fieldset {
  * texte long.
  */
 .booking-main {
+  grid-area: main;
   min-width: 0;
 }
 
@@ -3697,55 +3942,72 @@ fieldset {
 }
 
 /*
- * Carte latérale du résumé, avec un fond distinct des panneaux de saisie. Son contenu reste fixe
- * dans cette phase.
+ * Guide de l’étape : l’en-tête bleu attire l’attention, le corps clair reste lisible.
+ * La zone nommée « guide » le place à droite, même s’il précède le formulaire dans le HTML.
  */
-.booking-summary {
+.booking-guide {
+  grid-area: guide;
+  min-width: 0;
+  overflow: hidden;
   background: #f0f6ff;
-  border: 1px solid #dbe9ff;
+  border: 1px solid #c5dbff;
   border-radius: 16px;
-  padding: 1.4rem;
+  box-shadow: 0 8px 24px rgb(0 76 182 / 8%);
 }
 
-/*
- * Titre du résumé et espace avant la liste. La marge native de dl est ensuite retirée pour un
- * alignement régulier.
- */
-.booking-summary h2 {
-  color: #081d4a;
-  font-size: 1.05rem;
-  margin: 0 0 1rem;
+/* Numéro et titre permettent de reconnaître immédiatement le contexte de l’aide. */
+.booking-guide-heading {
+  padding: 1.25rem 1.4rem;
+  background: #0058df;
+  color: #fff;
 }
 
-.booking-summary dl {
-  margin: 0;
-}
-
-/*
- * Chaque enfant direct de dl contient une paire libellé/valeur ; la bordure supérieure sépare les
- * informations.
- */
-.booking-summary dl > div {
-  padding: .8rem 0;
-  border-top: 1px solid #d7e6fb;
-}
-
-/*
- * Le libellé dt est discret ; le dd suivant est plus soutenu. La marge gauche native des
- * définitions est annulée.
- */
-.booking-summary dt {
-  font-size: .78rem;
-  color: #516689;
-  margin-bottom: .2rem;
-}
-
-.booking-summary dd {
-  margin: 0;
-  color: #081d4a;
-  font-size: .9rem;
+.booking-guide-step {
+  margin: 0 0 .65rem;
+  font-size: .72rem;
   font-weight: 600;
+  letter-spacing: .04em;
   line-height: 1.5;
+}
+
+.booking-guide h2 {
+  margin: 0;
+  color: inherit;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+
+/* Des consignes courtes en liste facilitent la lecture, sans dépendre d’une icône. */
+.booking-guide-body {
+  padding: 1.4rem;
+  color: #203e6c;
+  font-size: .88rem;
+  line-height: 1.65;
+}
+
+.booking-guide-body > p {
+  margin: 0;
+}
+
+.booking-guide-body ul {
+  margin: 1rem 0;
+  padding-left: 1.2rem;
+}
+
+.booking-guide-body li + li {
+  margin-top: .75rem;
+}
+
+.booking-guide-body li::marker {
+  color: #0058df;
+}
+
+/* La séparation finale annonce la suite du parcours, sans constituer un bouton. */
+.booking-guide-body .booking-guide-next {
+  padding-top: 1rem;
+  border-top: 1px solid #c5dbff;
+  color: #081d4a;
+  font-weight: 600;
 }
 
 /*
@@ -4471,13 +4733,13 @@ label.calendar-day {
 }
 
 /*
- * Premier seuil responsive : garder les deux colonnes en réduisant le résumé à 250 px et les
+ * Premier seuil responsive : garder les deux colonnes en réduisant le guide à 250 px et les
  * espacements intérieurs. Les règles à l'intérieur ne s'appliquent que lorsque la fenêtre mesure
  * au plus 1000 px.
  */
 @media (max-width: 1000px) {
   /*
-   * Le résumé se resserre ; la zone principale conserve tout l'espace restant avec une piste
+   * Le guide se resserre ; la zone principale conserve tout l'espace restant avec une piste
    * flexible.
    */
   .booking-layout {
@@ -4492,9 +4754,10 @@ label.calendar-day {
     padding: 1.2rem;
   }
   /*
-   * Même réduction à l'intérieur du résumé latéral, sans changer sa structure HTML.
+   * Même réduction à l'intérieur du guide latéral, sans changer sa structure HTML.
    */
-  .booking-summary {
+  .booking-guide-heading,
+  .booking-guide-body {
     padding: 1.1rem;
   }
   /*
@@ -4508,7 +4771,7 @@ label.calendar-day {
 }
 
 /*
- * Deuxième seuil : empiler le contenu et le résumé. Les ajustements précédents restent actifs et
+ * Deuxième seuil : empiler le guide et le contenu. Les ajustements précédents restent actifs et
  * sont complétés ou remplacés ici.
  */
 @media (max-width: 760px) {
@@ -4519,25 +4782,12 @@ label.calendar-day {
     padding-top: 1.3rem;
   }
   /*
-   * Une seule colonne : le résumé suit naturellement le contenu dans l'ordre du document.
+   * Le guide apparaît avant les choix, comme dans le HTML : les consignes sont visibles
+   * immédiatement sur mobile et l’ordre de lecture reste cohérent pour les lecteurs d’écran.
    */
   .booking-layout {
     grid-template-columns: 1fr;
-  }
-  /*
-   * Légère séparation quand le résumé quitte la colonne latérale.
-   */
-  .booking-summary {
-    margin-top: .5rem;
-  }
-  /*
-   * À l'intérieur du résumé désormais large, les paires d'informations se répartissent sur deux
-   * colonnes.
-   */
-  .booking-summary dl {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1rem;
+    grid-template-areas: "guide" "main";
   }
   /*
    * Resserre les espaces entre étapes et sous le groupe pour préserver la place disponible.
@@ -4826,4 +5076,487 @@ body:has(#confirmation:target) .booking-skip[href="#confirmation"] {
 
 .menu-button:active {
   box-shadow: 0 0 0 5px rgba(0,99,255,.15);
+}
+
+/*
+ * Navigation des visiteurs : rubriques au centre et accès au compte à droite.
+ * Un seul exemplaire des liens sert au bureau et au menu mobile. Le menu du patient
+ * dans le parcours et les en-têtes des formulaires gardent leurs propres variantes.
+ */
+.public-header .main-nav {
+  flex: 1;
+  min-width: 0;
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  margin-inline: auto;
+}
+
+/* Colonnes latérales égales : les rubriques restent centrées malgré les deux accès à droite. */
+@media (min-width: 1025px) {
+  .public-header .header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .public-header .brand {
+    justify-self: start;
+  }
+  .public-header .main-nav {
+    display: contents;
+  }
+  .public-nav-links {
+    margin: 0;
+  }
+  .public-header .header-auth-actions {
+    justify-self: end;
+  }
+}
+
+.header-auth-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* Neutralise le soulignement des rubriques pour ces deux actions, en conservant le focus. */
+.header-auth-actions a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color .2s, color .2s;
+}
+
+.header-auth-actions .header-login {
+  color: var(--navy);
+}
+
+.header-auth-actions .header-login:hover {
+  color: var(--blue);
+  background: #edf5ff;
+  border-color: transparent;
+  transform: none;
+}
+
+.header-auth-actions .header-signup {
+  padding-inline: 20px;
+  border-radius: 11px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.header-auth-actions .header-signup:hover {
+  background: var(--blue-dark);
+  color: #fff;
+  border-color: transparent;
+  transform: none;
+}
+
+@media (min-width: 1025px) and (max-width: 1150px) {
+  .public-nav-links {
+    gap: 18px;
+  }
+  .header-auth-actions {
+    gap: 6px;
+  }
+  .public-header .header-inner,
+  .public-header .main-nav {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .public-nav-links {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+  }
+  .header-auth-actions {
+    width: min(1180px, calc(100% - 64px));
+    margin: 10px auto 0;
+    gap: 10px;
+  }
+  .header-auth-actions a {
+    flex: 1;
+    width: auto;
+    margin: 0;
+    padding: 10px 8px;
+    border: 1px solid transparent;
+  }
+  .header-auth-actions .header-signup {
+    padding-inline: 10px;
+  }
+}
+
+/* ==========================================================================
+   ESPACE PATIENT PUBLIC — CONNEXION ET INSCRIPTION
+   Deux points d’entrée partagent ces classes et contiennent les deux formulaires.
+   Le panneau bleu reprend la référence fournie,
+   avec le bleu Bolingo, des labels visibles et sans connexion sociale ajoutée.
+   ========================================================================== */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #edf3fb;
+}
+
+/* Retour placé sous la bascule dans le panneau bleu, avec un fond blanc très lisible. */
+.auth-return {
+  margin-top: 14px;
+  min-width: 210px;
+  max-width: 100%;
+  background: #fff;
+  border-color: #fff;
+  color: #0045ae;
+}
+
+.auth-return:hover {
+  background: #e6f0ff;
+  border-color: #e6f0ff;
+  color: #003b94;
+}
+
+.auth-return .auth-return-icon {
+  transform: rotate(180deg);
+}
+
+/* Toute la largeur et au moins la hauteur disponible ; les petits écrans peuvent défiler. */
+.auth-main {
+  flex: 1;
+  display: grid;
+  position: relative;
+  padding: 0;
+  --connexion-visibility: visible;
+  --inscription-visibility: hidden;
+  --cover-rest: inset(0 55% 0 0 round 0 120px 120px 0);
+}
+
+.auth-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  width: 100%;
+  min-height: 100svh;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* Les ancres ne créent pas de vide ni de saut de défilement au changement de formulaire. */
+.auth-state {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-margin-top: 100vh;
+}
+
+/* L’état initial dépend du point d’entrée ; une ancre explicite a toujours priorité. */
+.auth-main:has(#inscription:target),
+.auth-main[data-auth-default="inscription"]:not(:has(.auth-state:target)) {
+  --connexion-visibility: hidden;
+  --inscription-visibility: visible;
+}
+
+/* La courbe du panneau reste en place après la fermeture puis la réouverture du couvercle. */
+.auth-welcome {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 40px;
+  border-radius: 0 120px 120px 0;
+  background: linear-gradient(145deg, #0063ee, #0045ae 72%, #083776);
+  color: #fff;
+  text-align: center;
+}
+
+.auth-welcome-content {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.auth-greetings,
+.auth-forms {
+  display: grid;
+  min-width: 0;
+}
+
+.auth-forms {
+  position: relative;
+  z-index: 1;
+  align-items: center;
+}
+
+.auth-greeting {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* visibility retire aussi les contrôles cachés du clavier et de l’arbre d’accessibilité. */
+.auth-content--connexion,
+.auth-greeting--connexion {
+  --panel-visibility: var(--connexion-visibility);
+  --previous-visibility: var(--inscription-visibility);
+  visibility: var(--panel-visibility);
+}
+
+.auth-content--inscription,
+.auth-greeting--inscription {
+  --panel-visibility: var(--inscription-visibility);
+  --previous-visibility: var(--connexion-visibility);
+  visibility: var(--panel-visibility);
+}
+
+.auth-emblem {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 28px;
+}
+
+.auth-welcome h2 {
+  max-width: 330px;
+  margin-bottom: 18px;
+  color: #fff;
+  font-size: clamp(25px, 2.7vw, 34px);
+  letter-spacing: -0.6px;
+}
+
+.auth-welcome p {
+  max-width: 305px;
+  margin-bottom: 28px;
+  color: #eef5ff;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.auth-switch {
+  min-width: 170px;
+  border-color: #a4c9ff;
+  color: #fff;
+  background: transparent;
+}
+
+.auth-switch:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+}
+
+.auth-content {
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: min(100%, 600px);
+  justify-self: center;
+  padding: 32px 40px;
+}
+
+.auth-content .eyebrow {
+  margin-bottom: 12px;
+  font-size: 11px;
+}
+
+.auth-content h1 {
+  margin-bottom: 12px;
+  font-size: clamp(27px, 3vw, 34px);
+  letter-spacing: -0.8px;
+}
+
+.auth-intro {
+  margin-bottom: 26px;
+  color: #526583;
+  font-size: 14px;
+}
+
+/* Grille de champs : aucun positionnement absolu, pour supporter les longs textes et le zoom. */
+.auth-form {
+  display: grid;
+  gap: 16px;
+}
+
+.auth-field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.auth-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 12px 15px;
+  border: 1px solid #dbe5f2;
+  border-radius: 9px;
+  background: #f3f6fa;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.auth-field input::placeholder {
+  color: #66758e;
+  opacity: 1;
+}
+
+.auth-field input:focus-visible {
+  background: #fff;
+  border-color: #0063ff;
+  outline: 2px solid #0063ff;
+  outline-offset: 2px;
+}
+
+/* Le bouton conserve sa place dans la maquette, mais ne présente aucun retour de réussite. */
+.auth-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.auth-submit:disabled {
+  background: #426da8;
+  border-color: #426da8;
+  color: #fff;
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
+}
+
+.auth-submit:disabled::after {
+  display: none;
+}
+
+.auth-note {
+  margin: 14px 0 8px;
+  color: #526583;
+  font-size: 12px;
+  text-align: center;
+}
+
+.auth-preview {
+  display: block;
+  padding-block: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* En dessous de 760 px, le panneau bleu passe au-dessus et le couvercle se déroule vers le bas. */
+@media (max-width: 760px) {
+  .auth-main {
+    --cover-rest: inset(0 0 100% 0);
+  }
+  .auth-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .auth-welcome {
+    padding: 24px;
+    border-radius: 0 0 60px 0;
+  }
+  .auth-emblem {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 14px;
+  }
+  .auth-welcome h2 {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+  .auth-welcome p {
+    margin-bottom: 18px;
+    font-size: 13px;
+  }
+  .auth-content {
+    padding: 30px 24px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .auth-welcome {
+    padding-inline: 24px;
+  }
+  .auth-content {
+    padding-inline: 30px;
+  }
+}
+
+/*
+ * Couvercle décoratif : le bleu recouvre tout le formulaire à 42 %, reste fermé jusqu’à
+ * 58 %, puis revient à gauche. Le contenu change à 50 %, lorsqu’il est entièrement couvert.
+ * Deux noms d’animation permettent de relancer le mouvement à chaque changement d’ancre,
+ * dans les deux sens. Aucune animation n’est lancée lors de l’ouverture initiale sans ancre.
+ */
+.auth-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(145deg, #0063ee, #0045ae 72%, #083776);
+  clip-path: var(--cover-rest);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.auth-main:has(#inscription:target) .auth-card::after {
+  animation: auth-cover-signup 1.2s ease-in-out;
+}
+
+.auth-main:has(#connexion:target) .auth-card::after {
+  animation: auth-cover-login 1.2s ease-in-out;
+}
+
+.auth-main:has(#inscription:target) :is(.auth-content, .auth-greeting) {
+  animation: auth-exchange-signup 1.2s linear;
+}
+
+.auth-main:has(#connexion:target) :is(.auth-content, .auth-greeting) {
+  animation: auth-exchange-login 1.2s linear;
+}
+
+@keyframes auth-cover-signup {
+  0% { clip-path: var(--cover-rest); opacity: 1; }
+  42%, 58% { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+  99% { clip-path: var(--cover-rest); opacity: 1; }
+  100% { clip-path: var(--cover-rest); opacity: 0; }
+}
+
+@keyframes auth-cover-login {
+  0% { clip-path: var(--cover-rest); opacity: 1; }
+  42%, 58% { clip-path: inset(0 0 0 0 round 0); opacity: 1; }
+  99% { clip-path: var(--cover-rest); opacity: 1; }
+  100% { clip-path: var(--cover-rest); opacity: 0; }
+}
+
+/* Le palier à mi-course bascule visibility : un seul panneau reste accessible à la fois. */
+@keyframes auth-exchange-signup {
+  0%, 49.99% { visibility: var(--previous-visibility); }
+  50%, 100% { visibility: var(--panel-visibility); }
+}
+
+@keyframes auth-exchange-login {
+  0%, 49.99% { visibility: var(--previous-visibility); }
+  50%, 100% { visibility: var(--panel-visibility); }
+}
+
+/* Changement immédiat pour les personnes ayant demandé moins de mouvements. */
+@media (prefers-reduced-motion: reduce) {
+  .auth-card::after {
+    display: none;
+  }
+  .auth-content,
+  .auth-greeting {
+    animation: none;
+  }
 }

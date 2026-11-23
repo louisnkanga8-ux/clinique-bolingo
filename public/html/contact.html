@@ -37,7 +37,7 @@
       et les six pages du parcours. Dans le parcours, les chemins remontent avec ../ et le
       bouton de réservation n’est pas repris.
     -->
-    <header class="site-header">
+    <header class="site-header public-header">
       <div class="container header-inner">
         <!--
           La marque revient à l’accueil. L’icône a alt vide car le nom est déjà écrit ;
@@ -65,18 +65,21 @@
           trouvent dans le même dossier.
         -->
         <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
-          <a href="medecins.html">Médecins</a>
-          <a href="services.html">Services</a>
-          <a href="apropos.html">À propos</a>
-          <a href="contact.html" aria-current="page">Contact</a>
+          <!-- Les rubriques restent groupées au centre sur ordinateur. -->
+          <div class="public-nav-links">
+            <a href="index.html">Accueil</a>
+            <a href="medecins.html">Médecins</a>
+            <a href="services.html">Services</a>
+            <a href="apropos.html">À propos</a>
+            <a href="contact.html" aria-current="page">Contact</a>
+          </div>
+          <!-- Accès au compte : inscription mise en avant ; les deux liens restent dans
+               le menu mobile, sans dupliquer les actions ni modifier le parcours patient. -->
+          <div class="header-auth-actions">
+            <a class="header-login" href="connexion.html">Se connecter</a>
+            <a class="button button-primary header-signup" href="inscription.html">S’inscrire</a>
+          </div>
         </nav>
-        <!--
-          Ce lien ouvre rendez-vous.html : il navigue vers le parcours sans créer ni
-          enregistrer de rendez-vous.
-        -->
-        <a class="button button-primary header-cta" href="rendez-vous.html">
-          <img src="../assets/icons/calendar.svg" width="20" height="20" alt="">Prendre rendez-vous</a>
       </div>
     </header>
     <!--

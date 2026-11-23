@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Annuaire public : huit fiches de médecins, leurs spécialités et un complément de profil
+  Annuaire public : médecins mis en avant par spécialité, puis autres profils et complément
   accessible sans JavaScript. Le document est autonome : HTML pour le contenu, CSS pour la
   présentation, sans script ni moteur de modèles.
 -->
@@ -37,7 +37,7 @@
       et les six pages du parcours. Dans le parcours, les chemins remontent avec ../ et le
       bouton de réservation n’est pas repris.
     -->
-    <header class="site-header">
+    <header class="site-header public-header">
       <div class="container header-inner">
         <!--
           La marque revient à l’accueil. L’icône a alt vide car le nom est déjà écrit ;
@@ -65,18 +65,21 @@
           trouvent dans le même dossier.
         -->
         <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
-          <a href="medecins.html" aria-current="page">Médecins</a>
-          <a href="services.html">Services</a>
-          <a href="apropos.html">À propos</a>
-          <a href="contact.html">Contact</a>
+          <!-- Les rubriques restent groupées au centre sur ordinateur. -->
+          <div class="public-nav-links">
+            <a href="index.html">Accueil</a>
+            <a href="medecins.html" aria-current="page">Médecins</a>
+            <a href="services.html">Services</a>
+            <a href="apropos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+          </div>
+          <!-- Accès au compte : inscription mise en avant ; les deux liens restent dans
+               le menu mobile, sans dupliquer les actions ni modifier le parcours patient. -->
+          <div class="header-auth-actions">
+            <a class="header-login" href="connexion.html">Se connecter</a>
+            <a class="button button-primary header-signup" href="inscription.html">S’inscrire</a>
+          </div>
         </nav>
-        <!--
-          Ce lien ouvre rendez-vous.html : il navigue vers le parcours sans créer ni
-          enregistrer de rendez-vous.
-        -->
-        <a class="button button-primary header-cta" href="rendez-vous.html">
-          <img class="icon" src="../assets/icons/calendar.svg" alt="" width="19" height="19">Prendre rendez-vous</a>
       </div>
     </header>
     <!--
@@ -105,11 +108,15 @@
           <div class="catalogue-search">
             <div class="catalogue-field">
               <label for="recherche-medecin">Rechercher un médecin</label>
-              <input type="search" id="recherche-medecin" placeholder="Nom ou spécialité" disabled aria-describedby="filtres-note">
+              <!-- La loupe est décorative ; le label reste le nom accessible du champ. -->
+              <div class="catalogue-search-input">
+                <img src="../assets/icons/search.svg" alt="" width="22" height="22">
+                <input type="search" id="recherche-medecin" name="recherche" placeholder="Nom ou spécialité" disabled aria-describedby="filtres-note">
+              </div>
             </div>
             <div class="catalogue-field">
               <label for="specialite">Spécialité</label>
-              <select id="specialite" disabled aria-describedby="filtres-note">
+              <select id="specialite" name="specialite" disabled aria-describedby="filtres-note">
                 <option>Toutes les spécialités</option>
                 <option>Médecine générale</option>
                 <option>Cardiologie</option>
@@ -124,330 +131,372 @@
           </div>
           <p class="catalogue-tool-note" id="filtres-note">Recherche et filtres bientôt disponibles.</p>
           <!--
-            Boutons de spécialités statiques : les effectifs sont écrits dans la page, sans
-            calcul. Le groupe possède un nom accessible ; sur petit écran, le CSS masque
-            cette répétition du sélecteur.
+            Deux filtres pratiques indépendants complètent le nom et la spécialité.
+            À terme, choisir une période et un horaire devra trouver un même créneau libre
+            qui satisfait les deux critères, dans le fuseau horaire de la clinique.
+            Les disponibilités proviendront de la base ; aucun résultat n’est calculé ici.
+            aria-pressed indique la présentation initiale sans restriction. Les boutons
+            restent désactivés tant que le traitement n’est pas raccordé, même sur mobile.
           -->
-          <div class="specialty-filters" role="group" aria-label="Filtres par spécialité" aria-describedby="filtres-note">
-            <button class="specialty-filter specialty-filter-all" type="button" disabled>Tous (8)</button>
-            <button class="specialty-filter" type="button" disabled>Médecine générale (1)</button>
-            <button class="specialty-filter" type="button" disabled>Cardiologie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Pédiatrie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Ophtalmologie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Gynécologie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Orthopédie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Dermatologie (1)</button>
-            <button class="specialty-filter" type="button" disabled>Analyses et laboratoire (1)</button>
+          <div class="catalogue-filter-groups">
+            <div class="catalogue-filter-group" role="group" aria-labelledby="disponibilite-label" aria-describedby="filtres-note">
+              <p class="catalogue-filter-label" id="disponibilite-label">Disponibilité</p>
+              <div class="catalogue-filters">
+                <button class="catalogue-filter catalogue-filter-all" type="button" name="disponibilite" value="toutes" aria-pressed="true" disabled>Toutes les dates</button>
+                <button class="catalogue-filter" type="button" name="disponibilite" value="aujourdhui" aria-pressed="false" disabled>Aujourd’hui</button>
+                <button class="catalogue-filter" type="button" name="disponibilite" value="cette-semaine" aria-pressed="false" disabled>Cette semaine</button>
+              </div>
+            </div>
+            <div class="catalogue-filter-group" role="group" aria-labelledby="horaire-label" aria-describedby="filtres-note">
+              <p class="catalogue-filter-label" id="horaire-label">Horaire</p>
+              <div class="catalogue-filters">
+                <button class="catalogue-filter catalogue-filter-all" type="button" name="horaire" value="tous" aria-pressed="true" disabled>Indifférent</button>
+                <button class="catalogue-filter" type="button" name="horaire" value="matin" aria-pressed="false" disabled>Matin</button>
+                <button class="catalogue-filter" type="button" name="horaire" value="apres-midi" aria-pressed="false" disabled>Après-midi</button>
+              </div>
+            </div>
           </div>
         </section>
         <!--
-          Huit articles indépendants dans une grille responsive. Leurs id sont les
-          destinations des liens de l’accueil. Profils, avis et expérience sont des contenus
-          de présentation renseignés manuellement, sans données en temps réel.
+          Deux groupes indépendants utilisent les mêmes cartes et la même grille responsive.
+          La sélection est écrite dans le HTML : un médecin par spécialité est mis en avant.
+          Lors du raccordement à la base, le serveur alimentera ces groupes selon la sélection
+          validée par la clinique, sans afficher deux fois un même médecin. Aucun classement
+          automatique n’est calculé à partir des notes de présentation.
         -->
-        <section class="doctors-grid" aria-label="Nos médecins">
+        <section class="doctor-group" id="meilleurs-medecins" aria-labelledby="meilleurs-medecins-titre">
+          <header class="doctor-group-heading">
+            <h2 id="meilleurs-medecins-titre">Nos meilleurs médecins</h2>
+            <p>Un médecin à découvrir dans chaque spécialité.</p>
+          </header>
+          <p class="doctors-carousel-hint" id="defilement-medecins">Faites défiler pour découvrir les médecins <span aria-hidden="true">→</span><span class="catalogue-sr-only">. Au clavier, placez le focus sur la liste puis utilisez les flèches gauche et droite.</span></p>
           <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
+            Rangée défilante native, sans JavaScript ni animation automatique. tabindex rend
+            la zone accessible aux flèches du clavier ; Tab rejoint aussi chaque profil et
+            fait apparaître sa carte. CSS scroll-snap aide à aligner les cartes après un geste.
+            Conserver une seule occurrence de chaque fiche, même avec les futures données.
           -->
-          <article class="doctor-card" id="jean-mputu">
+          <div class="doctors-grid doctors-carousel" role="region" aria-labelledby="meilleurs-medecins-titre" aria-describedby="defilement-medecins" tabindex="0">
             <!--
-              Les portraits individuels sont affichés en entier, sans recadrage. srcset
-              associe chaque fichier à sa largeur réelle ; sizes décrit la place attendue
-              selon le nombre de colonnes. width/height évitent un saut de mise en page, alt
-              identifie la personne et lazy/async limitent le travail initial du navigateur.
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
             -->
-            <img class="portrait portrait-jean"
-              src="../assets/images/medecins/portrait-01-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-01-bolingo-400.webp 400w, ../assets/images/medecins/portrait-01-bolingo-800.webp 800w, ../assets/images/medecins/portrait-01-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait du Dr Jean Mputu" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Jean Mputu</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/stethoscope.svg" alt="" width="21" height="21">Médecine générale</p>
+            <article class="doctor-card" id="jean-mputu">
               <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
+                Les portraits individuels sont affichés en entier, sans recadrage. srcset
+                associe chaque fichier à sa largeur réelle ; sizes décrit la place attendue
+                selon la largeur de la rangée défilante. width/height évitent un saut de mise en page, alt
+                identifie la personne et lazy/async limitent le travail initial du navigateur.
               -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,9/5</strong> · 120 avis</span>
-              </p>
-              <p class="doctor-experience">8 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Jean Mputu</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>Le Dr Jean Mputu assure les consultations courantes, la prévention et le suivi médical des adultes. Il oriente vers un spécialiste selon le besoin.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="nadia-kiala">
-            <img class="portrait portrait-nadia"
-              src="../assets/images/medecins/portrait-02-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-02-bolingo-400.webp 400w, ../assets/images/medecins/portrait-02-bolingo-800.webp 800w, ../assets/images/medecins/portrait-02-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait de la Dr Nadia Kiala" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Nadia Kiala</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/heart.svg" alt="" width="21" height="21">Cardiologie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,8/5</strong> · 95 avis</span>
-              </p>
-              <p class="doctor-experience">7 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Nadia Kiala</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>La Dr Nadia Kiala se consacre à la santé du cœur et au suivi cardiovasculaire. Elle accorde une place à la prévention et à l’explication des examens.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="alain-tshiama">
-            <img class="portrait portrait-alain"
-              src="../assets/images/medecins/portrait-05-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-05-bolingo-400.webp 400w, ../assets/images/medecins/portrait-05-bolingo-800.webp 800w, ../assets/images/medecins/portrait-05-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait du Dr Alain Tshiama" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Alain Tshiama</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/bone.svg" alt="" width="21" height="21">Orthopédie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,7/5</strong> · 88 avis</span>
-              </p>
-              <p class="doctor-experience">10 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Alain Tshiama</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>Le Dr Alain Tshiama accompagne les patients présentant des troubles des os ou des articulations. Il suit leur mobilité et leur récupération.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="emily-roberts">
-            <img class="portrait portrait-emily"
-              src="../assets/images/medecins/portrait-04-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-04-bolingo-400.webp 400w, ../assets/images/medecins/portrait-04-bolingo-800.webp 800w, ../assets/images/medecins/portrait-04-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait de la Dr Emily Roberts" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Emily Roberts</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/baby.svg" alt="" width="21" height="21">Pédiatrie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,8/5</strong> · 76 avis</span>
-              </p>
-              <p class="doctor-experience">6 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Emily Roberts</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>La Dr Emily Roberts suit la santé et la croissance des enfants. Elle accompagne les familles lors des consultations et des bilans de suivi.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="sarah-kabasele">
-            <img class="portrait portrait-sarah"
-              src="../assets/images/medecins/portrait-06-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-06-bolingo-400.webp 400w, ../assets/images/medecins/portrait-06-bolingo-800.webp 800w, ../assets/images/medecins/portrait-06-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait de la Dr Sarah Kabasele" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Sarah Kabasele</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/heart.svg" alt="" width="21" height="21">Gynécologie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,9/5</strong> · 112 avis</span>
-              </p>
-              <p class="doctor-experience">9 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Sarah Kabasele</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>La Dr Sarah Kabasele propose un suivi gynécologique fondé sur l’écoute et la prévention, avec des explications adaptées à chaque patiente.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="patrick-lumbu">
-            <img class="portrait portrait-patrick"
-              src="../assets/images/medecins/portrait-08-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-08-bolingo-400.webp 400w, ../assets/images/medecins/portrait-08-bolingo-800.webp 800w, ../assets/images/medecins/portrait-08-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait du Dr Patrick Lumbu" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Patrick Lumbu</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/eye.svg" alt="" width="21" height="21">Ophtalmologie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,6/5</strong> · 68 avis</span>
-              </p>
-              <p class="doctor-experience">8 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Patrick Lumbu</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>Le Dr Patrick Lumbu réalise des consultations consacrées à la vision et à la santé des yeux, ainsi que le suivi des troubles visuels.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="chantal-moke">
-            <img class="portrait portrait-chantal"
-              src="../assets/images/medecins/portrait-07-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-07-bolingo-400.webp 400w, ../assets/images/medecins/portrait-07-bolingo-800.webp 800w, ../assets/images/medecins/portrait-07-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait de la Dr Chantal Moke" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Chantal Moke</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/shield.svg" alt="" width="21" height="21">Dermatologie</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,7/5</strong> · 54 avis</span>
-              </p>
-              <p class="doctor-experience">6 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Chantal Moke</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>La Dr Chantal Moke accompagne les patients pour les troubles de la peau. Son suivi associe examen clinique, explications et prévention.</p>
-              </details>
-            </div>
-          </article>
-          <!--
-            Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
-            présentation professionnelle.
-          -->
-          <article class="doctor-card" id="fabrice-kalonji">
-            <img class="portrait portrait-fabrice"
-              src="../assets/images/medecins/portrait-03-bolingo.webp"
-              srcset="../assets/images/medecins/portrait-03-bolingo-400.webp 400w, ../assets/images/medecins/portrait-03-bolingo-800.webp 800w, ../assets/images/medecins/portrait-03-bolingo.webp 1254w"
-              sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 280px" width="1254" height="1254"
-              alt="Portrait du Dr Fabrice Kalonji" loading="lazy" decoding="async">
-            <div class="doctor-card-body">
-              <h2>Dr Fabrice Kalonji</h2>
-              <p class="doctor-specialty">
-                <img class="icon" src="../assets/icons/flask.svg" alt="" width="21" height="21">Analyses et laboratoire</p>
-              <!--
-                Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
-                collecte ni de calcul d’évaluations.
-              -->
-              <p class="doctor-rating">
-                <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
-                <span>
-                  <strong>4,5/5</strong> · 43 avis</span>
-              </p>
-              <p class="doctor-experience">5 ans d’expérience</p>
-              <!--
-                Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
-                sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
-                aux lecteurs d’écran.
-              -->
-              <details class="doctor-profile">
-                <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Fabrice Kalonji</span>
-                  <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
-                </summary>
-                <p>Le Dr Fabrice Kalonji participe à l’activité du laboratoire et à l’interprétation des analyses, en coordination avec les médecins prescripteurs.</p>
-              </details>
-            </div>
-          </article>
+              <img class="portrait portrait-jean"
+                src="../assets/images/medecins/portrait-01-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-01-bolingo-400.webp 400w, ../assets/images/medecins/portrait-01-bolingo-800.webp 800w, ../assets/images/medecins/portrait-01-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait du Dr Jean Mputu" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Jean Mputu</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/stethoscope.svg" alt="" width="21" height="21">Médecine générale</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,9/5</strong> · 120 avis</span>
+                </p>
+                <p class="doctor-experience">8 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Jean Mputu</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>Le Dr Jean Mputu assure les consultations courantes, la prévention et le suivi médical des adultes. Il oriente vers un spécialiste selon le besoin.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="nadia-kiala">
+              <img class="portrait portrait-nadia"
+                src="../assets/images/medecins/portrait-02-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-02-bolingo-400.webp 400w, ../assets/images/medecins/portrait-02-bolingo-800.webp 800w, ../assets/images/medecins/portrait-02-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait de la Dr Nadia Kiala" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Nadia Kiala</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/heart.svg" alt="" width="21" height="21">Cardiologie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,8/5</strong> · 95 avis</span>
+                </p>
+                <p class="doctor-experience">7 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Nadia Kiala</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>La Dr Nadia Kiala se consacre à la santé du cœur et au suivi cardiovasculaire. Elle accorde une place à la prévention et à l’explication des examens.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="alain-tshiama">
+              <img class="portrait portrait-alain"
+                src="../assets/images/medecins/portrait-05-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-05-bolingo-400.webp 400w, ../assets/images/medecins/portrait-05-bolingo-800.webp 800w, ../assets/images/medecins/portrait-05-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait du Dr Alain Tshiama" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Alain Tshiama</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/bone.svg" alt="" width="21" height="21">Orthopédie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,7/5</strong> · 88 avis</span>
+                </p>
+                <p class="doctor-experience">10 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Alain Tshiama</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>Le Dr Alain Tshiama accompagne les patients présentant des troubles des os ou des articulations. Il suit leur mobilité et leur récupération.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="emily-roberts">
+              <img class="portrait portrait-emily"
+                src="../assets/images/medecins/portrait-04-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-04-bolingo-400.webp 400w, ../assets/images/medecins/portrait-04-bolingo-800.webp 800w, ../assets/images/medecins/portrait-04-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait de la Dr Emily Roberts" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Emily Roberts</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/baby.svg" alt="" width="21" height="21">Pédiatrie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,8/5</strong> · 76 avis</span>
+                </p>
+                <p class="doctor-experience">6 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Emily Roberts</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>La Dr Emily Roberts suit la santé et la croissance des enfants. Elle accompagne les familles lors des consultations et des bilans de suivi.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="sarah-kabasele">
+              <img class="portrait portrait-sarah"
+                src="../assets/images/medecins/portrait-06-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-06-bolingo-400.webp 400w, ../assets/images/medecins/portrait-06-bolingo-800.webp 800w, ../assets/images/medecins/portrait-06-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait de la Dr Sarah Kabasele" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Sarah Kabasele</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/heart.svg" alt="" width="21" height="21">Gynécologie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,9/5</strong> · 112 avis</span>
+                </p>
+                <p class="doctor-experience">9 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Sarah Kabasele</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>La Dr Sarah Kabasele propose un suivi gynécologique fondé sur l’écoute et la prévention, avec des explications adaptées à chaque patiente.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="patrick-lumbu">
+              <img class="portrait portrait-patrick"
+                src="../assets/images/medecins/portrait-08-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-08-bolingo-400.webp 400w, ../assets/images/medecins/portrait-08-bolingo-800.webp 800w, ../assets/images/medecins/portrait-08-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait du Dr Patrick Lumbu" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Patrick Lumbu</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/eye.svg" alt="" width="21" height="21">Ophtalmologie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,6/5</strong> · 68 avis</span>
+                </p>
+                <p class="doctor-experience">8 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Patrick Lumbu</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>Le Dr Patrick Lumbu réalise des consultations consacrées à la vision et à la santé des yeux, ainsi que le suivi des troubles visuels.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="chantal-moke">
+              <img class="portrait portrait-chantal"
+                src="../assets/images/medecins/portrait-07-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-07-bolingo-400.webp 400w, ../assets/images/medecins/portrait-07-bolingo-800.webp 800w, ../assets/images/medecins/portrait-07-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait de la Dr Chantal Moke" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Chantal Moke</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/shield.svg" alt="" width="21" height="21">Dermatologie</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,7/5</strong> · 54 avis</span>
+                </p>
+                <p class="doctor-experience">6 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> de la Dr Chantal Moke</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>La Dr Chantal Moke accompagne les patients pour les troubles de la peau. Son suivi associe examen clinique, explications et prévention.</p>
+                </details>
+              </div>
+            </article>
+            <!--
+              Fiche médecin : id stable pour les liens directs, portrait, spécialité, avis et
+              présentation professionnelle.
+            -->
+            <article class="doctor-card" id="fabrice-kalonji">
+              <img class="portrait portrait-fabrice"
+                src="../assets/images/medecins/portrait-03-bolingo.webp"
+                srcset="../assets/images/medecins/portrait-03-bolingo-400.webp 400w, ../assets/images/medecins/portrait-03-bolingo-800.webp 800w, ../assets/images/medecins/portrait-03-bolingo.webp 1254w"
+                sizes="(max-width: 380px) 82vw, 280px" width="1254" height="1254"
+                alt="Portrait du Dr Fabrice Kalonji" loading="lazy" decoding="async">
+              <div class="doctor-card-body">
+                <h3>Dr Fabrice Kalonji</h3>
+                <p class="doctor-specialty">
+                  <img class="icon" src="../assets/icons/flask.svg" alt="" width="21" height="21">Analyses et laboratoire</p>
+                <!--
+                  Note et nombre d’avis saisis dans le HTML : il n’existe pas encore de
+                  collecte ni de calcul d’évaluations.
+                -->
+                <p class="doctor-rating">
+                  <img class="icon" src="../assets/icons/star.svg" alt="" width="19" height="19">
+                  <span>
+                    <strong>4,5/5</strong> · 43 avis</span>
+                </p>
+                <p class="doctor-experience">5 ans d’expérience</p>
+                <!--
+                  Composant HTML natif : summary ouvre et ferme le texte au clic ou au clavier,
+                  sans JavaScript. Le complément catalogue-sr-only précise le nom du médecin
+                  aux lecteurs d’écran.
+                -->
+                <details class="doctor-profile">
+                  <summary>Voir le profil<span class="catalogue-sr-only"> du Dr Fabrice Kalonji</span>
+                    <img class="icon" src="../assets/icons/arrow-right.svg" alt="" width="18" height="18">
+                  </summary>
+                  <p>Le Dr Fabrice Kalonji participe à l’activité du laboratoire et à l’interprétation des analyses, en coordination avec les médecins prescripteurs.</p>
+                </details>
+              </div>
+            </article>
+          </div>
+        </section>
+        <!--
+          Les huit profils actuels ont chacun une spécialité distincte et figurent donc tous
+          dans le premier groupe. Aucun profil supplémentaire n’est inventé ou dupliqué ici.
+          Le serveur remplacera ce paragraphe par les mêmes articles doctor-card lorsqu’il
+          disposera d’autres médecins ; conserver cet état vide si le groupe n’a aucun résultat.
+          Quand ce groupe contient des fiches, reprendre doctors-carousel, tabindex et son
+          aide accessible comme dans le premier groupe. Ne pas rendre défilant un état vide.
+          Les titres des médecins restent des h3, sous le h2 de leur groupe.
+        -->
+        <section class="doctor-group" id="autres-medecins" aria-labelledby="autres-medecins-titre">
+          <header class="doctor-group-heading">
+            <h2 id="autres-medecins-titre">Nos autres médecins</h2>
+          </header>
+          <div class="doctors-grid">
+            <p class="doctors-empty">Aucun autre médecin à afficher pour le moment.</p>
+          </div>
         </section>
       </div>
     </main>
