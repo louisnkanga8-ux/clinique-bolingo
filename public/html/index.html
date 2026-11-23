@@ -37,7 +37,7 @@
       et la page du parcours. Dans le parcours, les chemins restent dans le même dossier et le
       bouton de réservation n’est pas repris.
     -->
-    <header class="site-header site-header-transparent">
+    <header class="site-header site-header-transparent public-header">
       <div class="container header-inner">
         <!--
           La marque revient à l’accueil. L’icône a alt vide car le nom est déjà écrit ;
@@ -65,18 +65,21 @@
           trouvent dans le même dossier.
         -->
         <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html" aria-current="page">Accueil</a>
-          <a href="medecins.html">Médecins</a>
-          <a href="services.html">Services</a>
-          <a href="apropos.html">À propos</a>
-          <a href="contact.html">Contact</a>
+          <!-- Les rubriques restent groupées au centre sur ordinateur. -->
+          <div class="public-nav-links">
+            <a href="index.html" aria-current="page">Accueil</a>
+            <a href="medecins.html">Médecins</a>
+            <a href="services.html">Services</a>
+            <a href="apropos.html">À propos</a>
+            <a href="contact.html">Contact</a>
+          </div>
+          <!-- Accès au compte : inscription mise en avant ; les deux liens restent dans
+               le menu mobile, sans dupliquer les actions ni modifier le parcours patient. -->
+          <div class="header-auth-actions">
+            <a class="header-login" href="connexion.html">Se connecter</a>
+            <a class="button button-primary header-signup" href="inscription.html">S’inscrire</a>
+          </div>
         </nav>
-        <!--
-          Ce lien ouvre rendez-vous.html : il navigue vers le parcours sans créer ni
-          enregistrer de rendez-vous.
-        -->
-        <a class="button button-primary header-cta" href="rendez-vous.html">
-          <img src="../assets/icons/calendar.svg" width="20" height="20" alt="">Prendre rendez-vous</a>
       </div>
     </header>
     <!--
@@ -114,7 +117,7 @@
               restent des ancres de navigation.
             -->
             <div class="hero-actions">
-              <a class="button button-primary" href="rendez-vous.html">
+              <a class="button button-primary" href="connexion.html">
                 <img src="../assets/icons/calendar.svg" width="20" height="20" alt="">Prendre rendez-vous<img src="../assets/icons/arrow-right.svg" width="18" height="18" alt="">
               </a>
               <a class="button button-secondary" href="apropos.html">En savoir plus</a>
@@ -158,7 +161,7 @@
           <div class="section-heading-row">
             <div>
               <p class="eyebrow">Notre équipe</p>
-              <h2 id="equipe-titre">Des médecins à votre service</h2>
+              <h2 id="equipe-titre">nos meilleurs médecins à votre service</h2>
               <p>Une équipe de professionnels qualifiés et engagés pour votre santé.</p>
             </div>
             <a class="button button-secondary" href="medecins.html">Voir tous les médecins<img src="../assets/icons/arrow-right.svg" width="19" height="19" alt="">

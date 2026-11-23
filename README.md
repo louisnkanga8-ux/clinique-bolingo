@@ -7,6 +7,7 @@ Projet universitaire en **HTML et CSS uniquement**. Le site public et l’espace
 Ouvrir directement l’un de ces fichiers dans un navigateur récent :
 
 - [Site public](public/html/index.html)
+- [Connexion patient](public/html/connexion.html) et [inscription patient](public/html/inscription.html)
 - [Gestion de la clinique](gestion/html/accueil.html)
 - [Écran de connexion](gestion/html/connexion.html)
 
@@ -22,6 +23,8 @@ public/
     contact.html              Coordonnées et contact
     medecins.html             Annuaire public
     services.html             Catalogue des services
+    connexion.html            Connexion du patient avant la réservation
+    inscription.html          Création du compte patient
     rendez-vous.html          Parcours de rendez-vous : six étapes dans une seule page
   css/
     site.css                  Feuille de style unique du site public
@@ -66,7 +69,27 @@ L’ajout d’un patient, l’actualisation de la liste et la génération d’u
 
 Voir le [guide de gestion](gestion/README.md). L’accueil public utilise maintenant une vidéo de présentation et le parcours de rendez-vous est regroupé dans une page.
 
+## Organisation de l’annuaire public
+
+La page `public/html/medecins.html` présente deux groupes : **Nos meilleurs médecins**, avec un profil mis en avant par spécialité, puis **Nos autres médecins**. Les huit profils actuels ont des spécialités distinctes : ils figurent dans le premier groupe et le second affiche un état vide. Aucun médecin n’est dupliqué ou ajouté artificiellement.
+
+La sélection est manuelle dans cette phase HTML/CSS. Lors du raccordement à la base de données, la règle de mise en avant devra être validée avec la clinique. Le serveur produira les deux listes sans doublons et utilisera le même composant `doctor-card`, avec un titre `h3` sous le `h2` de chaque groupe. L’état vide sera remplacé par les profils supplémentaires ; les notes actuelles ne déclenchent aucun classement automatique.
+
+Les fiches se parcourent sur une rangée horizontale grâce au composant `doctors-carousel` : geste tactile, pavé tactile, barre de défilement ou flèches du clavier lorsque la zone a le focus. Tab permet de rejoindre chaque profil, y compris hors écran. Le défilement est manuel, sans script, sans duplication de cartes et sans animation automatique. Quand le second groupe contiendra des profils, il reprendra le même conteneur et son aide accessible ; son état vide reste un simple message.
+
 ## Travail futur PHP/MySQL
+
+L’accueil reste public. L’en-tête des cinq pages publiques propose « Se connecter » vers `connexion.html` et « S’inscrire » vers `inscription.html`, ce dernier en bouton bleu. Les deux accès sont aussi présents dans le menu mobile. Le bouton « Prendre rendez-vous » de la section principale de l’accueil ouvre toujours `connexion.html`. Les écrans d’accès au compte occupent tout l’écran, sans navbar ni bandeau supérieur ou pied de page. Le bouton blanc « Retour à l’accueil » apparaît dans le panneau bleu, sous « Créer un compte » ou « Se connecter ». Les deux formulaires partagent ce même espace et basculent dans le même document avec les ancres `#connexion` et `#inscription`. `inscription.html` reste un point d’entrée compatible, avec l’inscription comme état initial. Les deux fichiers partagent la même structure et doivent être maintenus ensemble jusqu’à l’introduction de gabarits côté serveur.
+
+Le panneau bleu se ferme sur le formulaire puis revient à sa place en 1,2 seconde. Le formulaire change à mi-course, quand il est couvert. Les animations CSS se relancent dans les deux sens ; aucun script ni rechargement n’est nécessaire et les saisies sont conservées pendant la bascule. `visibility` retire le formulaire inactif du clavier et de l’arbre d’accessibilité. Sur mobile, le mouvement est vertical ; avec `prefers-reduced-motion`, le changement est immédiat. La hauteur reste libre pour le zoom et les petits écrans.
+
+Les champs sont accessibles et les mots de passe masqués. Les groupes `role="form"` ne sont pas des formulaires de soumission : Entrée et les boutons désactivés n’envoient ni identifiant ni mot de passe. Le lien distinct « Voir l’aperçu du parcours » permet de vérifier les étapes sans simuler une connexion réussie.
+
+Le parcours présente l’état visuel prévu pour un patient déjà connecté : icône de profil et menu « Mon profil », « Mes rendez-vous », « Se déconnecter ». Ces actions sont désactivées. Aucun nom de patient connecté, compte réel, cookie de session ni contrôle d’accès n’est implémenté. Cette interface patient est séparée de la connexion du personnel.
+
+Au raccordement, le serveur devra vérifier la session à l’entrée du parcours : un visiteur non connecté sera dirigé vers la connexion/inscription, un patient déjà connecté accédera directement à la réservation. Après une authentification ou une inscription réussie, rediriger vers le parcours. Remplacer les groupes statiques par des formulaires POST avec validation serveur, erreurs associées aux champs, hachage des mots de passe et protection CSRF. La déconnexion devra terminer la session côté serveur. L’aperçu et les accès directs aux fichiers HTML ne constituent aucune protection.
+
+Dans l’annuaire, la recherche conserve « Nom ou spécialité » et le sélecteur permet de choisir une spécialité. Deux groupes de pastilles complètent ces champs : **Disponibilité** (Toutes les dates, Aujourd’hui, Cette semaine) et **Horaire** (Indifférent, Matin, Après-midi). Ils restent visibles sur mobile et ne classent pas les médecins selon leur qualité. Ces contrôles sont désactivés en HTML/CSS. Le futur traitement devra combiner la recherche et la spécialité avec un créneau réellement libre satisfaisant à la fois la période et l’horaire choisis. Les dates seront calculées dans le fuseau de la clinique ; les limites matin/après-midi seront définies avec ses horaires de consultation.
 
 Le backend sera développé séparément avec l’équipe. Il reste à définir et raccorder les traitements PHP, MySQL et PDO :
 

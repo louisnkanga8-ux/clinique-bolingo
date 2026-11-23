@@ -32,10 +32,10 @@
     <a class="skip-link booking-skip" href="#verification">Aller au contenu</a>
     <a class="skip-link booking-skip" href="#confirmation">Aller au contenu</a>
     <!--
-      En-tête partagé : identité et navigation publique. Aucun bouton de réservation ici, car le
-      visiteur est déjà dans ce parcours.
+      En-tête partagé : identité à gauche, navigation au centre et action à droite.
+      L’accès au compte patient remplace Prendre rendez-vous pendant le parcours.
     -->
-    <header class="site-header">
+    <header class="site-header booking-header">
       <div class="container header-inner">
         <!--
           Lien du logo vers l'accueil. L'icône a un alt vide car le nom de la clinique est déjà
@@ -68,6 +68,24 @@
           <a href="apropos.html">À propos</a>
           <a href="contact.html">Contact</a>
         </nav>
+        <!--
+          Menu de compte natif : summary ouvre details au clic ou au clavier, sans JavaScript.
+          État visuel prévu après connexion : actions du compte, sans lien d’inscription.
+          Ces actions restent désactivées tant que le compte et la session ne sont pas gérés
+          côté serveur. L’accès direct à cette page ne prouve pas une authentification.
+        -->
+        <details class="header-account">
+          <summary aria-label="Compte patient" title="Compte patient">
+            <img src="../assets/icons/user.svg" alt="" width="24" height="24">
+          </summary>
+          <div class="header-account-menu">
+            <p class="header-account-title">Mon espace patient</p>
+            <p class="header-account-note" id="compte-note">Gestion du compte bientôt disponible.</p>
+            <button type="button" disabled aria-describedby="compte-note">Mon profil</button>
+            <button type="button" disabled aria-describedby="compte-note">Mes rendez-vous</button>
+            <button type="button" disabled aria-describedby="compte-note">Se déconnecter</button>
+          </div>
+        </details>
       </div>
     </header>
     <!--
@@ -131,10 +149,29 @@
             <p>La première étape de votre parcours de soins.</p>
           </div>
           <!--
-            Disposition commune : la colonne principale accueille l'étape ; l'aside affiche le
-            résumé. Le CSS les empile sur petit écran.
+            Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
+            Sur petit écran, il précède les choix ou le formulaire dans une seule colonne.
           -->
           <div class="booking-layout">
+            <!--
+              Guide propre à cette étape : il explique les actions attendues sans afficher de
+              données de rendez-vous prédéfinies. aria-labelledby nomme cet encadré accessible.
+            -->
+            <aside class="booking-guide" aria-labelledby="guide-title-service">
+              <div class="booking-guide-heading">
+                <p class="booking-guide-step">Pour vous guider · Étape 1 sur 5</p>
+                <h2 id="guide-title-service">Choisissez votre service</h2>
+              </div>
+              <div class="booking-guide-body">
+                <p>Sélectionnez le service médical qui correspond à votre besoin.</p>
+                <ul>
+                <li>Lisez la description des soins proposés dans chaque carte.</li>
+                <li>Sélectionnez un service, puis cliquez sur « Continuer ».</li>
+                </ul>
+                <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
+                <p class="booking-guide-next">Vous passerez ensuite au choix du médecin.</p>
+              </div>
+            </aside>
             <!--
               Zone principale de travail : les panneaux regroupent les informations et les actions
               de navigation suivent leur contenu.
@@ -227,32 +264,6 @@
                 </a>
               </div>
             </div>
-            <!--
-              Résumé latéral partagé et fixe : ces valeurs sont saisies dans le HTML, pas calculées
-              à partir des contrôles. Le titre référencé par aria-labelledby nomme ce bloc ; dl
-              associe chaque libellé dt à sa valeur dd.
-            -->
-            <aside class="booking-summary" aria-labelledby="scenario-title-service">
-              <h2 id="scenario-title-service">Votre rendez-vous</h2>
-              <dl>
-                <div>
-                  <dt>Service</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date et heure</dt>
-                  <dd>Jeudi 5 novembre 2026<br>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </div>
@@ -312,10 +323,29 @@
             <p>Un professionnel pour votre consultation de médecine générale.</p>
           </div>
           <!--
-            Disposition commune : la colonne principale accueille l'étape ; l'aside affiche le
-            résumé. Le CSS les empile sur petit écran.
+            Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
+            Sur petit écran, il précède les choix ou le formulaire dans une seule colonne.
           -->
           <div class="booking-layout">
+            <!--
+              Guide propre à cette étape : il explique les actions attendues sans afficher de
+              données de rendez-vous prédéfinies. aria-labelledby nomme cet encadré accessible.
+            -->
+            <aside class="booking-guide" aria-labelledby="guide-title-medecin">
+              <div class="booking-guide-heading">
+                <p class="booking-guide-step">Pour vous guider · Étape 2 sur 5</p>
+                <h2 id="guide-title-medecin">Choisissez votre médecin</h2>
+              </div>
+              <div class="booking-guide-body">
+                <p>Cette étape vous permet de choisir le professionnel qui vous accompagnera.</p>
+                <ul>
+                <li>Consultez le profil du médecin proposé pour votre service.</li>
+                <li>Vous pourrez retenir ce médecin ou un autre praticien de la même spécialité.</li>
+                </ul>
+                <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
+                <p class="booking-guide-next">La prochaine étape concerne la date et l’heure de consultation.</p>
+              </div>
+            </aside>
             <!--
               Zone principale de travail : les panneaux regroupent les informations et les actions
               de navigation suivent leur contenu.
@@ -381,32 +411,6 @@
                 </a>
               </div>
             </div>
-            <!--
-              Résumé latéral partagé et fixe : ces valeurs sont saisies dans le HTML, pas calculées
-              à partir des contrôles. Le titre référencé par aria-labelledby nomme ce bloc ; dl
-              associe chaque libellé dt à sa valeur dd.
-            -->
-            <aside class="booking-summary" aria-labelledby="scenario-title-medecin">
-              <h2 id="scenario-title-medecin">Votre rendez-vous</h2>
-              <dl>
-                <div>
-                  <dt>Service</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date et heure</dt>
-                  <dd>Jeudi 5 novembre 2026<br>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </div>
@@ -466,10 +470,29 @@
             <p>Choisissez la date et l’heure de votre consultation.</p>
           </div>
           <!--
-            Disposition commune : la colonne principale accueille l'étape ; l'aside affiche le
-            résumé. Le CSS les empile sur petit écran.
+            Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
+            Sur petit écran, il précède les choix ou le formulaire dans une seule colonne.
           -->
           <div class="booking-layout">
+            <!--
+              Guide propre à cette étape : il explique les actions attendues sans afficher de
+              données de rendez-vous prédéfinies. aria-labelledby nomme cet encadré accessible.
+            -->
+            <aside class="booking-guide" aria-labelledby="guide-title-date-heure">
+              <div class="booking-guide-heading">
+                <p class="booking-guide-step">Pour vous guider · Étape 3 sur 5</p>
+                <h2 id="guide-title-date-heure">Prévoyez votre consultation</h2>
+              </div>
+              <div class="booking-guide-body">
+                <p>Repérez la date et le créneau qui conviennent à votre emploi du temps.</p>
+                <ul>
+                <li>Choisissez un jour dans le calendrier, puis une heure de consultation.</li>
+                <li>Vérifiez la durée estimée avant de continuer.</li>
+                </ul>
+                <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
+                <p class="booking-guide-next">Vous renseignerez ensuite vos informations personnelles.</p>
+              </div>
+            </aside>
             <!--
               Zone principale de travail : les panneaux regroupent les informations et les actions
               de navigation suivent leur contenu.
@@ -807,32 +830,6 @@
                 </a>
               </div>
             </div>
-            <!--
-              Résumé latéral partagé et fixe : ces valeurs sont saisies dans le HTML, pas calculées
-              à partir des contrôles. Le titre référencé par aria-labelledby nomme ce bloc ; dl
-              associe chaque libellé dt à sa valeur dd.
-            -->
-            <aside class="booking-summary" aria-labelledby="scenario-title-date-heure">
-              <h2 id="scenario-title-date-heure">Votre rendez-vous</h2>
-              <dl>
-                <div>
-                  <dt>Service</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date et heure</dt>
-                  <dd>Jeudi 5 novembre 2026<br>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </div>
@@ -892,10 +889,29 @@
             <p>Renseignez les informations nécessaires à votre consultation.</p>
           </div>
           <!--
-            Disposition commune : la colonne principale accueille l'étape ; l'aside affiche le
-            résumé. Le CSS les empile sur petit écran.
+            Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
+            Sur petit écran, il précède les choix ou le formulaire dans une seule colonne.
           -->
           <div class="booking-layout">
+            <!--
+              Guide propre à cette étape : il explique les actions attendues sans afficher de
+              données de rendez-vous prédéfinies. aria-labelledby nomme cet encadré accessible.
+            -->
+            <aside class="booking-guide" aria-labelledby="guide-title-informations">
+              <div class="booking-guide-heading">
+                <p class="booking-guide-step">Pour vous guider · Étape 4 sur 5</p>
+                <h2 id="guide-title-informations">Renseignez vos informations</h2>
+              </div>
+              <div class="booking-guide-body">
+                <p>Ces informations permettront de vous identifier et de préparer votre consultation.</p>
+                <ul>
+                <li>Vérifiez votre nom, votre date de naissance et votre téléphone. L’e-mail est facultatif.</li>
+                <li>Décrivez brièvement le motif de votre consultation.</li>
+                </ul>
+                <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
+                <p class="booking-guide-next">Vous pourrez relire le récapitulatif à l’étape suivante.</p>
+              </div>
+            </aside>
             <!--
               Zone principale de travail : les panneaux regroupent les informations et les actions
               de navigation suivent leur contenu.
@@ -987,32 +1003,6 @@
                 </a>
               </div>
             </div>
-            <!--
-              Résumé latéral partagé et fixe : ces valeurs sont saisies dans le HTML, pas calculées
-              à partir des contrôles. Le titre référencé par aria-labelledby nomme ce bloc ; dl
-              associe chaque libellé dt à sa valeur dd.
-            -->
-            <aside class="booking-summary" aria-labelledby="scenario-title-informations">
-              <h2 id="scenario-title-informations">Votre rendez-vous</h2>
-              <dl>
-                <div>
-                  <dt>Service</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date et heure</dt>
-                  <dd>Jeudi 5 novembre 2026<br>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </div>
@@ -1072,10 +1062,29 @@
             <p>Retrouvez les détails de votre consultation et vos informations personnelles.</p>
           </div>
           <!--
-            Disposition commune : la colonne principale accueille l'étape ; l'aside affiche le
-            résumé. Le CSS les empile sur petit écran.
+            Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
+            Sur petit écran, il précède les choix ou le formulaire dans une seule colonne.
           -->
           <div class="booking-layout">
+            <!--
+              Guide propre à cette étape : il explique les actions attendues sans afficher de
+              données de rendez-vous prédéfinies. aria-labelledby nomme cet encadré accessible.
+            -->
+            <aside class="booking-guide" aria-labelledby="guide-title-verification">
+              <div class="booking-guide-heading">
+                <p class="booking-guide-step">Pour vous guider · Étape 5 sur 5</p>
+                <h2 id="guide-title-verification">Relisez votre demande</h2>
+              </div>
+              <div class="booking-guide-body">
+                <p>Prenez un instant pour vérifier les informations de votre rendez-vous.</p>
+                <ul>
+                <li>Contrôlez le service, le médecin, la date, l’heure et les informations du patient.</li>
+                <li>Utilisez « Retour » ou « Revoir l’étape » si une information doit être corrigée.</li>
+                </ul>
+                <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
+                <p class="booking-guide-next">La confirmation finale nécessitera la disponibilité du médecin et de la salle, puis l’enregistrement du rendez-vous.</p>
+              </div>
+            </aside>
             <!--
               Zone principale de travail : les panneaux regroupent les informations et les actions
               de navigation suivent leur contenu.
@@ -1192,32 +1201,6 @@
                 <a href="#confirmation">Aperçu de confirmation</a>
               </p>
             </div>
-            <!--
-              Résumé latéral partagé et fixe : ces valeurs sont saisies dans le HTML, pas calculées
-              à partir des contrôles. Le titre référencé par aria-labelledby nomme ce bloc ; dl
-              associe chaque libellé dt à sa valeur dd.
-            -->
-            <aside class="booking-summary" aria-labelledby="scenario-title-verification">
-              <h2 id="scenario-title-verification">Votre rendez-vous</h2>
-              <dl>
-                <div>
-                  <dt>Service</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date et heure</dt>
-                  <dd>Jeudi 5 novembre 2026<br>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-              </dl>
-            </aside>
           </div>
         </div>
       </div>
