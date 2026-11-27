@@ -19,6 +19,8 @@
     <link rel="icon" href="../assets/icons/logo.svg" type="image/svg+xml">
     <!-- Feuille de style unique du site public. -->
     <link rel="stylesheet" href="../css/site.css">
+    <link rel="stylesheet" href="../css/cascade.css">
+    <script src="../js/cascade.js" defer></script>
   </head>
   <body>
     <!--
@@ -49,6 +51,46 @@
           </span>
         </a>
         <!--
+          Menu de compte natif : summary ouvre details au clic ou au clavier, sans JavaScript.
+          État visuel prévu après connexion : actions du compte, sans lien d’inscription.
+          Ces actions restent désactivées tant que le compte et la session ne sont pas gérés
+          côté serveur. L’accès direct à cette page ne prouve pas une authentification.
+        -->
+        <div class="patient-header-actions">
+          <details class="header-notifications" name="patient-header-menu">
+            <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4" />
+              </svg>
+            </summary>
+            <section class="header-notifications-menu" aria-labelledby="notifications-title">
+              <h2 id="notifications-title">Notifications</h2>
+              <p class="notifications-empty">Aucune notification pour le moment.</p>
+              <p class="notifications-help">Les messages de la clinique apparaîtront ici.</p>
+            </section>
+          </details>
+          <details class="header-account" name="patient-header-menu">
+            <summary aria-label="Menu du compte patient">
+              <span class="patient-avatar">
+                <img src="../assets/icons/user.svg" alt="" width="26" height="26">
+              </span>
+              <span class="patient-profile-copy">
+                <strong>Mon espace patient</strong>
+                <small>Patient</small>
+              </span>
+              <svg class="patient-profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="header-account-menu">
+              <p class="header-account-note" id="compte-note">Gestion du compte bientôt disponible.</p>
+              <button type="button" disabled aria-describedby="compte-note">Mon profil</button>
+              <button type="button" disabled aria-describedby="compte-note">Mes rendez-vous</button>
+              <button type="button" disabled aria-describedby="compte-note">Se déconnecter</button>
+            </div>
+          </details>
+        </div>
+        <!--
           Menu burger sans JavaScript, visible seulement sur mobile et tablette : la case à
           cocher garde l'état ouvert ou fermé, le label dessine les trois traits. Sur PC, les
           deux sont masqués et la navigation reste en ligne.
@@ -68,24 +110,6 @@
           <a href="apropos.html">À propos</a>
           <a href="contact.html">Contact</a>
         </nav>
-        <!--
-          Menu de compte natif : summary ouvre details au clic ou au clavier, sans JavaScript.
-          État visuel prévu après connexion : actions du compte, sans lien d’inscription.
-          Ces actions restent désactivées tant que le compte et la session ne sont pas gérés
-          côté serveur. L’accès direct à cette page ne prouve pas une authentification.
-        -->
-        <details class="header-account">
-          <summary aria-label="Compte patient" title="Compte patient">
-            <img src="../assets/icons/user.svg" alt="" width="24" height="24">
-          </summary>
-          <div class="header-account-menu">
-            <p class="header-account-title">Mon espace patient</p>
-            <p class="header-account-note" id="compte-note">Gestion du compte bientôt disponible.</p>
-            <button type="button" disabled aria-describedby="compte-note">Mon profil</button>
-            <button type="button" disabled aria-describedby="compte-note">Mes rendez-vous</button>
-            <button type="button" disabled aria-describedby="compte-note">Se déconnecter</button>
-          </div>
-        </details>
       </div>
     </header>
     <!--
@@ -1185,13 +1209,17 @@
                 Retour reste navigable. Le bouton suivant est désactivé, donc il ne crée aucun
                 rendez-vous et ne déclenche aucun envoi.
               -->
-              <div class="booking-actions">
+              <div class="booking-actions booking-review-actions">
                 <a class="button button-secondary" href="#informations">Retour</a>
-                <!--
-                  type="button" exclut la soumission implicite ; disabled bloque l'action. Retirer
-                  cet état exigera une vraie validation puis un enregistrement réussi.
-                -->
-                <button class="button button-primary" type="button" disabled aria-describedby="confirm-help">Confirmer le rendez-vous</button>
+                <div class="booking-decision-actions">
+                  <!-- Annuler quitte ce parcours sans soumission. Aucun brouillon n’est enregistré dans cette maquette. -->
+                  <a class="button button-secondary" href="index.html">Annuler</a>
+                  <!--
+                    type="button" exclut la soumission implicite ; disabled bloque l'action. Retirer
+                    cet état exigera une vraie validation puis un enregistrement réussi.
+                  -->
+                  <button class="button button-primary" type="button" disabled aria-describedby="confirm-help">Confirmer le rendez-vous</button>
+                </div>
               </div>
               <!--
                 Lien séparé vers l'aperçu HTML de l'écran final : cette navigation sert à examiner

@@ -9,8 +9,25 @@
     <title>Espace patient · Bolingo</title>
     <link rel="icon" href="../assets/icons/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../css/site.css">
+    <script src="../js/home-intro.js" defer></script>
+    <link rel="stylesheet" href="../css/cascade.css">
+    <script src="../js/cascade.js" defer></script>
   </head>
   <body class="auth-page">
+    <!-- Chargement d'inscription : mêmes animations que l'accueil, cœur du panneau en cible. -->
+    <div class="home-intro auth-loading-intro" data-intro-target=".auth-emblem" data-auth-intro="inscription" aria-hidden="true">
+      <div class="home-intro-content">
+        <div class="home-intro-logo">
+          <img class="home-intro-logo-base" src="../assets/icons/logo-white.svg" width="88" height="88" alt="">
+          <img class="home-intro-logo-fill" src="../assets/icons/logo-white.svg" width="88" height="88" alt="">
+          <img class="home-intro-logo-arrival" src="../assets/icons/logo-white.svg" width="88" height="88" alt="">
+        </div>
+        <div class="home-intro-brand">
+          <p class="home-intro-name"><span>Bienvenue</span> <span>chez</span> <span>Bolingo</span></p>
+        </div>
+        <p class="home-intro-tagline">Votre santé, notre priorité. Créez votre compte pour accéder à votre espace patient.</p>
+      </div>
+    </div>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     <!--
       Les ancres conservent l’état sans JavaScript. Les deux formulaires restent dans le même
