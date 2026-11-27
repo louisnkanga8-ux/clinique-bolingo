@@ -1,6 +1,25 @@
 # BOLINGO — Clinique Médicale
 
-Projet universitaire en **HTML et CSS uniquement**. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Aucun JavaScript, PHP, backend, compte utilisateur ou stockage des saisies n’est intégré dans cette version.
+Projet universitaire en **HTML et CSS**, avec deux scripts JavaScript dédiés à la fermeture circulaire de l’introduction et aux apparitions au défilement. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Aucun PHP, backend, compte utilisateur ou stockage des saisies n’est intégré dans cette version.
+
+## Animation Cascade douce
+
+Les 17 pages publiques et de gestion chargent `public/css/cascade.css` et `public/js/cascade.js`. Le fondu avec une légère remontée reprend le rythme de la première version : l'entrée dans l'écran déclenche une animation complète et fluide, indépendante de la vitesse du scroll. Elle se termine même pendant une pause de lecture.
+
+Les titres, paragraphes et grandes images sont concernés dans toutes les pages. Les cartes, tableaux et formulaires sont animés comme des blocs cohérents pour préserver leur lisibilité. Les menus, la vidéo de fond et les éléments décoratifs restent stables. Aucun conteneur supplémentaire n'est ajouté.
+
+L'effet est réarmé lorsqu'un élément sort entièrement de l'écran, avec une marge de 64 px contre les oscillations au bord. Il se rejoue à chaque nouvelle entrée, dans les deux sens, et après un retour sur une page déjà visitée. Aucun état de visite n'est stocké. Sur l'accueil, la cascade attend la fin du chargement circulaire.
+
+Les réglages se trouvent au début de **`public/css/cascade.css`**, dans `:root` :
+
+- `--cascade-duration: 900ms` : durée du fondu et de la remontée. Augmenter pour ralentir.
+- `--cascade-stagger: 120ms` : délai entre les éléments d'un groupe, limité à trois décalages.
+- `--cascade-distance: 12px` : amplitude de la remontée.
+- `--cascade-easing` : courbe de fluidité.
+
+Le bloc `@media (max-width: 760px)` règle le mobile à 800 ms, 90 ms et 8 px. La propriété `translate` est indépendante des effets `transform` existants. Les bascules des formulaires sont conservées.
+
+Le focus clavier et les ancres révèlent immédiatement leur contenu. Sans JavaScript, sans prise en charge du navigateur, à l'impression ou avec la préférence de réduction des animations, le contenu reste visible.
 
 ## Ouvrir le projet
 
@@ -27,7 +46,11 @@ public/
     inscription.html          Création du compte patient
     rendez-vous.html          Parcours de rendez-vous : six étapes dans une seule page
   css/
-    site.css                  Feuille de style unique du site public
+    site.css                  Styles du site public
+    cascade.css               Réglages communs de Cascade douce
+  js/
+    home-intro.js             Ciblage du logo pour la fermeture circulaire
+    cascade.js                Apparitions au défilement des deux interfaces
   assets/
     images/                   Photos, portraits et références visuelles
     videos/                   Vidéo de présentation et affiche de repli
@@ -53,7 +76,7 @@ README.md                     Ce guide
 LICENSE                       Licence du code et de la documentation
 ```
 
-Chaque interface a une seule feuille de style. `public/css/site.css` regroupe, dans l’ordre, les fondations communes, les composants partagés, puis les sections Accueil et À propos, Catalogues, Contact et Rendez-vous. `gestion/css/gestion.css` reprend les mêmes fondations communes, puis la mise en page de gestion, la navigation et les fiches, les graphiques des rapports et la présentation des données fictives. Chaque partie est signalée par un titre en commentaire. Les deux interfaces utilisent `public/assets/` sans duplication des images ou polices. Les chemins sont relatifs aux fichiers qui les utilisent : déplacer un fichier nécessite d’adapter ses liens.
+Chaque interface conserve sa feuille principale et charge le complément commun public/css/cascade.css. `public/css/site.css` regroupe, dans l’ordre, les fondations communes, les composants partagés, puis les sections Accueil et À propos, Catalogues, Contact et Rendez-vous. `gestion/css/gestion.css` reprend les mêmes fondations communes, puis la mise en page de gestion, la navigation et les fiches, les graphiques des rapports et la présentation des données fictives. Chaque partie est signalée par un titre en commentaire. Les deux interfaces utilisent `public/assets/` sans duplication des images ou polices. Les chemins sont relatifs aux fichiers qui les utilisent : déplacer un fichier nécessite d’adapter ses liens.
 
 Les fondations communes (polices, couleurs, accessibilité) sont présentes dans les deux feuilles : une modification de ces règles doit être reportée dans l’autre fichier. Aucun style inline n’est nécessaire.
 
@@ -69,6 +92,8 @@ L’ajout d’un patient, l’actualisation de la liste et la génération d’u
 
 Voir le [guide de gestion](gestion/README.md). L’accueil public utilise maintenant une vidéo de présentation et le parcours de rendez-vous est regroupé dans une page.
 
+L’accueil s’ouvre avec une introduction de 10 secondes sur le même dégradé bleu que la connexion. Le cœur blanc qui se remplit reste centré au-dessus du titre animé « Bolingo », du sous-titre « Clinique Médicale » et de « des soins avec amour ». Les textes clairs reprennent la hiérarchie de la marque du site. Dans le bloc `.home-intro` de `public/css/site.css`, `--intro-duration: 10s` règle le temps total et `--intro-cycle-duration: 3s` règle les boucles du cœur et des lettres sur ordinateur et mobile. Le cœur s’efface doucement avant chaque nouveau remplissage, et les lettres retrouvent leur état initial sans saut. La fermeture circulaire occupe les 1,5 dernières secondes. Le fond bleu se referme autour du cœur de l’en-tête pendant que le cœur central rejoint sa position et devient bleu. Le script `public/js/home-intro.js` mesure les positions réelles, les recalcule au redimensionnement et après le chargement des polices, puis retire l’introduction et ses écouteurs à la fin. Les animations sont définies en CSS et se rejouent à chaque chargement de l’accueil. Un fondu simple assure la sortie si le script est indisponible. Elle est temporisée et ne suit pas le téléchargement réel des ressources. Le site apparaît immédiatement avec la préférence de réduction des animations ou dès la navigation au clavier.
+
 ## Organisation de l’annuaire public
 
 La page `public/html/medecins.html` présente deux groupes : **Nos meilleurs médecins**, avec un profil mis en avant par spécialité, puis **Nos autres médecins**. Les huit profils actuels ont des spécialités distinctes : ils figurent dans le premier groupe et le second affiche un état vide. Aucun médecin n’est dupliqué ou ajouté artificiellement.
@@ -81,11 +106,19 @@ Les fiches se parcourent sur une rangée horizontale grâce au composant `doctor
 
 L’accueil reste public. L’en-tête des cinq pages publiques propose « Se connecter » vers `connexion.html` et « S’inscrire » vers `inscription.html`, ce dernier en bouton bleu. Les deux accès sont aussi présents dans le menu mobile. Le bouton « Prendre rendez-vous » de la section principale de l’accueil ouvre toujours `connexion.html`. Les écrans d’accès au compte occupent tout l’écran, sans navbar ni bandeau supérieur ou pied de page. Le bouton blanc « Retour à l’accueil » apparaît dans le panneau bleu, sous « Créer un compte » ou « Se connecter ». Les deux formulaires partagent ce même espace et basculent dans le même document avec les ancres `#connexion` et `#inscription`. `inscription.html` reste un point d’entrée compatible, avec l’inscription comme état initial. Les deux fichiers partagent la même structure et doivent être maintenus ensemble jusqu’à l’introduction de gabarits côté serveur.
 
-Le panneau bleu se ferme sur le formulaire puis revient à sa place en 1,2 seconde. Le formulaire change à mi-course, quand il est couvert. Les animations CSS se relancent dans les deux sens ; aucun script ni rechargement n’est nécessaire et les saisies sont conservées pendant la bascule. `visibility` retire le formulaire inactif du clavier et de l’arbre d’accessibilité. Sur mobile, le mouvement est vertical ; avec `prefers-reduced-motion`, le changement est immédiat. La hauteur reste libre pour le zoom et les petits écrans.
+
+Les pages `connexion.html` et `inscription.html` réutilisent cette introduction de 10 secondes et les cycles de 3 secondes, avec leurs textes dédiés :
+
+- Connexion : « Heureux de vous revoir ! » puis « Vous avez déjà un compte ? Connectez-vous pour poursuivre votre prise de rendez-vous. »
+- Inscription : « Bienvenue chez Bolingo » puis « Votre santé, notre priorité. Créez votre compte pour accéder à votre espace patient. »
+
+La fermeture rejoint le cœur blanc du panneau d'accès au compte. Les titres animés se répartissent par mots pour rester lisibles sur mobile. Les ancres `#connexion` et `#inscription` déterminent aussi le message lors d'un accès direct ou d'une bascule entre formulaires. Le script relance alors l'introduction sans recharger le document ni effacer les saisies. Cascade douce attend sa sortie ; le cœur cible reste stable. La préférence de réduction des animations et la navigation au clavier permettent un accès immédiat.
+
+Le panneau bleu se ferme sur le formulaire puis revient à sa place en 1,8 seconde. La variable `--auth-transition-duration` dans `.auth-main`, dans `public/css/site.css`, règle la durée commune du panneau et des formulaires. Elle vaut 1,8 seconde sur ordinateur et dispose d’un réglage séparé, également à 1,8 seconde, dans `@media (max-width: 760px)` pour la transition verticale sur téléphone et petite tablette. Augmenter la valeur correspondant à la largeur souhaitée ralentit la transition. Le formulaire change à mi-course, quand il est couvert. Les animations CSS se relancent dans les deux sens ; aucun script ni rechargement n’est nécessaire et les saisies sont conservées pendant la bascule. `visibility` retire le formulaire inactif du clavier et de l’arbre d’accessibilité. Sur mobile, le mouvement est vertical ; avec `prefers-reduced-motion`, le changement est immédiat. La hauteur reste libre pour le zoom et les petits écrans.
 
 Les champs sont accessibles et les mots de passe masqués. Les groupes `role="form"` ne sont pas des formulaires de soumission : Entrée et les boutons désactivés n’envoient ni identifiant ni mot de passe. Le lien distinct « Voir l’aperçu du parcours » permet de vérifier les étapes sans simuler une connexion réussie.
 
-Le parcours présente l’état visuel prévu pour un patient déjà connecté : icône de profil et menu « Mon profil », « Mes rendez-vous », « Se déconnecter ». Ces actions sont désactivées. Aucun nom de patient connecté, compte réel, cookie de session ni contrôle d’accès n’est implémenté. Cette interface patient est séparée de la connexion du personnel.
+Le parcours présente l’état visuel prévu pour un patient déjà connecté. L’en-tête reprend la présentation de gestion avec une cloche, un avatar rond, « Mon espace patient », le rôle « Patient » et un chevron ouvrant le menu « Mon profil », « Mes rendez-vous », « Se déconnecter ». Ces actions sont désactivées. La cloche ouvre un panneau « Notifications » avec un état vide. Les deux menus utilisent `details`/`summary` et un nom de groupe commun pour ouvrir un seul panneau à la fois dans les navigateurs compatibles. Sur téléphone et tablette jusqu’à 1024 px, l’en-tête tient sur une seule ligne avec le logo, la cloche, l’icône utilisateur puis le bouton du menu de navigation. Le nom, le rôle et le chevron du compte sont masqués à ces largeurs. Les panneaux du compte et des notifications restent accessibles et sont alignés sur le bord droit du bouton menu. L’avatar est générique et aucun nom de patient connecté, compte réel, cookie de session ni contrôle d’accès n’est implémenté. Cette interface patient est séparée de la connexion du personnel. La réception des notifications de la clinique et leur état lu/non lu devront être raccordés côté serveur au compte patient authentifié.
 
 Au raccordement, le serveur devra vérifier la session à l’entrée du parcours : un visiteur non connecté sera dirigé vers la connexion/inscription, un patient déjà connecté accédera directement à la réservation. Après une authentification ou une inscription réussie, rediriger vers le parcours. Remplacer les groupes statiques par des formulaires POST avec validation serveur, erreurs associées aux champs, hachage des mots de passe et protection CSRF. La déconnexion devra terminer la session côté serveur. L’aperçu et les accès directs aux fichiers HTML ne constituent aucune protection.
 

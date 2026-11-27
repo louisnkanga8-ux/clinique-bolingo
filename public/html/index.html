@@ -2,7 +2,7 @@
 <!--
   Accueil : présenter brièvement Bolingo, puis orienter vers les médecins, les services et la
   réservation. Le document est autonome : HTML pour le contenu, CSS pour la présentation,
-  sans script ni moteur de modèles.
+  avec un script dédié au positionnement de la fermeture circulaire de l’introduction.
 -->
 <html lang="fr">
   <!--
@@ -24,8 +24,26 @@
       propres à chaque page, regroupés dans un seul fichier.
     -->
     <link rel="stylesheet" href="../css/site.css">
+    <script src="../js/home-intro.js" defer></script>
+    <link rel="stylesheet" href="../css/cascade.css">
+    <script src="../js/cascade.js" defer></script>
   </head>
   <body>
+    <!-- Introduction visuelle temporisée. Les durées totale et cyclique se règlent dans .home-intro. -->
+    <div class="home-intro" aria-hidden="true">
+      <div class="home-intro-content">
+        <div class="home-intro-logo">
+          <img class="home-intro-logo-base" src="../assets/icons/logo-white.svg" width="88" height="88" alt="">
+          <img class="home-intro-logo-fill" src="../assets/icons/logo-white.svg" width="88" height="88" alt="">
+          <img class="home-intro-logo-arrival" src="../assets/icons/logo.svg" width="88" height="88" alt="">
+        </div>
+        <div class="home-intro-brand">
+          <p class="home-intro-name"><span>B</span><span>o</span><span>l</span><span>i</span><span>n</span><span>g</span><span>o</span></p>
+          <p class="home-intro-subtitle">Clinique Médicale</p>
+        </div>
+        <p class="home-intro-tagline">des soins avec amour</p>
+      </div>
+    </div>
     <!--
       Lien d’évitement : au clavier, il permet de rejoindre directement main#contenu sans
       parcourir tout le menu.

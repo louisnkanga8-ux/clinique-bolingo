@@ -1,0 +1,35 @@
+/* CASCADE DOUCE — fondu et légère remontée de la première version.
+   L'effet se termine naturellement et se rejoue à chaque retour dans l'écran.
+   Augmenter duration pour ralentir, stagger pour espacer les apparitions. */
+:root {
+  --cascade-duration: 900ms;
+  --cascade-stagger: 120ms;
+  --cascade-distance: 12px;
+  --cascade-easing: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Sans JavaScript, aucun élément n'est masqué. La translation n'est appliquée
+   que pendant l'animation, indépendamment des transform et survols existants. */
+[data-cascade="pending"] { opacity: 0; }
+
+/* Évite une transition opacity supplémentaire héritée d'un transition: all.
+   Les autres transitions (survol, ombre, couleur) gardent leur comportement. */
+[data-cascade="pending"] { transition: none; }
+
+@media (max-width: 760px) {
+  :root {
+    --cascade-duration: 800ms;
+    --cascade-stagger: 90ms;
+    --cascade-distance: 8px;
+  }
+}
+
+[data-cascade]:focus-within { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-cascade] { opacity: 1 !important; translate: none !important; }
+}
+
+@media print {
+  [data-cascade] { opacity: 1 !important; translate: none !important; }
+}
