@@ -14,7 +14,7 @@
     '.value', '.catalogue-tools', '.doctor-card', '.service-card', '.contact-card',
     '.contact-form', '.location-panel', '.booking-guide', '.booking-panel',
     '.doctor-unavailable', '.auth-greetings', '.auth-return', '.auth-forms',
-    '.stat-card', 'main .panel', '.login-brand-panel > *', '.login-card > *',
+    '.registration-guide-copy', '.registration-panel', '.stat-card', 'main .panel', '.login-brand-panel > *', '.login-card > *',
     '.footer-grid > *', '.footer-bottom', '.management-footer'
   ].join(',');
   const candidates = [...document.querySelectorAll(selector)].filter(element =>

@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<!-- Espace patient plein écran en HTML/CSS : connexion et inscription partagent le même
-     document et basculent par ancres. Aucun compte ni session n’est créé dans cette phase. -->
+
 <html lang="fr">
   <head>
     <meta charset="utf-8">
@@ -9,12 +8,15 @@
     <title>Espace patient · Bolingo</title>
     <link rel="icon" href="../assets/icons/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../css/site.css">
+    <link rel="stylesheet" href="../css/patient-ui.css">
+    <script src="../js/patient-entry.js" defer></script>
     <script src="../js/home-intro.js" defer></script>
     <link rel="stylesheet" href="../css/cascade.css">
+    <script src="../js/patient-demo.js" defer></script>
     <script src="../js/cascade.js" defer></script>
   </head>
-  <body class="auth-page">
-    <!-- Chargement de connexion : mêmes animations que l'accueil, cœur du panneau en cible. -->
+  <body class="auth-page patient-login-page">
+
     <div class="home-intro auth-loading-intro" data-intro-target=".auth-emblem" data-auth-intro="connexion" aria-hidden="true">
       <div class="home-intro-content">
         <div class="home-intro-logo">
@@ -29,102 +31,46 @@
       </div>
     </div>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <!--
-      Les ancres conservent l’état sans JavaScript. Les deux formulaires restent dans le même
-      document : les saisies survivent à une bascule. Le formulaire masqué utilise visibility,
-      il sort donc de la navigation clavier. Le CSS change le contenu à mi-course du couvercle.
-    -->
+
     <main id="contenu" class="auth-main" data-auth-default="connexion">
       <span id="connexion" class="auth-state" aria-hidden="true"></span>
-      <span id="inscription" class="auth-state" aria-hidden="true"></span>
+
       <div class="auth-card">
-        <!-- Le fond bleu se prolonge en un couvercle CSS décoratif qui recouvre le formulaire. -->
+
         <aside class="auth-welcome" aria-label="Bienvenue dans votre espace patient">
           <div class="auth-welcome-content">
             <img class="auth-emblem" src="../assets/icons/logo-white.svg" width="64" height="64" alt="">
             <div class="auth-greetings">
               <div class="auth-greeting auth-greeting--connexion">
-                <h2>Bienvenue chez Bolingo</h2>
-                <p>Votre santé, notre priorité. Créez votre compte pour accéder à votre espace patient.</p>
-                <a class="button auth-switch" href="#inscription">Créer un compte</a>
-              </div>
-              <div class="auth-greeting auth-greeting--inscription">
-                <h2>Heureux de vous revoir !</h2>
-                <p>Vous avez déjà un compte ? Connectez-vous pour poursuivre votre prise de rendez-vous.</p>
-                <a class="button auth-switch" href="#connexion">Se connecter</a>
+                <h2>HEUREUX DE VOUS REVOIR</h2>
+                <p>Votre santé, notre priorité. Connectez-vous pour accéder à votre espace patient.</p>
               </div>
             </div>
-            <!-- Sortie commune aux deux états, juste sous le bouton de bascule du formulaire. -->
+
             <a class="button auth-return" href="index.html">
               <img class="auth-return-icon" src="../assets/icons/arrow-right.svg" width="20" height="20" alt="">
               Retour à l’accueil
             </a>
           </div>
         </aside>
-        <!-- Deux panneaux superposés dans la grille, un seul visible et accessible à la fois. -->
+
         <div class="auth-forms">
         <div class="auth-content auth-content--connexion">
           <p class="eyebrow">Votre espace patient</p>
           <h1 id="connexion-auth-titre">Connectez-vous</h1>
           <p class="auth-intro">Retrouvez votre espace patient et préparez votre rendez-vous.</p>
-          <!--
-            role=form expose le groupe aux lecteurs d’écran sans créer de soumission HTML.
-            Ainsi, même Entrée dans un champ n’envoie rien et ne place aucun mot de passe
-            dans l’URL. Au raccordement, remplacer par un vrai formulaire POST sécurisé,
-            valider côté serveur et rediriger vers le parcours après authentification réussie.
-          -->
+
+          <!-- Présentation de connexion : aucune session n’est créée par un ID seul. -->
           <section class="auth-form" role="form" aria-labelledby="connexion-auth-titre" aria-describedby="connexion-auth-note">
-              <!-- Labels persistants ; autocomplete aide les navigateurs et gestionnaires de mots de passe. -->
-              <div class="auth-field">
-                <label for="connexion-email">Adresse e-mail</label>
-                <input id="connexion-email" name="connexion-email" type="connexion-email" autocomplete="connexion-email" placeholder="vous@exemple.com" required>
-              </div>
-              <div class="auth-field">
-                <label for="connexion-mot-de-passe">Mot de passe</label>
-                <input id="connexion-mot-de-passe" name="mot_de_passe" type="password" autocomplete="current-password" placeholder="Votre mot de passe" required>
-              </div>
-            <!-- Action inactive : elle ne doit pas annoncer une connexion ou une inscription réussie. -->
+            <div class="auth-field">
+              <label for="connexion-id-patient">ID patient</label>
+              <input id="connexion-id-patient" name="ID_Patient" type="text" autocomplete="username" spellcheck="false" maxlength="80" placeholder="Votre ID patient">
+            </div>
             <button class="button button-primary auth-submit" type="button" disabled aria-describedby="connexion-auth-note">Se connecter</button>
           </section>
-          <p class="auth-note" id="connexion-auth-note">Connexion et création de compte bientôt disponibles.</p>
-          <!-- L’aperçu reste distinct de l’action de connexion : il ne crée aucune session. -->
-          <a class="auth-preview" href="rendez-vous.html">Voir l’aperçu du parcours <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="auth-content auth-content--inscription">
-          <p class="eyebrow">Votre espace patient</p>
-          <h1 id="inscription-auth-titre">Créer votre compte</h1>
-          <p class="auth-intro">Quelques informations pour préparer votre prochain rendez-vous.</p>
-          <!--
-            role=form expose le groupe aux lecteurs d’écran sans créer de soumission HTML.
-            Ainsi, même Entrée dans un champ n’envoie rien et ne place aucun mot de passe
-            dans l’URL. Au raccordement, remplacer par un vrai formulaire POST sécurisé,
-            valider côté serveur et rediriger vers le parcours après authentification réussie.
-          -->
-          <section class="auth-form" role="form" aria-labelledby="inscription-auth-titre" aria-describedby="inscription-auth-note">
-              <!-- Nom complet : un seul champ suffit, sans demander les données médicales ici. -->
-              <div class="auth-field">
-                <label for="inscription-nom">Nom complet</label>
-                <input id="inscription-nom" name="inscription-nom" type="text" autocomplete="name" placeholder="Votre nom complet" required>
-              </div>
-              <!-- Labels persistants ; autocomplete aide les navigateurs et gestionnaires de mots de passe. -->
-              <div class="auth-field">
-                <label for="inscription-email">Adresse e-mail</label>
-                <input id="inscription-email" name="inscription-email" type="inscription-email" autocomplete="inscription-email" placeholder="vous@exemple.com" required>
-              </div>
-              <div class="auth-field">
-                <label for="inscription-mot-de-passe">Mot de passe</label>
-                <input id="inscription-mot-de-passe" name="mot_de_passe" type="password" autocomplete="new-password" placeholder="Votre mot de passe" required>
-              </div>
-              <!-- La comparaison des deux mots de passe nécessitera une validation côté serveur. -->
-              <div class="auth-field">
-                <label for="inscription-confirmation-mot-de-passe">Confirmer le mot de passe</label>
-                <input id="inscription-confirmation-mot-de-passe" name="confirmation_mot_de_passe" type="password" autocomplete="new-password" placeholder="Saisissez-le à nouveau" required>
-              </div>
-            <!-- Action inactive : elle ne doit pas annoncer une connexion ou une inscription réussie. -->
-            <button class="button button-primary auth-submit" type="button" disabled aria-describedby="inscription-auth-note">Créer mon compte</button>
-          </section>
-          <p class="auth-note" id="inscription-auth-note">Connexion et création de compte bientôt disponibles.</p>
-          <!-- L’aperçu reste distinct de l’action de connexion : il ne crée aucune session. -->
+          <p class="auth-signup-prompt">Vous n’avez pas de compte ? <a href="inscription.html">Créez-en un</a></p>
+          <p class="auth-note" id="connexion-auth-note">Démonstration : la connexion réelle n’est pas encore disponible. L’ID DEMO-001 ne crée aucune session.</p>
+
           <a class="auth-preview" href="rendez-vous.html">Voir l’aperçu du parcours <span aria-hidden="true">→</span></a>
         </div>
         </div>

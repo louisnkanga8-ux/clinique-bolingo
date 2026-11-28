@@ -1,6 +1,16 @@
 # BOLINGO — Clinique Médicale
 
-Projet universitaire en **HTML et CSS**, avec deux scripts JavaScript dédiés à la fermeture circulaire de l’introduction et aux apparitions au défilement. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Aucun PHP, backend, compte utilisateur ou stockage des saisies n’est intégré dans cette version.
+Projet universitaire en **HTML et CSS**, avec JavaScript pour les introductions, les apparitions au défilement et le parcours d’inscription de démonstration. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Aucun PHP, backend, compte utilisateur ou stockage des saisies n’est intégré dans cette version.
+
+## Inscription accompagnée — démonstration
+
+`public/html/inscription.html` propose trois étapes : identité (`Nom`, `Postnom`, `Prenom`, `Sexe`), coordonnées (`Telephone`, `Province`, `Ville`, `Commune`), puis récapitulatif modifiable. Les champs sont vérifiés avant de continuer ; Retour conserve les valeurs, Annuler revient à l’accueil. Le panneau bleu devient un bandeau au-dessus du formulaire à 760 px et moins. L’en-tête mobile conserve la cloche, le compte et le menu sur une seule ligne.
+
+Après confirmation, **DEMO-001 est un numéro fictif**, sans compte ni session authentifiée. Seul le marqueur `bolingo:registration-demo:v1=complete` est écrit dans `sessionStorage` pour retrouver la notification dans la cloche des pages publiques du même onglet. Aucune coordonnée saisie n’est enregistrée ou transmise. Si le stockage est bloqué, la confirmation reste disponible sur la page et la limite est indiquée. Utiliser des données fictives.
+
+Les styles du parcours sont isolés dans `public/css/inscription.css`, ceux des notifications dans `public/css/patient-ui.css`. La logique des étapes est dans `public/js/inscription.js`, celle de la notification dans `public/js/patient-demo.js`. `patient-entry.js` conserve les anciennes adresses `connexion.html#inscription` et `inscription.html#connexion` en les redirigeant vers le bon document. L’introduction existante de 10 secondes reste en place et cible le cœur blanc du bandeau.
+
+La connexion affiche maintenant uniquement le numéro patient ; son bouton demeure désactivé tant que l’authentification réelle n’est pas définie. Un identifiant seul ne constitue pas une preuve d’identité. Le raccordement serveur devra attribuer le véritable ID après insertion, gérer les accès et stocker les notifications par patient authentifié.
 
 ## Animation Cascade douce
 
@@ -43,14 +53,19 @@ public/
     medecins.html             Annuaire public
     services.html             Catalogue des services
     connexion.html            Connexion du patient avant la réservation
-    inscription.html          Création du compte patient
+    inscription.html          Inscription accompagnée en trois étapes (démonstration)
     rendez-vous.html          Parcours de rendez-vous : six étapes dans une seule page
   css/
     site.css                  Styles du site public
     cascade.css               Réglages communs de Cascade douce
+    inscription.css           Parcours accompagné et adaptation mobile
+    patient-ui.css            Notifications et menus patient
   js/
     home-intro.js             Ciblage du logo pour la fermeture circulaire
     cascade.js                Apparitions au défilement des deux interfaces
+    inscription.js            Étapes, validation et confirmation fictive
+    patient-demo.js           Notification de démonstration dans le même onglet
+    patient-entry.js          Compatibilité des anciennes adresses
   assets/
     images/                   Photos, portraits et références visuelles
     videos/                   Vidéo de présentation et affiche de repli
@@ -104,7 +119,7 @@ Les fiches se parcourent sur une rangée horizontale grâce au composant `doctor
 
 ## Travail futur PHP/MySQL
 
-L’accueil reste public. L’en-tête des cinq pages publiques propose « Se connecter » vers `connexion.html` et « S’inscrire » vers `inscription.html`, ce dernier en bouton bleu. Les deux accès sont aussi présents dans le menu mobile. Le bouton « Prendre rendez-vous » de la section principale de l’accueil ouvre toujours `connexion.html`. Les écrans d’accès au compte occupent tout l’écran, sans navbar ni bandeau supérieur ou pied de page. Le bouton blanc « Retour à l’accueil » apparaît dans le panneau bleu, sous « Créer un compte » ou « Se connecter ». Les deux formulaires partagent ce même espace et basculent dans le même document avec les ancres `#connexion` et `#inscription`. `inscription.html` reste un point d’entrée compatible, avec l’inscription comme état initial. Les deux fichiers partagent la même structure et doivent être maintenus ensemble jusqu’à l’introduction de gabarits côté serveur.
+L’accueil reste public. Les liens « Se connecter » et « Prendre rendez-vous » ouvrent `connexion.html`, tandis que « S’inscrire » ouvre le parcours indépendant `inscription.html`. La connexion conserve son panneau bleu et son retour à l’accueil ; l’inscription utilise le nouveau panneau d’accompagnement et un en-tête avec notifications, compte et navigation. Les anciennes adresses avec ancre sont redirigées vers le bon document.
 
 
 Les pages `connexion.html` et `inscription.html` réutilisent cette introduction de 10 secondes et les cycles de 3 secondes, avec leurs textes dédiés :
@@ -112,15 +127,15 @@ Les pages `connexion.html` et `inscription.html` réutilisent cette introduction
 - Connexion : « Heureux de vous revoir ! » puis « Vous avez déjà un compte ? Connectez-vous pour poursuivre votre prise de rendez-vous. »
 - Inscription : « Bienvenue chez Bolingo » puis « Votre santé, notre priorité. Créez votre compte pour accéder à votre espace patient. »
 
-La fermeture rejoint le cœur blanc du panneau d'accès au compte. Les titres animés se répartissent par mots pour rester lisibles sur mobile. Les ancres `#connexion` et `#inscription` déterminent aussi le message lors d'un accès direct ou d'une bascule entre formulaires. Le script relance alors l'introduction sans recharger le document ni effacer les saisies. Cascade douce attend sa sortie ; le cœur cible reste stable. La préférence de réduction des animations et la navigation au clavier permettent un accès immédiat.
+La fermeture rejoint le cœur blanc du panneau de connexion ou du bandeau d’inscription. Les titres animés se répartissent par mots sur mobile. Cascade douce attend la sortie du chargement ; son cœur cible reste stable. La réduction des animations et la navigation au clavier permettent un accès immédiat.
 
-Le panneau bleu se ferme sur le formulaire puis revient à sa place en 1,8 seconde. La variable `--auth-transition-duration` dans `.auth-main`, dans `public/css/site.css`, règle la durée commune du panneau et des formulaires. Elle vaut 1,8 seconde sur ordinateur et dispose d’un réglage séparé, également à 1,8 seconde, dans `@media (max-width: 760px)` pour la transition verticale sur téléphone et petite tablette. Augmenter la valeur correspondant à la largeur souhaitée ralentit la transition. Le formulaire change à mi-course, quand il est couvert. Les animations CSS se relancent dans les deux sens ; aucun script ni rechargement n’est nécessaire et les saisies sont conservées pendant la bascule. `visibility` retire le formulaire inactif du clavier et de l’arbre d’accessibilité. Sur mobile, le mouvement est vertical ; avec `prefers-reduced-motion`, le changement est immédiat. La hauteur reste libre pour le zoom et les petits écrans.
+Le passage de la connexion à l’inscription ouvre désormais un document dédié et son introduction. Les anciennes règles de couvercle dans `site.css` ne pilotent pas les étapes d’inscription. Leurs champs restent dans le même formulaire et sont conservés lors des retours entre étapes.
 
-Les champs sont accessibles et les mots de passe masqués. Les groupes `role="form"` ne sont pas des formulaires de soumission : Entrée et les boutons désactivés n’envoient ni identifiant ni mot de passe. Le lien distinct « Voir l’aperçu du parcours » permet de vérifier les étapes sans simuler une connexion réussie.
+Le formulaire de connexion ne comporte qu’un numéro patient. Son bouton reste désactivé. Le lien « Voir l’aperçu du parcours » ouvre les rendez-vous sans simuler une authentification. L’inscription est un formulaire interactif local : le script intercepte sa soumission et ne transmet rien.
 
-Le parcours présente l’état visuel prévu pour un patient déjà connecté. L’en-tête reprend la présentation de gestion avec une cloche, un avatar rond, « Mon espace patient », le rôle « Patient » et un chevron ouvrant le menu « Mon profil », « Mes rendez-vous », « Se déconnecter ». Ces actions sont désactivées. La cloche ouvre un panneau « Notifications » avec un état vide. Les deux menus utilisent `details`/`summary` et un nom de groupe commun pour ouvrir un seul panneau à la fois dans les navigateurs compatibles. Sur téléphone et tablette jusqu’à 1024 px, l’en-tête tient sur une seule ligne avec le logo, la cloche, l’icône utilisateur puis le bouton du menu de navigation. Le nom, le rôle et le chevron du compte sont masqués à ces largeurs. Les panneaux du compte et des notifications restent accessibles et sont alignés sur le bord droit du bouton menu. L’avatar est générique et aucun nom de patient connecté, compte réel, cookie de session ni contrôle d’accès n’est implémenté. Cette interface patient est séparée de la connexion du personnel. La réception des notifications de la clinique et leur état lu/non lu devront être raccordés côté serveur au compte patient authentifié.
+Le parcours présente l’état visuel prévu pour un patient déjà connecté. L’en-tête reprend la présentation de gestion avec une cloche, un avatar rond, « Mon espace patient », le rôle « Patient » et un chevron ouvrant le menu « Mon profil », « Mes rendez-vous », « Se déconnecter ». Ces actions sont désactivées. La cloche ouvre un panneau « Notifications », vide au départ puis alimenté par la confirmation fictive du parcours d’inscription. Les deux menus utilisent `details`/`summary` et un nom de groupe commun pour ouvrir un seul panneau à la fois dans les navigateurs compatibles. Sur téléphone et tablette jusqu’à 1024 px, l’en-tête tient sur une seule ligne avec le logo, la cloche, l’icône utilisateur puis le bouton du menu de navigation. Le nom, le rôle et le chevron du compte sont masqués à ces largeurs. Les panneaux du compte et des notifications restent accessibles et sont alignés sur le bord droit du bouton menu. L’avatar est générique et aucun nom de patient connecté, compte réel, cookie de session ni contrôle d’accès n’est implémenté. Cette interface patient est séparée de la connexion du personnel. La réception des notifications de la clinique et leur état lu/non lu devront être raccordés côté serveur au compte patient authentifié.
 
-Au raccordement, le serveur devra vérifier la session à l’entrée du parcours : un visiteur non connecté sera dirigé vers la connexion/inscription, un patient déjà connecté accédera directement à la réservation. Après une authentification ou une inscription réussie, rediriger vers le parcours. Remplacer les groupes statiques par des formulaires POST avec validation serveur, erreurs associées aux champs, hachage des mots de passe et protection CSRF. La déconnexion devra terminer la session côté serveur. L’aperçu et les accès directs aux fichiers HTML ne constituent aucune protection.
+Au raccordement, le serveur devra vérifier la session à l’entrée du parcours : un visiteur non connecté sera dirigé vers la connexion/inscription, un patient déjà connecté accédera directement à la réservation. Après une authentification ou une inscription réussie, rediriger vers le parcours. Remplacer les groupes statiques par des formulaires POST avec validation serveur, erreurs associées aux champs, vérification d’identité adaptée à la connexion sans mot de passe et protection CSRF. La déconnexion devra terminer la session côté serveur. L’aperçu et les accès directs aux fichiers HTML ne constituent aucune protection.
 
 Dans l’annuaire, la recherche conserve « Nom ou spécialité » et le sélecteur permet de choisir une spécialité. Deux groupes de pastilles complètent ces champs : **Disponibilité** (Toutes les dates, Aujourd’hui, Cette semaine) et **Horaire** (Indifférent, Matin, Après-midi). Ils restent visibles sur mobile et ne classent pas les médecins selon leur qualité. Ces contrôles sont désactivés en HTML/CSS. Le futur traitement devra combiner la recherche et la spécialité avec un créneau réellement libre satisfaisant à la fois la période et l’horaire choisis. Les dates seront calculées dans le fuseau de la clinique ; les limites matin/après-midi seront définies avec ses horaires de consultation.
 
