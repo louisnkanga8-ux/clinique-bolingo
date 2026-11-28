@@ -1,0 +1,74 @@
+/* Inscription accompagnée : styles isolés du parcours de rendez-vous et de la connexion. */
+.registration-page { background: #fff; min-height: 100svh; }
+.registration-page > .site-header { flex-shrink: 0; }
+/* Toute la surface sous la navigation, sans marge extérieure ni espace entre les panneaux. */
+.registration-main.container { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.4fr); align-items: stretch; width: 100%; max-width: none; margin: 0; gap: 0; padding: 0; flex: 1; }
+.registration-guide { padding: clamp(32px, 4vw, 64px); border-radius: 0; background: linear-gradient(145deg, #0063ee, #0045ae 72%, #083776); color: #fff; }
+.registration-emblem { display: block; margin-bottom: 26px; }
+.registration-guide h2 { color: #fff; font-size: clamp(25px, 2.8vw, 34px); line-height: 1.25; letter-spacing: -.7px; margin-bottom: 14px; }
+.registration-guide p { color: #e2edff; font-size: 14px; margin: 0; }
+.registration-progress { list-style: none; margin: 34px 0; padding: 0; display: grid; gap: 24px; }
+.registration-progress li { display: flex; align-items: center; gap: 12px; color: #dbeaff; font-size: 14px; }
+.registration-number { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid #8ab9ff; border-radius: 50%; }
+.registration-progress [aria-current="step"] { color: #fff; font-weight: 600; }
+.registration-progress [aria-current="step"] .registration-number, .registration-progress .is-complete .registration-number { color: #0054cf; background: #fff; border-color: #fff; }
+/* Accès à la connexion mis en évidence sous les boutons, côté formulaire. */
+.registration-login-prompt { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 18px 0 0; color: #526583; font-size: 14px; }
+.registration-login { color: #0055d4; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; gap: 8px; text-decoration: underline; text-underline-offset: 4px; }
+.registration-login:hover { color: #003b94; }
+.registration-login:focus-visible { outline: 2px solid #0063ff; outline-offset: 4px; border-radius: 3px; }
+.registration-panel { padding: clamp(32px, 4vw, 64px); background: #fff; border: 0; border-radius: 0; min-width: 0; }
+.registration-demo-label { color: #526583; font-size: 11px; margin: 0 0 16px; }
+.registration-panel .eyebrow { font-size: 11px; margin-bottom: 8px; }
+.registration-panel h1 { font-size: clamp(26px, 2.9vw, 34px); line-height: 1.25; letter-spacing: -.7px; margin-bottom: 12px; }
+.registration-panel h1:focus { outline: none; }
+.registration-intro { color: #526583; font-size: 14px; margin-bottom: 26px; }
+.registration-step { border: 0; padding: 0; margin: 0; min-width: 0; }
+.registration-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 18px; }
+.registration-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
+.registration-field input, .registration-field select { width: 100%; min-width: 0; min-height: 49px; padding: 12px 13px; font: inherit; font-size: 16px; color: var(--navy); border: 1px solid #dbe5f2; border-radius: 11px; background: #f3f6fa; }
+.registration-field input:focus-visible, .registration-field select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; background: #fff; }
+.registration-field [aria-invalid="true"] { border-color: #b42332; }
+.registration-field small { display: block; color: #526583; font-size: 11px; margin-top: 6px; }
+/* Espace au-dessus des boutons : augmenter cette valeur pour les descendre davantage. */
+.registration-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 72px; }
+.registration-actions-right { display: flex; flex: 1; justify-content: flex-end; gap: 12px; }
+.registration-actions .button { min-width: 0; }
+.registration-review-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.registration-review-heading h2 { font-size: 16px; margin: 0; }
+.registration-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: #0055d4; font: inherit; font-size: 12px; cursor: pointer; text-align: left; }
+.registration-edit:hover { text-decoration: underline; }
+.registration-review { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; border: 1px solid #dce6f5; background: #f7faff; border-radius: 12px; padding: 18px; margin: 4px 0 22px; }
+.registration-review dt { font-size: 11px; color: #526583; margin-bottom: 4px; }
+.registration-review dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.registration-review-note, .registration-status { color: #526583; font-size: 12px; margin-block: 18px; }
+.registration-error { color: #a31b2b; background: #fff3f4; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 18px; }
+.registration-footnote { font-size: 11px; text-align: center; color: #526583; margin: 22px 0 0; }
+.registration-id { padding: 24px 16px; text-align: center; background: #f2f7ff; border-radius: 16px; margin: 20px 0; }
+.registration-id span { display: block; font-size: 12px; color: #526583; }
+.registration-id strong { display: block; font-size: clamp(26px, 4vw, 34px); letter-spacing: 2px; color: #0055d4; margin-top: 8px; }
+.registration-success-actions { display: grid; gap: 12px; margin-top: 24px; }
+#registration-success > p { font-size: 14px; }
+.registration-page [hidden] { display: none !important; }
+/* Point de bascule : le panneau latéral devient un bandeau compact. */
+@media (max-width: 760px) {
+  .registration-main.container { width: 100%; padding: 0; display: block; }
+  .registration-guide { padding: 22px 20px 16px; border-radius: 0 0 26px 26px; }
+  .registration-emblem { width: 32px; height: 32px; margin-bottom: 12px; }
+  .registration-guide h2 { font-size: 22px; margin-bottom: 8px; }
+  .registration-guide p { font-size: 13px; }
+  .registration-progress { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 20px 0 8px; }
+  .registration-progress li { flex-direction: column; gap: 6px; text-align: center; font-size: 11px; }
+  .registration-number { width: 28px; height: 28px; flex-basis: 28px; }
+  .registration-login { font-size: 14px; min-height: 44px; }
+  .registration-panel { padding: 24px 20px; background: transparent; border: 0; border-radius: 0; }
+  .registration-panel h1 { font-size: 25px; }
+  .registration-fields { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .registration-field input, .registration-field select { background: #fff; }
+  /* Deux actions sur une seule ligne : Annuler au départ, Retour aux étapes suivantes. */
+  .registration-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: stretch; }
+  .registration-actions-right { display: contents; }
+  #registration-back:not([hidden]) + .registration-actions-right > #registration-cancel { display: none; }
+  .registration-actions .button { padding-inline: 9px; font-size: 12px; }
+  .registration-review { background: #fff; }
+}
