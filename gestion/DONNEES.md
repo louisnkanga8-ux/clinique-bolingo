@@ -48,7 +48,7 @@ Les durées 30, 45, 60, 90 et 120 minutes et les statuts Confirmé, En attente, 
 
 ## Raccordement PHP/MySQL à réaliser
 
-1. Définir le schéma et importer les données Excel dans MySQL côté serveur, en validant les identifiants et les relations. Ce travail n’est pas réalisé dans cette version.
+1. Installer le [schéma MariaDB fourni par Anna](../database/README.md). Le guide décrit les écarts constatés, le raccordement PDO et la création transactionnelle des patients.
 2. Relier RendezVous.Patient à Patients.ID_Patient, Medecin à Medecins.ID_Medecin et Salle à Salles.ID_Salle. Utiliser les identifiants, jamais les noms, qui peuvent se répéter.
 3. Produire les lignes HTML à partir des résultats PDO. Les lignes de présentation doivent être remplacés par ces lignes, pas conservés comme données initiales.
 4. Pour l’ajout d’un patient : formulaire POST, validation serveur, contrôle des droits et protection CSRF, INSERT avec requête PDO préparée, puis redirection vers la liste relue en base.

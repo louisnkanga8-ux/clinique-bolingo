@@ -20,3 +20,6 @@ __pycache__/
 /public/assets/images/reference-accueil*.webp
 /public/assets/images/reference-apropos*.webp
 /public/assets/images/reference-medecins.webp
+
+# Export privé transmis par la clinique.
+gestion_de_rendezvous_medicaux.sql
