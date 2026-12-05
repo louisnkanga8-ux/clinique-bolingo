@@ -1,6 +1,6 @@
 # BOLINGO — Clinique Médicale
 
-Projet universitaire en **HTML et CSS**, avec JavaScript pour les introductions, les apparitions au défilement et le parcours d’inscription de démonstration. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Aucun PHP, backend, compte utilisateur ou stockage des saisies n’est intégré dans cette version.
+Projet universitaire en **HTML et CSS**, avec JavaScript pour les introductions, les apparitions au défilement et le parcours d’inscription de démonstration. Le site public et l’espace de gestion sont deux interfaces distinctes, avec des ressources visuelles communes. Le [guide de raccordement PHP/MariaDB](database/README.md) présente le schéma d’Anna, l’installation et la fonction d’inscription transactionnelle. Le formulaire public reste en démonstration.
 
 ## Inscription accompagnée — démonstration
 
@@ -10,7 +10,7 @@ Après confirmation, **DEMO-001 est un numéro fictif**, sans compte ni session 
 
 Les styles du parcours sont isolés dans `public/css/inscription.css`, ceux des notifications dans `public/css/patient-ui.css`. La logique des étapes est dans `public/js/inscription.js`, celle de la notification dans `public/js/patient-demo.js`. `patient-entry.js` conserve les anciennes adresses `connexion.html#inscription` et `inscription.html#connexion` en les redirigeant vers le bon document. L’introduction existante de 10 secondes reste en place et cible le cœur blanc du bandeau.
 
-La connexion affiche maintenant uniquement le numéro patient ; son bouton demeure désactivé tant que l’authentification réelle n’est pas définie. Un identifiant seul ne constitue pas une preuve d’identité. Le raccordement serveur devra attribuer le véritable ID après insertion, gérer les accès et stocker les notifications par patient authentifié.
+La connexion affiche maintenant uniquement le numéro patient ; son bouton demeure désactivé tant que l’authentification réelle n’est pas définie. Un identifiant seul ne constitue pas une preuve d’identité. Le service PHP attribue un ID et enregistre la notification dans la même transaction. Le futur contrôleur devra vérifier les accès et relier ces opérations aux écrans.
 
 ## Animation Cascade douce
 

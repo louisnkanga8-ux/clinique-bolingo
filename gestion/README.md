@@ -14,7 +14,7 @@ La navigation, les fiches par ancre et les sections `details`/`summary` fonction
 
 Le registre HTML complet et le PDF prérempli ont été supprimés. Le bouton « Télécharger en PDF » présente la fonction à venir, sans lien vers un document figé. PHP devra produire le PDF depuis la liste enregistrée en MySQL, après validation des ajouts.
 
-Les noms de champs sont documentés dans [DONNEES.md](DONNEES.md), ainsi que le futur parcours ajout → enregistrement → liste actualisée → PDF. Aucun backend ou import Excel n’est implémenté.
+Les noms de champs sont documentés dans [DONNEES.md](DONNEES.md), ainsi que le futur parcours ajout → enregistrement → liste actualisée → PDF. Le [guide MariaDB et PHP](../database/README.md) décrit les fichiers à importer et le service d’inscription. Le raccordement des pages de gestion reste à réaliser.
 
 ## Vérification
 

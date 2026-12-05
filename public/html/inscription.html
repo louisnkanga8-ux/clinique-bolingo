@@ -55,16 +55,16 @@
           <fieldset class="registration-step" data-step="0">
             <legend class="sr-only">Votre identité</legend>
             <div class="registration-fields">
-              <div class="registration-field"><label for="patient-nom">Nom</label><input id="patient-nom" name="Nom" autocomplete="family-name" maxlength="80" placeholder="Votre nom" required></div>
-              <div class="registration-field"><label for="patient-postnom">Postnom</label><input id="patient-postnom" name="Postnom" autocomplete="additional-name" maxlength="80" placeholder="Votre postnom" required></div>
-              <div class="registration-field"><label for="patient-prenom">Prénom</label><input id="patient-prenom" name="Prenom" autocomplete="given-name" maxlength="80" placeholder="Votre prénom" required></div>
+              <div class="registration-field"><label for="patient-nom">Nom</label><input id="patient-nom" name="Nom" autocomplete="family-name" maxlength="50" placeholder="Votre nom" required></div>
+              <div class="registration-field"><label for="patient-postnom">Postnom</label><input id="patient-postnom" name="Postnom" autocomplete="additional-name" maxlength="50" placeholder="Votre postnom" required></div>
+              <div class="registration-field"><label for="patient-prenom">Prénom</label><input id="patient-prenom" name="Prenom" autocomplete="given-name" maxlength="50" placeholder="Votre prénom" required></div>
               <div class="registration-field"><label for="patient-sexe">Sexe</label><select id="patient-sexe" name="Sexe" required><option value="">Sélectionner</option><option value="F">Féminin</option><option value="M">Masculin</option></select></div>
             </div>
           </fieldset>
           <fieldset class="registration-step" data-step="1">
             <legend class="sr-only">Vos coordonnées</legend>
             <div class="registration-fields">
-              <div class="registration-field"><label for="patient-telephone">Téléphone</label><input id="patient-telephone" name="Telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="Ex. : +243 812 345 678" aria-describedby="telephone-hint" required><small id="telephone-hint">Avec l’indicatif du pays si possible.</small></div>
+              <div class="registration-field"><label for="patient-telephone">Téléphone</label><input id="patient-telephone" name="Telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Ex. : +243 812 345 678" aria-describedby="telephone-hint" required><small id="telephone-hint">Avec l’indicatif du pays si possible.</small></div>
               <div class="registration-field">
                 <label for="patient-province">Province</label>
                 <select id="patient-province" name="Province" autocomplete="address-level1" required>
@@ -97,8 +97,8 @@
                   <option>Tshuapa</option>
                 </select>
               </div>
-              <div class="registration-field"><label for="patient-ville">Ville</label><input id="patient-ville" name="Ville" autocomplete="address-level2" maxlength="80" placeholder="Votre ville" required></div>
-              <div class="registration-field"><label for="patient-commune">Commune</label><input id="patient-commune" name="Commune" autocomplete="address-level3" maxlength="80" placeholder="Votre commune" required></div>
+              <div class="registration-field"><label for="patient-ville">Ville</label><input id="patient-ville" name="Ville" autocomplete="address-level2" maxlength="50" placeholder="Votre ville" required></div>
+              <div class="registration-field"><label for="patient-commune">Commune</label><input id="patient-commune" name="Commune" autocomplete="address-level3" maxlength="50" placeholder="Votre commune" required></div>
             </div>
           </fieldset>
           <fieldset class="registration-step" data-step="2">
