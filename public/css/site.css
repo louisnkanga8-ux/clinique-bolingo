@@ -1385,6 +1385,10 @@ fieldset {
 
 /* Connexion et inscription : mêmes durées et fermeture que l'accueil.
    Les mots du titre restent groupés pour une lecture naturelle sur mobile. */
+.auth-loading-intro {
+  --intro-duration: 7s;
+}
+
 .auth-loading-intro .home-intro-content {
   width: min(100%, 640px);
   gap: 24px;
@@ -1431,6 +1435,11 @@ body.auth-page:has(.home-intro-ready) {
 @keyframes home-intro-exit {
   0%, 94% { opacity: 1; visibility: visible; }
   100% { opacity: 0; visibility: hidden; }
+}
+
+/* Attendre la décision du script avant la première peinture, y compris sur F5. */
+@media (scripting: enabled) {
+  .home-intro:not(.home-intro-ready) { animation: none; }
 }
 
 /* Le clavier permet d’accéder immédiatement au site. */

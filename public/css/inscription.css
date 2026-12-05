@@ -1,9 +1,7 @@
 /* Inscription accompagnée : styles isolés du parcours de rendez-vous et de la connexion. */
 .registration-page { background: #fff; min-height: 100svh; }
-.registration-page > .site-header { flex-shrink: 0; }
-/* Toute la surface sous la navigation, sans marge extérieure ni espace entre les panneaux. */
 .registration-main.container { display: grid; grid-template-columns: minmax(260px, .8fr) minmax(0, 1.4fr); align-items: stretch; width: 100%; max-width: none; margin: 0; gap: 0; padding: 0; flex: 1; }
-.registration-guide { padding: clamp(32px, 4vw, 64px); border-radius: 0; background: linear-gradient(145deg, #0063ee, #0045ae 72%, #083776); color: #fff; }
+.registration-guide { padding: clamp(32px, 4vw, 64px); border-radius: 0 clamp(48px, 8vw, 120px) clamp(48px, 8vw, 120px) 0; background: linear-gradient(145deg, #0063ee, #0045ae 72%, #083776); color: #fff; }
 .registration-emblem { display: block; margin-bottom: 26px; }
 .registration-guide h2 { color: #fff; font-size: clamp(25px, 2.8vw, 34px); line-height: 1.25; letter-spacing: -.7px; margin-bottom: 14px; }
 .registration-guide p { color: #e2edff; font-size: 14px; margin: 0; }
@@ -28,6 +26,24 @@
 .registration-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; }
 .registration-field input, .registration-field select { width: 100%; min-width: 0; min-height: 49px; padding: 12px 13px; font: inherit; font-size: 16px; color: var(--navy); border: 1px solid #dbe5f2; border-radius: 11px; background: #f3f6fa; }
 .registration-field input:focus-visible, .registration-field select:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; background: #fff; }
+@supports (appearance: base-select) and selector(::picker(select)) {
+  #patient-province,
+  #patient-province::picker(select) { appearance: base-select; }
+
+  #patient-province::picker(select) {
+    max-block-size: min(15rem, 38dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    border: 1px solid #dbe5f2;
+    border-radius: 11px;
+    background: white;
+    color: var(--navy);
+  }
+
+  #patient-province option { min-height: 44px; padding: 8px 13px; }
+  #patient-province option:checked { font-weight: 600; }
+  #patient-province option:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+}
 .registration-field [aria-invalid="true"] { border-color: #b42332; }
 .registration-field small { display: block; color: #526583; font-size: 11px; margin-top: 6px; }
 /* Espace au-dessus des boutons : augmenter cette valeur pour les descendre davantage. */
@@ -44,6 +60,7 @@
 .registration-review-note, .registration-status { color: #526583; font-size: 12px; margin-block: 18px; }
 .registration-error { color: #a31b2b; background: #fff3f4; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 18px; }
 .registration-footnote { font-size: 11px; text-align: center; color: #526583; margin: 22px 0 0; }
+.registration-panel .header-notifications { position: relative; width: fit-content; margin-left: auto; }
 .registration-id { padding: 24px 16px; text-align: center; background: #f2f7ff; border-radius: 16px; margin: 20px 0; }
 .registration-id span { display: block; font-size: 12px; color: #526583; }
 .registration-id strong { display: block; font-size: clamp(26px, 4vw, 34px); letter-spacing: 2px; color: #0055d4; margin-top: 8px; }
