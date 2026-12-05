@@ -98,12 +98,21 @@
     timer = setTimeout(finish, (Number.parseFloat(duration) || 10) * (duration.endsWith('ms') ? 1 : 1000) + 300);
   }
 
-  play(initial);
-  if (auth) window.addEventListener('hashchange', () => {
-    if (mode() === currentMode) return;
-    activeFinish?.();
+  // Une restauration depuis le cache de navigation constitue aussi une entrée.
+  function enterPage() {
     const intro = template.cloneNode(true);
     document.body.prepend(intro);
     play(intro);
+  }
+
+  const navigation = performance.getEntriesByType('navigation')[0];
+  if (navigation?.type === 'reload') initial.remove();
+  else play(initial);
+
+  window.addEventListener('pagehide', () => {
+    activeFinish?.();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) enterPage();
   });
 })();

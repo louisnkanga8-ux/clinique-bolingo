@@ -31,61 +31,6 @@
       </div>
     </div>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-    <header class="site-header booking-header">
-      <div class="container header-inner">
-        <a class="brand" href="index.html" aria-label="Bolingo, accueil">
-          <img src="../assets/icons/logo.svg" alt="" width="44" height="44">
-          <span class="brand-copy">
-            <strong>Bolingo</strong>
-            <small>Clinique Médicale</small>
-          </span>
-        </a>
-        <div class="patient-header-actions">
-          <details class="header-notifications" name="patient-header-menu">
-            <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
-              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4" />
-              </svg>
-            </summary>
-            <section class="header-notifications-menu" aria-labelledby="notifications-title">
-              <h2 id="notifications-title">Notifications</h2>
-              <p class="notifications-empty">Aucune notification pour le moment.</p>
-              <p class="notifications-help">Les messages de la clinique apparaîtront ici.</p>
-            </section>
-          </details>
-          <details class="header-account" name="patient-header-menu">
-            <summary aria-label="Menu du compte patient">
-              <span class="patient-avatar">
-                <img src="../assets/icons/user.svg" alt="" width="26" height="26">
-              </span>
-              <span class="patient-profile-copy">
-                <strong>Mon espace patient</strong>
-                <small>Inscription</small>
-              </span>
-              <svg class="patient-profile-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </summary>
-            <div class="header-account-menu">
-              <a href="connexion.html">Se connecter</a>
-              <a href="inscription.html" aria-current="page">S’inscrire</a>
-              <a href="index.html">Retour à l’accueil</a>
-            </div>
-          </details>
-        </div>
-        <input class="menu-toggle" type="checkbox" id="menu-toggle" aria-label="Menu de navigation">
-        <label class="menu-button" for="menu-toggle" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </label>
-        <nav class="main-nav" aria-label="Navigation principale">
-          <a href="index.html">Accueil</a>
-          <a href="medecins.html">Médecins</a>
-          <a href="services.html">Services</a>
-          <a href="apropos.html">À propos</a>
-          <a href="contact.html">Contact</a>
-        </nav>
-      </div>
-    </header>
     <main id="contenu" class="registration-main container">
       <aside class="registration-guide" aria-labelledby="registration-guide-title">
         <img class="registration-emblem" src="../assets/icons/logo-white.svg" width="64" height="64" alt="">
@@ -120,7 +65,38 @@
             <legend class="sr-only">Vos coordonnées</legend>
             <div class="registration-fields">
               <div class="registration-field"><label for="patient-telephone">Téléphone</label><input id="patient-telephone" name="Telephone" type="tel" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="Ex. : +243 812 345 678" aria-describedby="telephone-hint" required><small id="telephone-hint">Avec l’indicatif du pays si possible.</small></div>
-              <div class="registration-field"><label for="patient-province">Province</label><input id="patient-province" name="Province" autocomplete="address-level1" maxlength="80" placeholder="Votre province" required></div>
+              <div class="registration-field">
+                <label for="patient-province">Province</label>
+                <select id="patient-province" name="Province" autocomplete="address-level1" required>
+                  <option value="" disabled selected>Sélectionnez votre province</option>
+                  <option>Bas-Uélé</option>
+                  <option>Équateur</option>
+                  <option>Haut-Katanga</option>
+                  <option>Haut-Lomami</option>
+                  <option>Haut-Uélé</option>
+                  <option>Ituri</option>
+                  <option>Kasaï</option>
+                  <option>Kasaï-Central</option>
+                  <option>Kasaï-Oriental</option>
+                  <option>Kinshasa</option>
+                  <option>Kongo Central</option>
+                  <option>Kwango</option>
+                  <option>Kwilu</option>
+                  <option>Lomami</option>
+                  <option>Lualaba</option>
+                  <option>Mai-Ndombe</option>
+                  <option>Maniema</option>
+                  <option>Mongala</option>
+                  <option>Nord-Kivu</option>
+                  <option>Nord-Ubangi</option>
+                  <option>Sankuru</option>
+                  <option>Sud-Kivu</option>
+                  <option>Sud-Ubangi</option>
+                  <option>Tanganyika</option>
+                  <option>Tshopo</option>
+                  <option>Tshuapa</option>
+                </select>
+              </div>
               <div class="registration-field"><label for="patient-ville">Ville</label><input id="patient-ville" name="Ville" autocomplete="address-level2" maxlength="80" placeholder="Votre ville" required></div>
               <div class="registration-field"><label for="patient-commune">Commune</label><input id="patient-commune" name="Commune" autocomplete="address-level3" maxlength="80" placeholder="Votre commune" required></div>
             </div>
@@ -141,6 +117,18 @@
           <p class="registration-login-prompt"><span>Déjà inscrit ?</span><a class="registration-login" href="connexion.html">Se connecter <span aria-hidden="true">→</span></a></p>
         </form>
         <section id="registration-success" aria-label="Confirmation de démonstration" hidden>
+          <details class="header-notifications" name="patient-header-menu">
+            <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 8-3 8-3 10h18c0-2-3-2-3-10M10 21h4" />
+              </svg>
+            </summary>
+            <section class="header-notifications-menu" aria-labelledby="notifications-title">
+              <h2 id="notifications-title">Notifications</h2>
+              <p class="notifications-empty">Aucune notification pour le moment.</p>
+              <p class="notifications-help">Les messages de la clinique apparaîtront ici.</p>
+            </section>
+          </details>
           <div class="registration-id"><span>Votre numéro patient de démonstration</span><strong>DEMO-001</strong></div>
           <p>Conservez votre numéro patient : dans la version finale, il servira de référence auprès de la clinique. Cet exemple reste accessible dans la cloche pendant la navigation.</p>
           <p class="registration-status" id="registration-storage-status" role="status"></p>
