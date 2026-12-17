@@ -16,7 +16,7 @@
     <script src="../js/cascade.js" defer></script>
   </head>
   <body class="auth-page patient-login-page">
-
+    
     <div class="home-intro auth-loading-intro" data-intro-target=".auth-emblem" data-auth-intro="connexion" aria-hidden="true">
       <div class="home-intro-content">
         <div class="home-intro-logo">
@@ -31,12 +31,12 @@
       </div>
     </div>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
-
+    
     <main id="contenu" class="auth-main" data-auth-default="connexion">
       <span id="connexion" class="auth-state" aria-hidden="true"></span>
 
       <div class="auth-card">
-
+        
         <aside class="auth-welcome" aria-label="Bienvenue dans votre espace patient">
           <div class="auth-welcome-content">
             <img class="auth-emblem" src="../assets/icons/logo-white.svg" width="64" height="64" alt="">
@@ -46,32 +46,29 @@
                 <p>Votre santé, notre priorité. Connectez-vous pour accéder à votre espace patient.</p>
               </div>
             </div>
-
+            
             <a class="button auth-return" href="index.html">
               <img class="auth-return-icon" src="../assets/icons/arrow-right.svg" width="20" height="20" alt="">
               Retour à l’accueil
             </a>
           </div>
         </aside>
-
+        
         <div class="auth-forms">
         <div class="auth-content auth-content--connexion">
           <p class="eyebrow">Votre espace patient</p>
           <h1 id="connexion-auth-titre">Connectez-vous</h1>
           <p class="auth-intro">Retrouvez votre espace patient et préparez votre rendez-vous.</p>
-
-          <!-- Présentation de connexion : aucune session n’est créée par un ID seul. -->
-          <section class="auth-form" role="form" aria-labelledby="connexion-auth-titre" aria-describedby="connexion-auth-note">
+          
+          <form class="auth-form" id="patient-login" method="post" action="../api/patient.php" aria-labelledby="connexion-auth-titre">
             <div class="auth-field">
               <label for="connexion-id-patient">ID patient</label>
-              <input id="connexion-id-patient" name="ID_Patient" type="text" autocomplete="username" spellcheck="false" maxlength="80" placeholder="Votre ID patient">
+              <input id="connexion-id-patient" name="ID_Patient" type="text" autocomplete="username" spellcheck="false" maxlength="10" required placeholder="Votre ID patient" aria-describedby="connexion-auth-note">
             </div>
-            <button class="button button-primary auth-submit" type="button" disabled aria-describedby="connexion-auth-note">Se connecter</button>
-          </section>
+            <button class="button button-primary auth-submit" type="submit" disabled>Se connecter</button>
+            <p class="auth-note" id="connexion-auth-note" role="alert"></p>
+          </form>
           <p class="auth-signup-prompt">Vous n’avez pas de compte ? <a href="inscription.html">Créez-en un</a></p>
-          <p class="auth-note" id="connexion-auth-note">Démonstration : la connexion réelle n’est pas encore disponible. L’ID DEMO-001 ne crée aucune session.</p>
-
-          <a class="auth-preview" href="rendez-vous.html">Voir l’aperçu du parcours <span aria-hidden="true">→</span></a>
         </div>
         </div>
       </div>

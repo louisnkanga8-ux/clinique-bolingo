@@ -45,13 +45,11 @@
         </ol>
       </aside>
       <section class="registration-panel" aria-labelledby="registration-title">
-        <p class="registration-demo-label">Parcours de démonstration</p>
         <p class="eyebrow" id="registration-step-label">Étape 1 sur 3</p>
         <h1 id="registration-title" tabindex="-1">Faisons connaissance</h1>
         <p class="registration-intro" id="registration-description">Ces informations permettront à la clinique de préparer votre dossier patient.</p>
         <noscript><p class="registration-status">Activez JavaScript pour parcourir les étapes. Aucun enregistrement n’est effectué.</p></noscript>
-        <!-- Les saisies restent en mémoire dans cette page. Aucun envoi ni stockage de coordonnées. -->
-        <form id="registration-form" novalidate aria-describedby="registration-demo-note">
+        <form id="registration-form" method="post" action="../api/inscription.php" novalidate>
           <fieldset class="registration-step" data-step="0">
             <legend class="sr-only">Votre identité</legend>
             <div class="registration-fields">
@@ -107,7 +105,7 @@
             <dl class="registration-review"><div><dt>Nom</dt><dd data-review="Nom">—</dd></div><div><dt>Postnom</dt><dd data-review="Postnom">—</dd></div><div><dt>Prénom</dt><dd data-review="Prenom">—</dd></div><div><dt>Sexe</dt><dd data-review="Sexe">—</dd></div></dl>
             <div class="registration-review-heading"><h2>Coordonnées</h2><button type="button" class="registration-edit" data-edit-step="1">Modifier les coordonnées</button></div>
             <dl class="registration-review"><div><dt>Téléphone</dt><dd data-review="Telephone">—</dd></div><div><dt>Province</dt><dd data-review="Province">—</dd></div><div><dt>Ville</dt><dd data-review="Ville">—</dd></div><div><dt>Commune</dt><dd data-review="Commune">—</dd></div></dl>
-            <p class="registration-review-note">En démonstration, la confirmation affiche un numéro fictif. Aucun dossier patient réel n’est enregistré.</p>
+            <p class="registration-review-note">En confirmant, vous enregistrez votre dossier auprès de la clinique.</p>
           </fieldset>
           <p class="registration-error" id="registration-error" role="alert" hidden></p>
           <div class="registration-actions">
@@ -116,7 +114,7 @@
           </div>
           <p class="registration-login-prompt"><span>Déjà inscrit ?</span><a class="registration-login" href="connexion.html">Se connecter <span aria-hidden="true">→</span></a></p>
         </form>
-        <section id="registration-success" aria-label="Confirmation de démonstration" hidden>
+        <section id="registration-success" aria-label="Confirmation de votre inscription" hidden>
           <details class="header-notifications" name="patient-header-menu">
             <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
               <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -129,13 +127,10 @@
               <p class="notifications-help">Les messages de la clinique apparaîtront ici.</p>
             </section>
           </details>
-          <div class="registration-id"><span>Votre numéro patient de démonstration</span><strong>DEMO-001</strong></div>
-          <p>Conservez votre numéro patient : dans la version finale, il servira de référence auprès de la clinique. Cet exemple reste accessible dans la cloche pendant la navigation.</p>
-          <p class="registration-status" id="registration-storage-status" role="status"></p>
+          <div class="registration-id"><span>Votre ID patient</span><strong></strong></div>
+          <p class="registration-advice">Conservez cet identifiant pour vos échanges avec la clinique. Vous le retrouverez dans les notifications de votre espace patient.</p>
           <div class="registration-success-actions"><a class="button button-primary" href="rendez-vous.html">Prendre un rendez-vous</a><a class="button button-secondary" href="index.html">Retour à l’accueil</a></div>
-          <button class="registration-edit" id="registration-restart" type="button">Recommencer la démonstration</button>
         </section>
-        <p class="registration-footnote" id="registration-demo-note">Utilisez des données fictives. Les coordonnées saisies ne sont ni envoyées ni sauvegardées.</p>
       </section>
     </main>
   </body>

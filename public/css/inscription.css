@@ -16,7 +16,6 @@
 .registration-login:hover { color: #003b94; }
 .registration-login:focus-visible { outline: 2px solid #0063ff; outline-offset: 4px; border-radius: 3px; }
 .registration-panel { padding: clamp(32px, 4vw, 64px); background: #fff; border: 0; border-radius: 0; min-width: 0; }
-.registration-demo-label { color: #526583; font-size: 11px; margin: 0 0 16px; }
 .registration-panel .eyebrow { font-size: 11px; margin-bottom: 8px; }
 .registration-panel h1 { font-size: clamp(26px, 2.9vw, 34px); line-height: 1.25; letter-spacing: -.7px; margin-bottom: 12px; }
 .registration-panel h1:focus { outline: none; }
@@ -59,7 +58,6 @@
 .registration-review dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
 .registration-review-note, .registration-status { color: #526583; font-size: 12px; margin-block: 18px; }
 .registration-error { color: #a31b2b; background: #fff3f4; padding: 12px; border-radius: 8px; font-size: 13px; margin-top: 18px; }
-.registration-footnote { font-size: 11px; text-align: center; color: #526583; margin: 22px 0 0; }
 .registration-panel .header-notifications { position: relative; width: fit-content; margin-left: auto; }
 .registration-id { padding: 24px 16px; text-align: center; background: #f2f7ff; border-radius: 16px; margin: 20px 0; }
 .registration-id span { display: block; font-size: 12px; color: #526583; }

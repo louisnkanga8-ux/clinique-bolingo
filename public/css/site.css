@@ -1386,7 +1386,7 @@ fieldset {
 /* Connexion et inscription : mêmes durées et fermeture que l'accueil.
    Les mots du titre restent groupés pour une lecture naturelle sur mobile. */
 .auth-loading-intro {
-  --intro-duration: 7s;
+  --intro-duration: 6s;
 }
 
 .auth-loading-intro .home-intro-content {

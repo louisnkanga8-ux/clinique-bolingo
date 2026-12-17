@@ -1,7 +1,7 @@
-# Ouvre la page HTML locale. Aucun serveur ni PHP requis.
+# Le même serveur sert le site patient et l’espace du personnel.
 $ErrorActionPreference = 'Stop'
-$gestionPage = Join-Path $PSScriptRoot 'html\accueil.html'
-if (-not (Test-Path -LiteralPath $gestionPage -PathType Leaf)) {
-  throw 'La page gestion/html/accueil.html est introuvable.'
+$local = Join-Path $env:USERPROFILE 'Documents\Codex\Bolingo-local\Demarrer-Bolingo.ps1'
+if (Test-Path -LiteralPath $local) {
+    & $local | Out-Null
 }
-Invoke-Item -LiteralPath $gestionPage
+Start-Process 'http://127.0.0.1:8877/gestion/'

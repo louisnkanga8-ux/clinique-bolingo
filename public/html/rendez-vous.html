@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
   Parcours public de prise de rendez-vous, regroupé dans un seul fichier. Les six étapes
-  (service, médecin, date et heure, patient, vérification, aperçu de confirmation) sont des blocs
+  (service, médecin, date et heure, patient, vérification, confirmation) sont des blocs
   .booking-step : la feuille site.css n'affiche que celui désigné par l'adresse
   (rendez-vous.html#medecin, #date-heure…), et l'étape « service » quand aucune n'est désignée.
-  Aucun JavaScript ni backend ; les comportements métier restent à implémenter.
+  La session patient est vérifiée par PHP. Le reçu est chargé depuis la base après enregistrement.
 -->
 <html lang="fr">
   <!--
@@ -22,9 +22,12 @@
     <link rel="stylesheet" href="../css/patient-ui.css">
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/patient-demo.js" defer></script>
+    <link rel="stylesheet" href="../css/planning.css">
+    <script src="../js/planning.js" defer></script>
     <script src="../js/cascade.js" defer></script>
   </head>
-  <body>
+  <body class="session-pending">
+    <p id="patient-session-status" role="status">Vérification de votre session…</p>
     <!--
       Premiers liens pour le clavier : un par étape, seul celui de l'étape affichée est conservé
       par le CSS. Il pointe vers l'étape elle-même pour ne pas en changer.
@@ -52,12 +55,6 @@
             <small>Clinique Médicale</small>
           </span>
         </a>
-        <!--
-          Menu de compte natif : summary ouvre details au clic ou au clavier, sans JavaScript.
-          État visuel prévu après connexion : actions du compte, sans lien d’inscription.
-          Ces actions restent désactivées tant que le compte et la session ne sont pas gérés
-          côté serveur. L’accès direct à cette page ne prouve pas une authentification.
-        -->
         <div class="patient-header-actions">
           <details class="header-notifications" name="patient-header-menu">
             <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
@@ -85,10 +82,10 @@
               </svg>
             </summary>
             <div class="header-account-menu">
-              <p class="header-account-note" id="compte-note">Gestion du compte bientôt disponible.</p>
+              <p class="header-account-note" id="compte-note">Espace patient</p>
               <button type="button" disabled aria-describedby="compte-note">Mon profil</button>
               <button type="button" disabled aria-describedby="compte-note">Mes rendez-vous</button>
-              <button type="button" disabled aria-describedby="compte-note">Se déconnecter</button>
+              <button type="button" data-logout>Se déconnecter</button>
             </div>
           </details>
         </div>
@@ -214,14 +211,9 @@
                 -->
                 <fieldset class="booking-fieldset" aria-describedby="service-help">
                   <legend id="service-legend">Quel service souhaitez-vous consulter ?</legend>
-                  <!--
-                    Les cartes sont des labels : cliquer leur contenu active le radio associé. Le
-                    même name="service" impose un choix unique. checked fixe le choix initial ;
-                    :has(input:checked) dans le CSS souligne la carte sans JavaScript.
-                  -->
                   <div class="service-choices">
                     <label class="service-choice">
-                      <input type="radio" name="service" value="general" checked>
+                      <input type="radio" name="service" value="general" disabled>
                       <span>
                         <img src="../assets/icons/stethoscope.svg" alt="" width="24" height="24" class="">
                         <strong>Médecine générale</strong>
@@ -229,10 +221,6 @@
                       </span>
                     </label>
                     <label class="service-choice">
-                      <!--
-                        Les autres services restent désactivés dans cette version : l'étape suivante
-                        présente uniquement un généraliste compatible.
-                      -->
                       <input type="radio" name="service" value="cardio" disabled>
                       <span>
                         <img src="../assets/icons/heart.svg" alt="" width="24" height="24" class="">
@@ -278,15 +266,11 @@
                   Aide visible associée au groupe de choix par son identifiant ; conserver cette
                   correspondance lors d'une modification.
                 -->
-                <p class="booking-helper" id="service-help">Sélection actuellement disponible : médecine générale.</p>
+                <p class="booking-helper" id="service-help" role="status">Chargement des disponibilités…</p>
               </section>
-              <!--
-                Annuler quitte le parcours ; Continuer affiche l’étape suivante. Ce sont des liens,
-                sans envoi ni conservation du choix.
-              -->
               <div class="booking-actions">
                 <a class="button button-secondary" href="index.html">Annuler</a>
-                <a class="button button-primary" href="#medecin">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
+                <a class="button button-primary" aria-disabled="true" data-suite="#medecin">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
                 </a>
               </div>
             </div>
@@ -346,7 +330,7 @@
           <div class="booking-heading">
             <p class="eyebrow">PRENDRE RENDEZ-VOUS · ÉTAPE 2 SUR 5</p>
             <h1>Un médecin pour vous accompagner</h1>
-            <p>Un professionnel pour votre consultation de médecine générale.</p>
+            <p id="service-selection"></p>
           </div>
           <!--
             Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
@@ -377,63 +361,10 @@
               de navigation suivent leur contenu.
             -->
             <div class="booking-main">
-              <!--
-                Fiche du médecin compatible avec le service présenté. La recommandation réelle sera
-                une future règle métier.
-              -->
-              <section class="booking-panel" aria-labelledby="doctor-title">
-                <!--
-                  Petit repère de la fiche : l'icône accompagne un texte déjà explicite, donc elle
-                  est décorative pour les lecteurs d'écran.
-                -->
-                <p class="recommendation-label">
-                  <img src="../assets/icons/check.svg" alt="" width="24" height="24" class="">Votre médecin</p>
-                <!--
-                  Le CSS aligne le portrait et les informations professionnelles avec Flexbox, sans
-                  modifier leur ordre de lecture.
-                -->
-                <div class="recommended-doctor">
-                  <!--
-                    Portrait carré complet : srcset propose plusieurs résolutions et sizes annonce
-                    la largeur affichée. width et height réservent la place ; alt identifie la
-                    personne ; lazy et async limitent le travail de chargement initial.
-                  -->
-                  <img class="portrait portrait-jean"
-                    src="../assets/images/medecins/portrait-01-bolingo.webp"
-                    srcset="../assets/images/medecins/portrait-01-bolingo-400.webp 400w, ../assets/images/medecins/portrait-01-bolingo-800.webp 800w, ../assets/images/medecins/portrait-01-bolingo.webp 1254w"
-                    sizes="150px" width="1254" height="1254"
-                    alt="Portrait du Dr Jean Mputu" loading="lazy" decoding="async">
-                  <div>
-                    <h2 id="doctor-title">Dr Jean Mputu</h2>
-                    <p class="doctor-specialty">Médecine générale</p>
-                    <p class="doctor-detail">8 ans d’expérience</p>
-                    <p class="doctor-detail">Consultations de médecine générale</p>
-                  </div>
-                </div>
-                <!--
-                  Le label englobe le radio et son texte, ce qui agrandit la zone cliquable. checked
-                  fournit l'état initial de ce choix unique.
-                -->
-                <label class="doctor-select">
-                  <input type="radio" name="medecin" value="jean-mputu" checked>
-                  <span>Choisir ce médecin</span>
-                </label>
-              </section>
-              <!--
-                Emplacement prévu pour une alternative de même spécialité. Aucun autre professionnel
-                incompatible n'est proposé.
-              -->
-              <section class="doctor-unavailable" aria-labelledby="alternate-title">
-                <h2 id="alternate-title">Choisir un autre médecin</h2>
-                <p>Aucun autre médecin de cette spécialité n’est proposé pour le moment.</p>
-              </section>
-              <!--
-                Retour et Continuer relient les étapes voisines. Aucun identifiant de médecin n'est
-                envoyé à l’étape suivante ni à un serveur.
-              -->
+              <div id="planning-medecins"></div>
               <div class="booking-actions">
                 <a class="button button-secondary" href="#service">Retour</a>
-                <a class="button button-primary" href="#date-heure">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
+                <a class="button button-primary" aria-disabled="true" data-suite="#date-heure">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
                 </a>
               </div>
             </div>
@@ -516,7 +447,7 @@
                 <li>Vérifiez la durée estimée avant de continuer.</li>
                 </ul>
                 <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
-                <p class="booking-guide-next">Vous renseignerez ensuite vos informations personnelles.</p>
+                <p class="booking-guide-next">Vous vérifierez ensuite votre identité.</p>
               </div>
             </aside>
             <!--
@@ -535,12 +466,10 @@
                 -->
                 <fieldset class="booking-fieldset">
                   <legend id="date-legend">Choisissez une date</legend>
-                  <!--
-                    Mois présenté en texte : ce calendrier est écrit dans le HTML et ne se recalcule
-                    pas quand la date courante change.
-                  -->
                   <div class="calendar-head">
-                    <strong>Novembre 2026</strong>
+                    <button type="button" aria-label="Mois précédent">‹</button>
+                    <strong aria-live="polite"></strong>
+                    <button type="button" aria-label="Mois suivant">›</button>
                   </div>
                   <!--
                     Tableau à sept colonnes pour les jours de la semaine. caption fournit son nom et
@@ -548,7 +477,7 @@
                     correctement les dates ; elles ne représentent pas des boutons.
                   -->
                   <table class="booking-calendar">
-                    <caption class="sr-only">Calendrier de novembre 2026</caption>
+                    <caption class="sr-only">Calendrier des disponibilités</caption>
                     <!--
                       En-têtes des jours : abbr expose le nom complet de la journée tout en gardant
                       un libellé court à l'écran.
@@ -578,196 +507,8 @@
                         </th>
                       </tr>
                     </thead>
-                    <!--
-                      Semaines de novembre 2026 écrites manuellement : le 1er est un dimanche. Aucun
-                      moteur de disponibilité n'est interrogé.
-                    -->
-                    <tbody>
-                      <tr>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                          <!--
-                            Une date grisée est du texte, pas un contrôle. Le chiffre visible est
-                            masqué aux lecteurs d'écran pour éviter le doublon avec sr-only.
-                          -->
-                          <span class="calendar-day is-muted"><span aria-hidden="true">1</span><span class="sr-only">1 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">2</span><span class="sr-only">2 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">3</span><span class="sr-only">3 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">4</span><span class="sr-only">4 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <!--
-                              Les radios name="jour" forment un choix unique. value garde une date
-                              normalisée ; aria-label donne la date complète. Le radio reste
-                              accessible au clavier malgré son apparence masquée : le CSS reporte
-                              sélection et focus sur son label.
-                            -->
-                            <input type="radio" name="jour" value="2026-11-05" aria-label="5 novembre 2026" checked>
-                            <span>5</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-06" aria-label="6 novembre 2026">
-                            <span>6</span>
-                          </label>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">7</span><span class="sr-only">7 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">8</span><span class="sr-only">8 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-09" aria-label="9 novembre 2026">
-                            <span>9</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-10" aria-label="10 novembre 2026">
-                            <span>10</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-11" aria-label="11 novembre 2026">
-                            <span>11</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-12" aria-label="12 novembre 2026">
-                            <span>12</span>
-                          </label>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">13</span><span class="sr-only">13 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">14</span><span class="sr-only">14 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">15</span><span class="sr-only">15 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-16" aria-label="16 novembre 2026">
-                            <span>16</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-17" aria-label="17 novembre 2026">
-                            <span>17</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-18" aria-label="18 novembre 2026">
-                            <span>18</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-19" aria-label="19 novembre 2026">
-                            <span>19</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-20" aria-label="20 novembre 2026">
-                            <span>20</span>
-                          </label>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">21</span><span class="sr-only">21 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">22</span><span class="sr-only">22 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-23" aria-label="23 novembre 2026">
-                            <span>23</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-24" aria-label="24 novembre 2026">
-                            <span>24</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-25" aria-label="25 novembre 2026">
-                            <span>25</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-26" aria-label="26 novembre 2026">
-                            <span>26</span>
-                          </label>
-                        </td>
-                        <td>
-                          <label class="calendar-day">
-                            <input type="radio" name="jour" value="2026-11-27" aria-label="27 novembre 2026">
-                            <span>27</span>
-                          </label>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">28</span><span class="sr-only">28 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">29</span><span class="sr-only">29 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
-                          <span class="calendar-day is-muted"><span aria-hidden="true">30</span><span class="sr-only">30 novembre 2026, non sélectionnable</span></span>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                        <td>
-                        </td>
-                      </tr>
-                    </tbody>
+
+                    <tbody></tbody>
                   </table>
                   <!--
                     Légende des états de date. Les petits carrés sont décoratifs ; les textes
@@ -793,66 +534,14 @@
                   -->
                   <fieldset class="booking-fieldset">
                     <legend>Choisissez un horaire</legend>
-                    <!--
-                      Grille de créneaux natifs : chaque label contient un radio. Les états checked
-                      et disabled sont définis dans le HTML. Les choix faits ici ne modifient ni le
-                      résumé latéral ni les pages suivantes de cette version statique.
-                    -->
-                    <div class="time-choices">
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="09:00" aria-label="09:00">
-                        <span>09 h 00</span>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="09:30" aria-label="09:30" checked>
-                        <span>09 h 30</span>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="10:00" aria-label="10:00">
-                        <span>10 h 00</span>
-                      </label>
-                      <label class="time-choice">
-                        <!--
-                          Créneau indisponible dans l'état présenté : disabled empêche la sélection
-                          ; le texte visible complète la bordure en pointillés.
-                        -->
-                        <input type="radio" name="heure" value="10:30" aria-label="10:30, indisponible" disabled>
-                        <span>10 h 30</span>
-                        <small>Indisponible</small>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="11:00" aria-label="11:00">
-                        <span>11 h 00</span>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="11:30" aria-label="11:30">
-                        <span>11 h 30</span>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="14:00" aria-label="14:00">
-                        <span>14 h 00</span>
-                      </label>
-                      <label class="time-choice">
-                        <input type="radio" name="heure" value="14:30" aria-label="14:30">
-                        <span>14 h 30</span>
-                      </label>
-                    </div>
+                    <div class="time-choices"></div>
                   </fieldset>
-                  <!--
-                    Durée et fuseau présentés sous les créneaux. Ce sont des informations fixes,
-                    sans calcul d'heure ni conversion automatique.
-                  -->
-                  <p class="duration-note">
-                    <img src="../assets/icons/clock.svg" alt="" width="24" height="24" class="">Durée estimée : 30 minutes · heure de Kinshasa</p>
+                <p class="duration-note"></p>
                 </div>
               </section>
-              <!--
-                Navigation vers le médecin ou les informations du patient. Un simple lien ouvre la
-                page suivante sans transmettre date ou horaire.
-              -->
               <div class="booking-actions">
                 <a class="button button-secondary" href="#medecin">Retour</a>
-                <a class="button button-primary" href="#informations">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
+                <a class="button button-primary" aria-disabled="true" data-suite="#informations">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
                 </a>
               </div>
             </div>
@@ -912,7 +601,7 @@
           <div class="booking-heading">
             <p class="eyebrow">PRENDRE RENDEZ-VOUS · ÉTAPE 4 SUR 5</p>
             <h1>Vos informations personnelles</h1>
-            <p>Renseignez les informations nécessaires à votre consultation.</p>
+            <p>Vérifiez les informations du compte connecté.</p>
           </div>
           <!--
             Disposition commune : le guide est lu avant l’étape et placé à droite sur ordinateur.
@@ -926,13 +615,13 @@
             <aside class="booking-guide" aria-labelledby="guide-title-informations">
               <div class="booking-guide-heading">
                 <p class="booking-guide-step">Pour vous guider · Étape 4 sur 5</p>
-                <h2 id="guide-title-informations">Renseignez vos informations</h2>
+                <h2 id="guide-title-informations">Vérifiez votre identité</h2>
               </div>
               <div class="booking-guide-body">
                 <p>Ces informations permettront de vous identifier et de préparer votre consultation.</p>
                 <ul>
-                <li>Vérifiez votre nom, votre date de naissance et votre téléphone. L’e-mail est facultatif.</li>
-                <li>Décrivez brièvement le motif de votre consultation.</li>
+                <li>Vérifiez votre nom et votre ID patient.</li>
+                <li>Si ce compte n’est pas le vôtre, déconnectez-vous avant de poursuivre.</li>
                 </ul>
                 <!-- Cette indication décrit la suite du parcours, sans déclencher d’action. -->
                 <p class="booking-guide-next">Vous pourrez relire le récapitulatif à l’étape suivante.</p>
@@ -949,83 +638,15 @@
               -->
               <section class="booking-panel" aria-labelledby="patient-details-title">
                 <h2 id="patient-details-title">Informations du patient</h2>
-                <!--
-                  Le texte décrit les champs marqués d'un astérisque ; son id permet de le rattacher
-                  au groupe via aria-describedby.
-                -->
-                <p class="booking-helper" id="patient-help">Les champs marqués d’un astérisque (*) sont obligatoires.</p>
-                <!--
-                  Ce bloc est volontairement un div, pas un form : aucune soumission HTTP ni
-                  collecte n'est câblée. Les valeurs préremplies servent à la présentation. Les
-                  modifications ne sont ni stockées par le site ni reprises au récapitulatif.
-                -->
-                <div class="patient-form" role="group" aria-labelledby="patient-details-title" aria-describedby="patient-help">
-                  <!--
-                    La grille dispose les champs sur deux colonnes ; is-full étend un champ sur
-                    toute la largeur, puis le CSS passe à une colonne.
-                  -->
-                  <div class="patient-fields">
-                    <div class="patient-field is-full">
-                      <!--
-                        Le for du label correspond à l'id du champ. required expose son caractère
-                        obligatoire ; l'astérisque décoratif évite une annonce redondante.
-                      -->
-                      <label for="nom">Nom complet <span aria-hidden="true">*</span>
-                      </label>
-                      <!--
-                        name prépare le nom technique futur ; autocomplete suggère le type de donnée
-                        au navigateur et value définit la valeur initiale.
-                      -->
-                      <input id="nom" name="nom" type="text" autocomplete="name" value="Alex Ilunga" required>
-                    </div>
-                    <div class="patient-field">
-                      <!--
-                        type="date" laisse au navigateur le choix du calendrier natif. La valeur du
-                        champ utilise le format ISO année-mois-jour.
-                      -->
-                      <label for="naissance">Date de naissance <span aria-hidden="true">*</span>
-                      </label>
-                      <input id="naissance" name="naissance" type="date" autocomplete="bday" value="1995-06-14" required>
-                    </div>
-                    <div class="patient-field">
-                      <!--
-                        type="tel" facilite le clavier téléphonique sur mobile ; il ne vérifie pas à
-                        lui seul le format international du numéro.
-                      -->
-                      <label for="telephone">Numéro de téléphone <span aria-hidden="true">*</span>
-                      </label>
-                      <input id="telephone" name="telephone" type="tel" autocomplete="tel" value="+243 000 000 000" required>
-                    </div>
-                    <div class="patient-field is-full">
-                      <!--
-                        L'e-mail est facultatif, donc sans required. type="email" fournit la
-                        sémantique native ; aucun message n'est envoyé.
-                      -->
-                      <label for="email">Adresse e-mail <small>(facultatif)</small>
-                      </label>
-                      <input id="email" name="email" type="email" autocomplete="email" value="alex.ilunga@example.com">
-                    </div>
-                    <div class="patient-field is-full">
-                      <!--
-                        Le textarea reçoit un texte multiligne. maxlength limite la saisie à 500
-                        caractères ; aria-describedby ajoute l'aide située juste après.
-                      -->
-                      <label for="motif">Motif de consultation <span aria-hidden="true">*</span>
-                      </label>
-                      <textarea id="motif" name="motif" rows="3" maxlength="500" aria-describedby="motif-help" required>Consultation générale.</textarea>
-                      <small id="motif-help">Décrivez brièvement le motif de votre consultation.</small>
-                    </div>
-                  </div>
-                </div>
+                <dl class="review-list">
+                  <div><dt>Nom complet</dt><dd data-patient-name></dd></div>
+                  <div><dt>ID patient</dt><dd data-patient-id></dd></div>
+                </dl>
+                <p class="booking-helper">Ce rendez-vous sera lié à votre compte patient.</p>
               </section>
-              <!--
-                Continuer est un lien, pas un bouton submit : il ne déclenche pas la validation
-                native required et ne transporte aucune saisie. La validation et la conservation des
-                informations devront être ajoutées dans une phase fonctionnelle autorisée.
-              -->
               <div class="booking-actions">
                 <a class="button button-secondary" href="#date-heure">Retour</a>
-                <a class="button button-primary" href="#verification">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
+                <a class="button button-primary" aria-disabled="true" data-suite="#verification">Continuer <img src="../assets/icons/arrow-right.svg" alt="" width="24" height="24" class="">
                 </a>
               </div>
             </div>
@@ -1116,10 +737,7 @@
               de navigation suivent leur contenu.
             -->
             <div class="booking-main">
-              <!--
-                Premier récapitulatif : service, médecin, date, durée et salle sont des valeurs
-                fixes écrites dans le document.
-              -->
+
               <section class="booking-panel" aria-labelledby="review-appointment-title">
                 <!--
                   Le titre nomme la carte et le lien permet de revenir à l'étape correspondante ; il
@@ -1136,212 +754,79 @@
                 <dl class="review-list">
                   <div>
                     <dt>Service médical</dt>
-                    <dd>Médecine générale</dd>
+                    <dd data-recap="service">—</dd>
                   </div>
                   <div>
                     <dt>Médecin</dt>
-                    <dd>Dr Jean Mputu</dd>
+                    <dd data-recap="medecin">—</dd>
                   </div>
                   <div>
                     <dt>Date</dt>
-                    <dd>
-                      <!--
-                        datetime fournit la date machine lisible ; le texte entre les balises
-                        fournit sa présentation française au visiteur.
-                      -->
-                      <time datetime="2026-11-05">Jeudi 5 novembre 2026</time>
-                    </dd>
+                    <dd data-recap="date">—</dd>
                   </div>
                   <div>
                     <dt>Heure</dt>
-                    <dd>09 h 30 · heure de Kinshasa</dd>
+                    <dd data-recap="heure">—</dd>
                   </div>
                   <div>
                     <dt>Durée estimée</dt>
-                    <dd>30 minutes</dd>
+                    <dd data-recap="duree">—</dd>
                   </div>
                   <div>
-                    <!--
-                      Salle d'illustration inscrite en dur : l'attribution automatique et la
-                      disponibilité devront être contrôlées par la future logique métier.
-                    -->
                     <dt>Salle</dt>
-                    <dd>A-02</dd>
+                    <dd>À attribuer à la confirmation</dd>
                   </div>
                 </dl>
               </section>
-              <!--
-                Deuxième récapitulatif : ces données ne proviennent pas des champs modifiés à
-                l'étape précédente. Maintenir leur cohérence avec le scénario.
-              -->
               <section class="booking-panel" aria-labelledby="review-patient-title">
                 <div class="review-heading">
                   <h2 id="review-patient-title">Le patient</h2>
-                  <a href="#informations">Revoir la saisie</a>
+                  <a href="#informations">Revoir mes informations</a>
                 </div>
                 <dl class="review-list">
-                  <div>
-                    <dt>Nom complet</dt>
-                    <dd>Alex Ilunga</dd>
-                  </div>
-                  <div>
-                    <dt>Date de naissance</dt>
-                    <dd>14 juin 1995</dd>
-                  </div>
-                  <div>
-                    <dt>Téléphone</dt>
-                    <dd>+243 000 000 000</dd>
-                  </div>
-                  <div>
-                    <dt>E-mail</dt>
-                    <dd>alex.ilunga@example.com</dd>
-                  </div>
-                  <div class="is-full">
-                    <dt>Motif de consultation</dt>
-                    <dd>Consultation générale.</dd>
-                  </div>
+                  <div><dt>Nom complet</dt><dd data-patient-name></dd></div>
+                  <div><dt>ID patient</dt><dd data-patient-id></dd></div>
                 </dl>
               </section>
-              <!--
-                Explication visible de l'indisponibilité ; son id est référencé par le bouton pour
-                le contexte accessible.
-              -->
-              <p class="booking-helper" id="confirm-help">La prise de rendez-vous en ligne sera prochainement disponible.</p>
-              <!--
-                Retour reste navigable. Le bouton suivant est désactivé, donc il ne crée aucun
-                rendez-vous et ne déclenche aucun envoi.
-              -->
+              <p class="booking-helper" id="confirm-help" role="status">Votre demande sera d’abord en attente. Le système vérifiera le créneau avant de confirmer le rendez-vous.</p>
               <div class="booking-actions booking-review-actions">
                 <a class="button button-secondary" href="#informations">Retour</a>
                 <div class="booking-decision-actions">
-                  <!-- Annuler quitte ce parcours sans soumission. Aucun brouillon n’est enregistré dans cette maquette. -->
                   <a class="button button-secondary" href="index.html">Annuler</a>
-                  <!--
-                    type="button" exclut la soumission implicite ; disabled bloque l'action. Retirer
-                    cet état exigera une vraie validation puis un enregistrement réussi.
-                  -->
-                  <button class="button button-primary" type="button" disabled aria-describedby="confirm-help">Confirmer le rendez-vous</button>
+                  <button class="button button-primary" id="rdv-confirmer" type="button" disabled aria-describedby="confirm-help">Confirmer le rendez-vous</button>
                 </div>
               </div>
-              <!--
-                Lien séparé vers l'aperçu HTML de l'écran final : cette navigation sert à examiner
-                l'interface, pas à confirmer un rendez-vous.
-              -->
-              <p class="preview-link">
-                <a href="#confirmation">Aperçu de confirmation</a>
-              </p>
             </div>
           </div>
         </div>
       </div>
-      <!-- ===== Étape « Aperçu de confirmation » : visible avec l'adresse rendez-vous.html#confirmation ===== -->
       <div id="confirmation" class="booking-step">
-        <!--
-          Conteneur centré : limite la largeur de lecture tout en gardant des marges adaptées aux
-          petits écrans.
-        -->
         <div class="container booking-container">
-          <!--
-            Écran d'aperçu autonome : l'accès par lien n'implique aucune réservation. Le message
-            visible précise qu'aucun rendez-vous n'est enregistré.
-          -->
           <div class="confirmation-preview">
-            <!--
-              En-tête centré de l'aperçu, avec un titre unique et le message qui distingue cet écran
-              d'une confirmation métier.
-            -->
-            <div class="confirmation-heading">
-              <!--
-                Icône décorative de présentation : son alt est vide, car elle ne doit pas annoncer
-                un succès supplémentaire aux lecteurs d'écran.
-              -->
-              <div class="confirmation-icon">
-                <img src="../assets/icons/check.svg" alt="" width="24" height="24" class="">
+            <div class="confirmation-heading" role="status">
+              <div class="confirmation-icon" hidden>
+                <img src="../assets/icons/check.svg" alt="" width="24" height="24">
               </div>
               <p class="eyebrow">VOTRE RENDEZ-VOUS</p>
-              <h1>Aperçu de confirmation</h1>
-              <p>Aucun rendez-vous n’a été enregistré.</p>
+              <h1 id="rdv-statut">Vérification du rendez-vous…</h1>
+              <p id="rdv-message"></p>
             </div>
-            <!--
-              Récapitulatif fixe de consultation. Une future version ne pourra afficher une réussite
-              qu'après contrôle des disponibilités et enregistrement.
-            -->
-            <section class="booking-panel" aria-labelledby="preview-appointment-title">
+            <section class="booking-panel" id="rdv-recu" aria-labelledby="rdv-reference" hidden>
               <div class="review-heading">
-                <h2 id="preview-appointment-title">Récapitulatif</h2>
+                <h2 id="rdv-reference"></h2>
               </div>
-              <!--
-                Les paires dt/dd décrivent les informations. Aucune donnée n'est lue depuis un
-                serveur, une URL ou le stockage du navigateur.
-              -->
               <dl class="review-list">
-                <div>
-                  <dt>Service médical</dt>
-                  <dd>Médecine générale</dd>
-                </div>
-                <div>
-                  <dt>Médecin</dt>
-                  <dd>Dr Jean Mputu</dd>
-                </div>
-                <div>
-                  <dt>Date</dt>
-                  <dd>
-                    <!--
-                      Date structurée : datetime porte le format ISO tandis que le texte visible
-                      reste adapté à la langue française.
-                    -->
-                    <time datetime="2026-11-05">Jeudi 5 novembre 2026</time>
-                  </dd>
-                </div>
-                <div>
-                  <dt>Heure</dt>
-                  <dd>09 h 30 · heure de Kinshasa</dd>
-                </div>
-                <div>
-                  <dt>Durée estimée</dt>
-                  <dd>30 minutes</dd>
-                </div>
-                <div>
-                  <dt>Salle</dt>
-                  <dd>A-02</dd>
-                </div>
+                <div><dt>Patient</dt><dd data-patient-name></dd></div>
+                <div><dt>Service médical</dt><dd data-recu="service"></dd></div>
+                <div><dt>Médecin</dt><dd data-recu="medecin"></dd></div>
+                <div><dt>Date</dt><dd data-recu="date"></dd></div>
+                <div><dt>Horaire à Kinshasa</dt><dd data-recu="heure"></dd></div>
+                <div><dt>Salle</dt><dd data-recu="salle"></dd></div>
               </dl>
             </section>
-            <!--
-              Informations de présentation du patient, identiques au récapitulatif de vérification
-              et indépendantes des saisies éventuelles.
-            -->
-            <section class="booking-panel" aria-labelledby="preview-patient-title">
-              <h2 id="preview-patient-title">Patient</h2>
-              <dl class="review-list">
-                <div>
-                  <dt>Nom complet</dt>
-                  <dd>Alex Ilunga</dd>
-                </div>
-                <div>
-                  <dt>Date de naissance</dt>
-                  <dd>14 juin 1995</dd>
-                </div>
-                <div>
-                  <dt>Téléphone</dt>
-                  <dd>+243 000 000 000</dd>
-                </div>
-                <div>
-                  <dt>E-mail</dt>
-                  <dd>alex.ilunga@example.com</dd>
-                </div>
-                <div class="is-full">
-                  <dt>Motif de consultation</dt>
-                  <dd>Consultation générale.</dd>
-                </div>
-              </dl>
-            </section>
-            <!--
-              Deux sorties natives : revenir au résumé ou rejoindre l'accueil.
-              Aucun document ni message de confirmation n'est envoyé.
-            -->
             <div class="booking-actions">
-              <a class="button button-secondary" href="#verification">Retour à la vérification</a>
+              <a class="button button-secondary" href="rendez-vous.html">Nouveau rendez-vous</a>
+              <button class="button button-primary" type="button" id="rdv-reessayer" hidden>Relancer la vérification</button>
               <a class="button button-primary" href="index.html">Retour à l’accueil</a>
             </div>
           </div>

@@ -1,4 +1,13 @@
-/* Notifications fictives : composant partagé, sans état d’authentification. */
+/* Connexion et session patient */
+.session-pending > :not(#patient-session-status),
+body:not(.session-pending) > #patient-session-status,
+#connexion-auth-note:empty { display: none !important; }
+#patient-session-status { padding: 32px; text-align: center; }
+#connexion-auth-note { color: #a31b2b; }
+.header-account-menu [data-logout] { cursor: pointer; color: #0055d4; }
+.header-account-menu [data-logout]:hover { background: #f1f6ff; }
+.patient-profile-copy strong { max-width: 16ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#compte-note { overflow-wrap: anywhere; }
 .header-account-menu { max-height: min(24rem, 50vh); overflow-y: auto; overscroll-behavior-y: contain; }
 .header-account-menu a { display: flex; align-items: center; min-height: 44px; padding: 10px; border-radius: 6px; color: var(--navy); font-size: 12px; }
 .header-account-menu a:hover { background: #f1f6ff; text-decoration: none; }
