@@ -1,6 +1,6 @@
 # Base Bolingo et raccordement PHP
 
-Le site public fonctionne actuellement en démonstration. Le code de `backend/` fournit au futur contrôleur PHP une connexion PDO et une opération d’inscription testable. Les fichiers publics n’écrivent pas encore en base.
+Le formulaire public enregistre le patient et sa notification lors de la confirmation finale. Le serveur doit exécuter PHP et disposer du pilote PDO MySQL. L’inscription ouvre une session et la cloche récupère la confirmation dans MariaDB.
 
 ## Installer le schéma
 
@@ -27,28 +27,93 @@ Les neuf tables possèdent une clé primaire. Le contrôle des lignes a trouvé 
 
 Le planning contient toutefois des réservations qui se recouvrent. En comptant les **paires** sur une même date parmi les statuts « Confirmé » et « En attente », on trouve 2 paires pour un même médecin, 34 pour une même salle et 6 pour un même patient. Ces décomptes peuvent se recouper. Deux intervalles qui se touchent seulement à l’heure de fin sont compatibles. La clinique devra arbitrer ces cas avant d’utiliser ce planning en service.
 
-## Relier l’inscription au futur contrôleur
+## Lancer et vérifier l’inscription
 
 Définir les variables d’environnement côté serveur. `BOLINGO_DB_USER` et `BOLINGO_DB_PASSWORD` fournissent les accès d’un compte applicatif. `BOLINGO_DB_HOST`, `BOLINGO_DB_PORT` et `BOLINGO_DB_NAME` prennent par défaut les valeurs `127.0.0.1`, `3306` et `gestion_de_rendezvous_medicaux`. Le compte utilisé pour importer le schéma peut être distinct du compte applicatif.
 
-Dans le futur contrôleur de confirmation, après vérification de la session et du jeton CSRF, appeler le service depuis la racine du projet :
+Depuis la racine du projet, lancer `php -S 127.0.0.1:8877 -t public`, puis ouvrir [la page d’inscription](http://127.0.0.1:8877/html/inscription.html). Pour Windows avec PHP portable, activer au besoin le pilote en ajoutant `-d extension_dir=chemin/vers/php/ext -d extension=pdo_mysql` après `php`. Un serveur de fichiers statiques comme Live Server ne peut pas exécuter le contrôleur.
 
-```php
-require_once __DIR__ . '/backend/connexion.php';
-require_once __DIR__ . '/backend/inscription.php';
+1. Utiliser des données fictives sur la base de développement. Remplir les deux premières étapes, vérifier le récapitulatif et confirmer. Les huit champs sont transmis ensemble au dernier clic.
+2. Le contrôleur `public/api/inscription.php` vérifie le jeton CSRF et retrouve la clé de la tentative en session. Il appelle `Bolingo\inscrirePatient()` dans `backend/inscription.php`. Le service valide les champs, écrit le dossier et la notification dans une transaction et renvoie l’ID web (PAT et sept chiffres).
+3. Comparer l’ID affiché et celui de la cloche avec la requête suivante. Remplacer la valeur d’exemple par l’ID obtenu.
 
-$idPatient = \Bolingo\inscrirePatient(\Bolingo\connexion(), $champsValidesDuParcours, $cleEnvoiEnSession);
+```sql
+SELECT p.ID_Patient, n.Type_Message, n.Cree_Le
+FROM patients AS p
+JOIN notifications_patient AS n ON n.ID_Patient = p.ID_Patient
+WHERE p.ID_Patient = 'PAT0000001' AND n.Type_Message = 'inscription_confirmee';
 ```
 
-- **Données du formulaire.** Fournir les huit champs `Nom`, `Postnom`, `Prenom`, `Sexe`, `Province`, `Ville`, `Commune` et `Telephone`. Réunir les valeurs des étapes validées. Le formulaire actuel désactive les étapes masquées, donc une lecture de la seule dernière étape omettrait les saisies précédentes.
-- **Reprise et double clic.** Générer la clé avec `bin2hex(random_bytes(32))` côté serveur pour chaque nouveau parcours. La conserver en session pour toute nouvelle tentative de la même confirmation. La renouveler pour une nouvelle inscription. Elle sert à reconnaître un envoi répété et doit rester distincte du jeton CSRF.
-- **Écriture.** Une transaction attribue un ID, insère le patient et sa notification, puis retourne l’ID après validation en base. Les anciens ID de type `PAT0001` sont conservés. La convention proposée pour les nouveaux ID web est `PAT` suivi de sept chiffres, compatible avec les dix caractères de la colonne. Deux soumissions de la même tentative obtiennent le même ID.
-- **Affichage.** Le futur contrôleur remplacera la confirmation `DEMO-001` par l’ID retourné et redirigera après le POST. Il devra récupérer les notifications du patient authentifié par `ID_Patient`, par date puis par ID décroissants. La lecture renseigne `Lu_Le` sur une notification appartenant à ce patient. L’ID du dossier ne suffit pas à prouver l’identité.
+Un rafraîchissement restaure la confirmation via la session PHP. Une nouvelle tentative du même envoi réutilise sa clé. La cloche charge les confirmations d’inscription du patient en session. Ouvrir un message enregistre la date de lecture.
+
+## Connexion locale de démonstration
+
+Le serveur PHP intégré, lancé sur 127.0.0.1, autorise la connexion avec le seul ID web dans les bases de test `bolingo_local` et `bolingo_validation` hébergées sur le poste. Configurer `BOLINGO_DB_NAME` en conséquence. Réserver ces bases aux dossiers fictifs. Le mode ID seul suppose que toute personne connaissant l’ID peut ouvrir le profil de test. Pour les dossiers réels, prévoir une vérification d’identité indépendante.
+
+Le compte applicatif doit pouvoir lire les colonnes ID_Patient, Nom, Postnom et Prenom de patients, lire inscriptions_web et notifications_patient, et modifier Lu_Le dans notifications_patient, en complément des droits d’inscription. Le serveur limite la lecture et la mise à jour au patient en session. Le bouton de déconnexion détruit la session. Les appels à l’API vérifient le délai d’inactivité de 30 minutes.
+
+## Étape 4 – Consulter les disponibilités
+
+1. Sur une base locale de démonstration, importer si nécessaire `03-planning-demo.sql` après les deux premiers fichiers. Le script ajoute huit médecins et deux salles si les tables des médecins, des salles et des rendez-vous sont vides. Les horaires fictifs sont valables un an à compter de l’import. Une seconde exécution laisse les données existantes intactes.
+2. Accorder au compte PHP la lecture de `medecins`, `tranches_horaire`, `disponibilites_medecins` et `disponibilites_salles`. Pour les deux tables d’indisponibilités, lire seulement l’ID du médecin ou de la salle, les dates, les heures et le statut. Dans `rendezvous`, seules les colonnes `Medecin, Salle, Date, Statut, Heure_Debut, Heure_Fin, Duree_Minutes, Tranche_Horaire` sont utiles à cette étape.
+3. Ouvrir `/html/medecins.html`. Rechercher « cardio » et sélectionner « Après-midi ». Le profil de cardiologie de la démonstration apparaît uniquement le matin. Revenir à « Indifférent » pour retrouver le profil.
+
+### Comment PHP calcule les horaires
+
+Le navigateur appelle `GET /api/planning.php`. Le point d’entrée ouvre la connexion PDO et appelle `planning()` dans `backend/planning.php`. Le code charge les plages sur 28 jours à l’heure de Kinshasa. La plus courte durée positive de la table de référence sert de durée commune, soit 30 minutes dans la base fournie.
+
+Pour chaque début de consultation futur, `libre()` vérifie les conflits de médecin et `salleLibre()` cherche une salle ouverte sur toute la durée. Les rendez-vous en attente, confirmés et reportés bloquent leur créneau actuel. Une absence sur plusieurs jours est interprétée comme un intervalle continu. Les salles sont supposées interchangeables en attendant les règles de matériel par spécialité.
+
+L’API renvoie les médecins, leurs spécialités et les horaires encore libres. Le site filtre ces données et compose un récapitulatif local. Les créneaux sont recalculés à l’ouverture de la page. Le calendrier du patient connecté écarte également ses propres rendez-vous.
+
+## Étape 5 – Enregistrer et vérifier une demande
+
+Appliquer `04-reservations.sql` à la base MariaDB après `01-schema.sql` et `02-inscriptions.sql`, avant de mettre à jour les API. Le fichier 03 est réservé aux démonstrations. Les anciennes notifications restent lisibles.
+
+En complément des droits précédents, le compte PHP doit pouvoir lire et insérer dans `rendezvous`, modifier uniquement `Statut, Salle, Heure_Fin, Duree_Minutes, Tranche_Horaire` et lire `salles.ID_Salle`, `salles.Salle` et `notifications_patient.ID_RDV`. Il lui faut également SELECT, INSERT et UPDATE sur `verrous_planning` et `reservations_web`.
+
+### Lecture du code PHP
+
+1. `public/api/rendez-vous.php` lit le patient dans la session et vérifie le jeton CSRF. Le navigateur envoie le médecin, la date, l’heure et une clé de tentative. PHP détermine la salle, la durée et le statut.
+2. `reserver()` dans `backend/reservation.php` ouvre une transaction. Une écriture sur la ligne du jour oblige les demandes concurrentes pour ce jour à attendre leur tour. Après contrôle, PHP enregistre le rendez-vous **En attente** et sa notification, puis valide la transaction. Une seconde tentative identique récupère la même référence.
+3. `verifierDemande()` relit le planning sous le même verrou en excluant uniquement la demande concernée. Elle passe à **Confirmé** si une salle, le médecin et le patient sont libres sur toute la durée. Un conflit avéré entraîne le statut **Annulé** et libère le créneau. La notification finale est enregistrée avec le changement de statut.
+4. Une panne après le premier enregistrement laisse la demande en attente. Ouvrir le reçu depuis la cloche et utiliser « Relancer la vérification ». Le reçu est toujours relu en base pour le patient de la session.
+
+Pour tester avec deux comptes fictifs, ouvrir une fenêtre normale et une fenêtre privée, sélectionner le même médecin et le même horaire dans les deux, puis confirmer. Vérifier qu’une seule référence est créée. Actualiser le reçu puis le rouvrir depuis la cloche. La référence reste identique.
+
+## Suivi des rendez-vous
+
+Après les scripts 01, 02, 04 et 05, importer `06-suivi-rendez-vous.sql` avant de servir les nouvelles API, y compris celle de la cloche patient. Le script crée un journal vide sans modifier les rendez-vous existants.
+
+Compléter les droits du compte PHP en adaptant la base, le compte et son hôte à votre installation.
+
+```sql
+GRANT UPDATE (Date, Heure_Debut) ON bolingo_local.rendezvous TO 'bolingo_web'@'127.0.0.1';
+GRANT INSERT, SELECT (ID_Notification, Ancien_Debut, Nouveau_Debut)
+    ON bolingo_local.suivi_rendezvous TO 'bolingo_web'@'127.0.0.1';
+```
+
+La gestion verrouille les jours concernés dans l’ordre chronologique et relit la fiche. Un report vérifie à nouveau le médecin, une salle et le patient sur toute la durée prévue. Le rendez-vous, la notification et le journal sont mis à jour dans une seule transaction. Si le report échoue, l’ancien créneau est conservé. Une écriture SQL directe ne suit pas ce protocole.
 
 ## Écarts à traiter pour les rendez-vous
 
-- Le formulaire public accepte les 26 provinces de la RDC. L’export contient cinq libellés distincts, dont `Kasaï Oriental` écrit sans trait d’union. Le choix web est `Kasaï-Oriental`. Prévoir cette correspondance lors des recherches ou agrégations.
+- Le formulaire public accepte les 26 provinces de la RDC. L’export contient cinq libellés distincts, dont `Kasaï Oriental` écrit sans trait d’union. Le choix web est `Kasaï-Oriental`. La rubrique Patients regroupe les deux graphies pour le filtre et le décompte des provinces.
 - L’inscription demande huit champs. Plusieurs colonnes sont facultatives dans le SQL historique. Le parcours web les exige et limite les noms, la ville et la commune à 50 caractères, le téléphone à 20.
-- La date de naissance, l’e-mail et le motif affichés dans la maquette de réservation sont absents des tables `patients` et `rendezvous`. Décider lesquels collecter avant de câbler ce formulaire. Le champ `Motif` des indisponibilités décrit une absence du médecin ou de la salle.
-- Les spécialités proviennent de `medecins.Specialite`. Le serveur devra associer le service affiché à une spécialité et utiliser les identifiants du médecin, de la salle et du patient.
-- La création, le report et l’annulation des rendez-vous restent à développer. À la confirmation, calculer l’heure de fin depuis la tranche, vérifier les disponibilités et absences, puis sérialiser les réservations concurrentes d’un même médecin, d’une même salle ou d’un même patient. Les clés étrangères seules ne détectent pas les chevauchements.
+- L’étape d’identité utilise le nom et l’ID du compte. La date de naissance, l’e-mail et le motif ne sont pas collectés lors de la réservation. Leur conservation reste à décider. Le champ `Motif` des indisponibilités décrit une absence du médecin ou de la salle.
+- Les spécialités proviennent de `medecins.Specialite`. Chaque service correspond à une spécialité. L’attribution de la salle et l’association au patient se font à la réservation.
+
+## Connexion du personnel
+
+Appliquer `05-personnel.sql` puis suivre le [guide des comptes et des droits](../gestion/README.md). Le script de création des trois comptes fictifs fonctionne uniquement en ligne de commande sur les bases locales de démonstration.
+
+## Annuaire des patients
+
+La [gestion des patients](../gestion/README.md#gestion-des-patients) réutilise les tables existantes, les droits de l’inscription publique et ceux de la consultation des rendez-vous. Compléter ces droits pour le compte PHP en adaptant la base et le compte à votre installation.
+
+```sql
+GRANT SELECT (Sexe, Province, Ville, Commune, Telephone),
+      UPDATE (Province, Ville, Commune, Telephone)
+ON bolingo_local.patients TO 'bolingo_web'@'127.0.0.1';
+```
+
+Une inscription depuis la réception suit le même parcours de création en base que sur le site public. Elle utilise une clé de tentative distincte et conserve la session du personnel. Le changement de coordonnées verrouille le dossier pendant la vérification de sa version et la mise à jour. Le profil médecin reste limité à son planning.

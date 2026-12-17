@@ -1,0 +1,43 @@
+.doctor-group[hidden], .doctor-card[hidden] { display: none; }
+.catalogue-filter:enabled { cursor: pointer; }
+.catalogue-filter[aria-pressed="true"] {
+  background: #0063ff;
+  border-color: #0063ff;
+  color: #fff;
+}
+.planning-link {
+  display: block;
+  margin-top: .8rem;
+  color: #516689;
+  font-size: .85rem;
+  line-height: 1.5;
+}
+.planning-link[href] { color: #0054d5; font-weight: 600; }
+.planning-link[href]:hover { text-decoration: underline; }
+#planning-medecins { display: grid; gap: 1rem; }
+.booking-actions [aria-disabled="true"] {
+  color: #526583;
+  background: #dfe7f4;
+  border-color: #c9ddf7;
+  cursor: not-allowed;
+}
+.calendar-head { align-items: center; }
+.calendar-head button {
+  width: 42px;
+  min-height: 42px;
+  border: 1px solid #c9ddf7;
+  border-radius: 10px;
+  background: #fff;
+  color: #0054d5;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.calendar-head button:disabled { opacity: .4; cursor: default; }
+.calendar-head strong { text-align: center; }
+.time-choices .booking-helper { grid-column: 1 / -1; }
+.review-list dd { overflow-wrap: anywhere; }
+
+#confirmation [hidden] { display: none; }
+#confirm-help a, .notification-detail a { color: #0054d5; text-decoration: underline; }
+#rdv-reference { overflow-wrap: anywhere; }
+#confirmation .booking-actions { flex-wrap: wrap; }

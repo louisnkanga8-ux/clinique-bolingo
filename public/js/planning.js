@@ -1,0 +1,362 @@
+// Les dates de l'API sont déjà celles de Kinshasa. Les manipuler en UTC
+// évite que le navigateur ne décale le jour selon le pays du visiteur.
+(() => {
+  const $ = selector => document.querySelector(selector);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const day = iso => new Date(iso + 'T00:00:00Z');
+  const format = (iso, options = {day: 'numeric', month: 'long', year: 'numeric'}) =>
+    day(iso).toLocaleDateString('fr-FR', {...options, timeZone: 'UTC'});
+  const text = (tag, value, className = '') => {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = value;
+    return node;
+  };
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const specialties = data => [...new Set(data.medecins.map(m => m.specialite))];
+  const firstDay = m => Object.keys(m.jours)[0];
+  const next = (date, time) => 'Prochain créneau le ' +
+    format(date, {day: 'numeric', month: 'short'}) + ' à ' + time.replace(':', ' h ');
+
+  function directory(data) {
+    const search = $('#recherche-medecin');
+    const select = $('#specialite');
+    const filters = all('.catalogue-filter');
+    const note = $('#filtres-note');
+    select.replaceChildren(new Option('Toutes les spécialités', ''));
+    for (const s of specialties(data)) select.add(new Option(s, s));
+    [search, select, ...filters].forEach(control => { control.disabled = false; });
+
+    const featured = $('#meilleurs-medecins .doctors-grid');
+    const other = $('#autres-medecins .doctors-grid');
+    const profiles = all('.doctor-card');
+    const cards = new Map();
+    const seen = new Set();
+    featured.replaceChildren();
+    other.replaceChildren();
+    for (const m of data.medecins) {
+      // Les portraits, avis et biographies de démonstration restent liés à leurs profils.
+      let card = profiles.find(c => c.querySelector('h3').textContent === 'Dr ' + m.nom
+        && c.querySelector('.doctor-specialty').textContent.trim() === m.specialite
+        && !c.isConnected && /^DEMO0[1-8]$/.test(m.id));
+      if (!card) {
+        card = text('article', '', 'doctor-card');
+        const body = text('div', '', 'doctor-card-body');
+        body.append(text('h3', 'Dr ' + m.nom), text('p', m.specialite, 'doctor-specialty'));
+        card.append(body);
+      }
+      const slot = text('a', '', 'planning-link');
+      card.querySelector('.doctor-card-body').append(slot);
+      cards.set(m, {card, slot});
+      (seen.has(m.specialite) ? other : featured).append(card);
+      seen.add(m.specialite);
+    }
+    if (!other.children.length) other.append(text('p', 'Aucun autre médecin à afficher pour le moment.', 'doctors-empty'));
+
+    const sunday = day(data.du);
+    sunday.setUTCDate(sunday.getUTCDate() + (7 - sunday.getUTCDay()) % 7);
+    const end = sunday.toISOString().slice(0, 10);
+    function filter() {
+      const period = $('[name="disponibilite"][aria-pressed="true"]').value;
+      const time = $('[name="horaire"][aria-pressed="true"]').value;
+      const term = normalize(search.value);
+      let count = 0;
+      for (const [m, {card, slot}] of cards) {
+        card.hidden = true;
+        if (select.value && select.value !== m.specialite) continue;
+        if (!normalize('Dr ' + m.nom + ' ' + m.specialite).includes(term)) continue;
+        let match;
+        for (const [date, hours] of Object.entries(m.jours)) {
+          if (period === 'aujourdhui' && date !== data.du) continue;
+          if (period === 'cette-semaine' && date > end) continue;
+          const hour = hours.find(h => time === 'tous' || (time === 'matin' ? h < '12:00' : h >= '12:00'));
+          if (hour) { match = next(date, hour); break; }
+        }
+        if (!match && (period !== 'toutes' || time !== 'tous')) continue;
+        card.hidden = false;
+        count++;
+        slot.textContent = match || 'Aucun créneau sur les 28 prochains jours';
+        if (match) slot.href = 'rendez-vous.html?medecin=' + encodeURIComponent(m.id);
+        else slot.removeAttribute('href');
+      }
+      $('#meilleurs-medecins').hidden = !count;
+      $('#autres-medecins').hidden = !other.querySelector('.doctor-card:not([hidden])') &&
+        (count !== data.medecins.length || !count || !!other.querySelector('.doctor-card'));
+      note.textContent = count ? count + (count > 1 ? ' médecins' : ' médecin') +
+        ' · Disponibilités sur 28 jours, heure de Kinshasa.' : 'Aucun médecin ne correspond à ces critères.';
+    }
+    search.addEventListener('input', filter);
+    select.addEventListener('change', filter);
+    for (const button of filters) button.onclick = () => {
+      for (const b of filters) if (b.name === button.name) b.setAttribute('aria-pressed', String(b === button));
+      filter();
+    };
+    filter();
+  }
+
+  function booking(data) {
+    const requested = new URLSearchParams(location.search).get('medecin');
+    const available = data.medecins.filter(firstDay);
+    let doctor = available.find(m => m.id === requested) || available[0];
+    let date, hour, month;
+    const services = $('.service-choices');
+    const choices = $('#planning-medecins');
+    const hours = $('.time-choices');
+    const help = $('#service-help');
+    const [previous, following] = all('.calendar-head button');
+    const radio = (name, value, checked) => {
+      const input = document.createElement('input');
+      Object.assign(input, {type: 'radio', name, value, checked});
+      return input;
+    };
+
+    const confirm = $('#rdv-confirmer');
+    const message = $('#confirm-help');
+    const instruction = message.textContent;
+    let envoi;
+    let sending = false;
+    confirm.onclick = async () => {
+      if (!doctor || !hour || sending) return;
+      sending = true;
+      confirm.disabled = true;
+      const actions = $('.booking-review-actions');
+      actions.inert = true;
+      confirm.textContent = 'Vérification…';
+      message.textContent = 'Demande en attente. Vérification du médecin, de la salle et de vos horaires…';
+      try {
+        envoi ??= crypto.randomUUID().replaceAll('-', '');
+        const rdv = await window.BolingoReservation.demander({medecin: doctor.id, jour: date, heure: hour, envoi});
+        location.replace('rendez-vous.html?rdv=' + encodeURIComponent(rdv.reference) + '#confirmation');
+      } catch (error) {
+        sending = false;
+        actions.inert = false;
+        confirm.textContent = 'Confirmer le rendez-vous';
+        const conflict = error.status === 409;
+        const expired = [401, 403].includes(error.status);
+        if (conflict || expired) {
+          const link = text('a', expired ? 'Se reconnecter' : 'Actualiser les horaires');
+          link.href = (expired ? 'connexion.html' : 'rendez-vous.html') + '?medecin=' + encodeURIComponent(doctor.id);
+          message.replaceChildren(error.message + ' ', link);
+        } else {
+          message.textContent = error.status === 422 ? error.message :
+            'Réponse indisponible. Vérifiez la cloche ou réessayez pour retrouver votre demande.';
+          confirm.disabled = false;
+        }
+      }
+    };
+
+    function review() {
+      confirm.disabled = sending || !hour;
+      if (!sending) message.textContent = instruction;
+      const values = {
+        service: doctor?.specialite, medecin: doctor && 'Dr ' + doctor.nom,
+        date: date && format(date), heure: hour && hour.replace(':', ' h ') + ' · heure de Kinshasa',
+        duree: data.minutes + ' minutes'
+      };
+      all('[data-recap]').forEach(dd => { dd.textContent = values[dd.dataset.recap] || '—'; });
+      for (const link of all('[data-suite]')) {
+        const enabled = doctor && (['#medecin', '#date-heure'].includes(link.dataset.suite) || hour);
+        if (enabled) {
+          link.href = link.dataset.suite;
+          link.removeAttribute('aria-disabled');
+        } else {
+          link.removeAttribute('href');
+          link.setAttribute('aria-disabled', 'true');
+        }
+      }
+    }
+
+    function times() {
+      hour = null;
+      envoi = null;
+      hours.replaceChildren();
+      for (const h of doctor.jours[date] || []) {
+        const label = text('label', '', 'time-choice');
+        label.append(radio('heure', h, false), text('span', h.replace(':', ' h ')));
+        hours.append(label);
+      }
+      if (!hours.children.length) hours.append(text('p', 'Aucun créneau ce mois-ci.', 'booking-helper'));
+      $('.duration-note').textContent = data.minutes + ' minutes · heure de Kinshasa';
+      review();
+    }
+
+    function calendar() {
+      const body = $('.booking-calendar tbody');
+      body.replaceChildren();
+      const cursor = day(month + '-01');
+      const title = format(month + '-01', {month: 'long', year: 'numeric'});
+      $('.calendar-head strong').textContent = title[0].toUpperCase() + title.slice(1);
+      previous.disabled = month <= data.du.slice(0, 7);
+      following.disabled = month >= data.au.slice(0, 7);
+      let row = body.insertRow();
+      for (let i = 0; i < (cursor.getUTCDay() + 6) % 7; i++) row.insertCell();
+      while (cursor.toISOString().startsWith(month)) {
+        const iso = cursor.toISOString().slice(0, 10);
+        if (row.cells.length === 7) row = body.insertRow();
+        const enabled = !!doctor.jours[iso];
+        const label = text(enabled ? 'label' : 'span', cursor.getUTCDate(),
+          enabled ? 'calendar-day' : 'calendar-day is-muted');
+        if (enabled) {
+          const input = radio('jour', iso, iso === date);
+          input.setAttribute('aria-label', format(iso));
+          label.prepend(input);
+        }
+        row.insertCell().append(label);
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+      times();
+    }
+
+    function changeMonth(delta) {
+      const cursor = day(month + '-01');
+      cursor.setUTCMonth(cursor.getUTCMonth() + delta);
+      month = cursor.toISOString().slice(0, 7);
+      date = Object.keys(doctor.jours).find(d => d.startsWith(month));
+      calendar();
+    }
+    previous.onclick = () => changeMonth(-1);
+    following.onclick = () => changeMonth(1);
+    $('.booking-calendar').onchange = event => { date = event.target.value; times(); };
+    hours.onchange = event => { hour = event.target.value; review(); };
+
+
+    function choose(m) {
+      doctor = m;
+      date = firstDay(m);
+      month = date.slice(0, 7);
+      $('#date-heure .booking-heading p:last-child').textContent = 'Dr ' + m.nom + ' · ' + m.specialite;
+      calendar();
+    }
+    function doctors(selected) {
+      $('#service-selection').textContent = selected.specialite;
+      choices.replaceChildren();
+      for (const m of available.filter(d => d.specialite === selected.specialite)) {
+        const panel = text('section', '', 'booking-panel');
+        const info = text('div', '', 'recommended-doctor');
+        if (/^DEMO0[1-8]$/.test(m.id)) {
+          const img = new Image();
+          img.src = '../assets/images/medecins/portrait-' + m.id.slice(-2) + '-bolingo-400.webp';
+          img.alt = '';
+          img.className = 'portrait';
+          info.append(img);
+        }
+        const details = text('div', '');
+        const d = firstDay(m);
+        details.append(text('h2', 'Dr ' + m.nom), text('p', m.specialite, 'doctor-specialty'),
+          text('p', next(d, m.jours[d][0]), 'doctor-detail'));
+        info.append(details);
+        const label = text('label', '', 'doctor-select');
+        label.append(radio('medecin', m.id, m === selected), text('span', 'Choisir le Dr ' + m.nom));
+        panel.append(info, label);
+        choices.append(panel);
+      }
+      choose(selected);
+    }
+    choices.onchange = event => choose(available.find(m => m.id === event.target.value));
+    const templates = all('.service-choice');
+    services.replaceChildren();
+    for (const specialty of specialties(data)) {
+      let label = templates.find(el => el.querySelector('strong').textContent === specialty);
+      if (!label) {
+        label = templates[0].cloneNode(true);
+        label.querySelector('strong').textContent = specialty;
+        label.querySelector('small').textContent = 'Consultation spécialisée.';
+      }
+      const input = label.querySelector('input');
+      input.value = specialty;
+      input.disabled = !available.some(m => m.specialite === specialty);
+      input.checked = doctor?.specialite === specialty;
+      if (input.disabled) label.querySelector('small').textContent = 'Aucun créneau disponible.';
+      services.append(label);
+    }
+    services.onchange = event => doctors(available.find(m => m.specialite === event.target.value));
+    help.textContent = doctor ? 'Disponibilités sur 28 jours · heure de Kinshasa.' : 'Aucun créneau disponible sur les 28 prochains jours.';
+    if (doctor) doctors(doctor);
+    function guard() {
+      if (location.hash === '#confirmation') {
+        location.replace(hour ? '#verification' : '#service');
+        return;
+      }
+      if (!doctor && location.hash !== '#service') location.replace('#service');
+      else if (doctor && !hour && ['#informations', '#verification'].includes(location.hash)) {
+        location.replace('#date-heure');
+      }
+    }
+    if (requested && doctor?.id === requested && !location.hash) location.replace('#date-heure');
+    window.addEventListener('hashchange', guard);
+    guard();
+  }
+
+  function showReceipt(rdv) {
+    const pending = rdv.statut === 'En attente';
+    const confirmed = ['Confirmé', 'Reporté', 'Terminé'].includes(rdv.statut);
+    $('#rdv-statut').textContent = rdv.statut === 'Terminé'
+      ? 'Consultation terminée' : 'Rendez-vous ' + rdv.statut.toLowerCase();
+    $('.confirmation-icon').hidden = !confirmed;
+    $('#rdv-message').textContent = pending
+      ? 'Votre demande est enregistrée. La vérification reste à terminer.'
+      : rdv.statut === 'Reporté' ? 'Votre nouveau créneau est réservé. Retrouvez les horaires mis à jour ci-dessous.'
+      : rdv.statut === 'Terminé' ? 'Votre consultation est terminée. Merci pour votre confiance.'
+      : confirmed ? 'Votre consultation est confirmée. Retrouvez ce récapitulatif dans vos notifications.'
+      : 'Le créneau n’est plus réservé. Vous pouvez choisir un nouveau rendez-vous.';
+    $('#rdv-reference').textContent = 'Référence ' + rdv.reference;
+    const values = {
+      service: rdv.service, medecin: 'Dr ' + rdv.medecin,
+      date: format(rdv.jour), heure: rdv.heure + ' – ' + rdv.fin,
+      salle: confirmed ? rdv.salle : '—'
+    };
+    all('[data-recu]').forEach(dd => { dd.textContent = values[dd.dataset.recu] || '—'; });
+    $('#rdv-recu').hidden = false;
+    const retry = $('#rdv-reessayer');
+    retry.hidden = !pending;
+    retry.onclick = async () => {
+      retry.disabled = true;
+      try {
+        showReceipt(await window.BolingoReservation.demander({verifier: rdv.reference}));
+        await window.BolingoNotifications.refresh();
+      } catch {
+        $('#rdv-message').textContent = 'Vérification indisponible. Actualisez la page pour consulter le statut.';
+      } finally {
+        retry.disabled = false;
+      }
+    };
+  }
+
+  async function start() {
+    const directoryPage = !!$('#recherche-medecin');
+    const ref = new URLSearchParams(location.search).get('rdv');
+    if (!directoryPage && !(await window.BolingoReservation.ready)) return;
+    if (!directoryPage && ref) {
+      if (location.hash !== '#confirmation') location.replace('#confirmation');
+      window.addEventListener('hashchange', () => {
+        if (location.hash !== '#confirmation') location.replace('rendez-vous.html');
+      });
+      async function lireRecu() {
+        const response = await fetch('../api/rendez-vous.php?reference=' + encodeURIComponent(ref), {cache: 'no-store'});
+        if (!response.ok) throw new Error('Reçu indisponible');
+        showReceipt((await response.json()).rdv);
+      }
+      window.addEventListener('bolingo-rdv', () => lireRecu().catch(() => {
+        $('#rdv-message').textContent = 'Actualisez la page pour vérifier le dernier horaire.';
+      }));
+      await lireRecu();
+      return;
+    }
+    const response = await fetch(directoryPage ? '../api/planning.php' : '../api/rendez-vous.php', {cache: 'no-store'});
+    if (!response.ok) throw new Error('Planning indisponible');
+    const data = await response.json();
+    if (directoryPage) directory(data);
+    else booking(data);
+  }
+
+  start().catch(() => {
+    if ($('#rdv-statut') && new URLSearchParams(location.search).get('rdv')) {
+      $('#rdv-statut').textContent = 'Rendez-vous indisponible';
+      $('#rdv-message').textContent = 'Vérifiez votre compte ou réessayez dans quelques instants.';
+      return;
+    }
+    const help = $('#service-help') || $('#filtres-note');
+    help.textContent = 'Planning indisponible. Actualisez la page pour réessayer.';
+    if ($('#service-help') && location.hash) location.replace('#service');
+  });
+})();

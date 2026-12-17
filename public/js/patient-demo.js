@@ -1,29 +1,156 @@
-/* Notifications de démonstration par onglet. Les coordonnées saisies ne sont jamais conservées. */
 (() => {
-  const key = 'bolingo:registration-demo:v1';
   const bellSelector = '.header-notifications';
   const openPatientMenus = '.header-account[open], .header-notifications[open]';
   const timeFormat = new Intl.DateTimeFormat('fr-FR', {hour: '2-digit', minute: '2-digit'});
   const dateFormat = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'short'});
+  const endpoint = '../api/patient.php';
+  const login = document.getElementById('patient-login');
+  const booking = document.querySelector('.booking-header');
+  // Conserver le médecin choisi dans l’annuaire lors du passage par la connexion.
+  const doctor = new URLSearchParams(location.search).get('medecin');
+  const reference = new URLSearchParams(location.search).get('rdv');
+  const selection = reference ? '?rdv=' + encodeURIComponent(reference)
+    : doctor ? '?medecin=' + encodeURIComponent(doctor) : '';
+  const header = document.querySelector('.public-header');
+  const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bolingo-session') : null;
+  tabs?.addEventListener('message', () => {
+    // Conserver le brouillon des visiteurs qui remplissent encore le formulaire.
+    const receipt = document.getElementById('registration-success');
+    if (!receipt || !receipt.hidden) location.reload();
+  });
+  let csrf;
+  let patient;
   let messages = [];
-  let memoryOnly = false;
+  const sujets = {
+    rdv_attente: 'Demande de rendez-vous reçue',
+    rdv_confirme: 'Rendez-vous confirmé',
+    rdv_annule: 'Rendez-vous annulé',
+    rdv_reporte: 'Rendez-vous reporté',
+    rdv_termine: 'Consultation terminée'
+  };
 
-  function restore() {
-    if (memoryOnly) return;
-    try {
-      const saved = sessionStorage.getItem(key);
-      // Les anciennes confirmations ne contenaient ni date ni état de lecture.
-      if (saved === 'complete') messages = [{time: null, read: false}];
-      else messages = (JSON.parse(saved) || []).filter(item =>
-        item && (item.time === null || Number.isFinite(new Date(item.time).getTime())) && typeof item.read === 'boolean');
-    } catch { /* Le parcours fonctionne aussi en mémoire. */ }
+  async function api(fields) {
+    const options = {cache: 'no-store', signal: AbortSignal.timeout(15000)};
+    if (fields) {
+      options.method = 'POST';
+      options.headers = {'X-CSRF-Token': csrf};
+      options.body = new URLSearchParams(fields);
+    }
+    const response = await fetch(endpoint, options);
+    if (!response.headers.get('content-type')?.includes('application/json')) {
+      throw new Error('Ouvrez le site avec le serveur PHP de la clinique.');
+    }
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.erreur);
+    return result;
   }
 
-  function save() {
+  function errorText(error) {
+    return error instanceof TypeError || error.name === 'TimeoutError'
+      ? 'Serveur inaccessible. Vérifiez votre connexion et réessayez.'
+      : error.message;
+  }
+
+  async function logout(event) {
+    const button = event.currentTarget;
+    button.disabled = true;
     try {
-      sessionStorage.setItem(key, JSON.stringify(messages));
-      return true;
-    } catch { memoryOnly = true; return false; }
+      await api({action: 'deconnexion'});
+      tabs?.postMessage('session');
+      location.replace('connexion.html');
+    } catch (error) {
+      button.disabled = false;
+      alert(errorText(error));
+    }
+  }
+
+  if (login) {
+    const submit = login.querySelector('button');
+    const note = document.getElementById('connexion-auth-note');
+    login.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      submit.textContent = 'Connexion…';
+      note.textContent = '';
+      try {
+        if (!csrf) csrf = (await api()).csrf;
+        await api({action: 'connexion', ID_Patient: login.elements.ID_Patient.value});
+        tabs?.postMessage('session');
+        location.replace('rendez-vous.html' + selection);
+      } catch (error) {
+        csrf = null;
+        note.textContent = errorText(error);
+        submit.textContent = 'Se connecter';
+        submit.disabled = false;
+        login.elements.ID_Patient.focus();
+      }
+    });
+  }
+
+  function showAccount() {
+    if (booking) {
+      booking.querySelector('.patient-profile-copy strong').textContent = patient.nom;
+      booking.querySelector('.patient-profile-copy small').textContent = patient.id;
+      booking.querySelector('#compte-note').textContent = patient.nom + ' · ' + patient.id;
+      booking.querySelector('[data-logout]').onclick = logout;
+      document.querySelectorAll('[data-patient-id]').forEach(el => { el.textContent = patient.id; });
+      document.querySelectorAll('[data-patient-name]').forEach(el => { el.textContent = patient.nom; });
+      document.body.classList.remove('session-pending');
+    }
+    if (header) {
+      const account = header.querySelector('.header-login');
+      account.textContent = 'Mon espace patient';
+      account.href = 'rendez-vous.html';
+      const exit = document.createElement('button');
+      exit.className = 'button button-primary header-signup';
+      exit.type = 'button';
+      exit.textContent = 'Se déconnecter';
+      exit.onclick = logout;
+      header.querySelector('.header-signup').replaceWith(exit);
+      document.querySelectorAll('main a[href="connexion.html"]').forEach(el => { el.href = 'rendez-vous.html'; });
+    }
+  }
+
+  async function refresh() {
+    const result = await api();
+    csrf = result.csrf;
+    patient = result.patient;
+    if (patient && login) {
+      location.replace('rendez-vous.html' + selection);
+      return;
+    }
+    if (!patient && booking) {
+      location.replace('connexion.html' + selection);
+      return;
+    }
+    if (patient) showAccount();
+    lireMessages(patient);
+    render();
+    return !!patient;
+  }
+
+  function lireMessages(compte) {
+    messages = (compte?.notifications || []).map(item => ({
+      avant: item.avant, apres: item.apres,
+      id: patient.id, numero: item.numero, reference: item.reference, sujet: sujets[item.type], time: Number(item.instant), read: Boolean(Number(item.lu))
+    }));
+  }
+
+  async function actualiserMessages() {
+    if (!patient || document.hidden) return;
+    const compte = (await api()).patient;
+    if (compte?.id !== patient.id) { location.reload(); return; }
+    const dernier = compte.notifications[0];
+    if (dernier?.numero === messages[0]?.numero) return;
+    lireMessages(compte);
+    document.querySelectorAll(bellSelector).forEach(bell => {
+      updateBadge(bell);
+      if (!bell.querySelector('.notification-detail')) showList(bell);
+    });
+    if (reference && messages.some(m => m.reference === reference)) {
+      window.dispatchEvent(new Event('bolingo-rdv'));
+    }
   }
 
   function updateBadge(bell) {
@@ -49,16 +176,39 @@
   }
 
   function showDetail(bell, message, index) {
-    message.read = true;
-    save();
-    updateBadge(bell);
+    if (!message.read) {
+      message.read = true;
+      updateBadge(bell);
+      api({action: 'lecture', numero: message.numero}).catch(() => {
+        message.read = false;
+        updateBadge(bell);
+      });
+    }
     const panel = bell.querySelector('.header-notifications-menu');
     panel.innerHTML = `<button type="button" class="notification-back">← Retour aux notifications</button>
       <article class="notification-detail">
         <h3>Inscription confirmée</h3><p class="notification-from">Clinique Bolingo</p>
-        <p>Votre ID patient de démonstration est <strong>DEMO-001</strong>.</p>
-        <p>Conservez cet identifiant pour vos échanges avec la clinique. Dans cette démonstration, aucun dossier patient réel n’est créé.</p>
+        <p>Votre ID patient est <strong></strong>.</p>
+        <p>Conservez cet identifiant pour vos échanges avec la clinique.</p>
       </article>`;
+    if (message.sujet && message.reference) {
+      panel.querySelector('h3').textContent = message.sujet;
+      panel.querySelector('strong').parentElement.textContent = 'Référence ' + message.reference;
+      const link = document.createElement('a');
+      link.href = 'rendez-vous.html?rdv=' + encodeURIComponent(message.reference) + '#confirmation';
+      link.textContent = 'Consulter le rendez-vous';
+      const suite = panel.querySelector('article p:last-child');
+      if (message.avant) {
+        const detail = document.createElement('p');
+        detail.textContent = message.apres
+          ? 'Le rendez-vous du ' + message.avant + ' est déplacé au ' + message.apres + ' (heure de Kinshasa).'
+          : 'Consultation du ' + message.avant + ' (heure de Kinshasa).';
+        suite.before(detail);
+      }
+      suite.replaceChildren(link);
+    } else {
+      panel.querySelector('strong').textContent = message.id;
+    }
     if (message.time !== null) panel.querySelector('.notification-from').append(' · ' + stamp(message, true));
     const back = panel.querySelector('.notification-back');
     back.addEventListener('click', () => {
@@ -92,6 +242,11 @@
         <span class="notification-preview">Votre ID patient est disponible.</span></span>
         <span class="notification-meta"><span class="notification-time"></span></span></button>`;
       const row = item.querySelector('button');
+      if (message.sujet && message.reference) {
+        row.querySelector('.notification-subject').textContent = message.sujet;
+        row.querySelector('.notification-preview').textContent = message.apres
+          ? 'Nouvel horaire le ' + message.apres : 'Référence ' + message.reference;
+      }
       row.querySelector('.notification-time').textContent = stamp(message);
       if (!message.read) {
         row.querySelector('.notification-meta').insertAdjacentHTML('beforeend', '<span class="notification-unread"><span class="sr-only">Non lue</span></span>');
@@ -129,8 +284,11 @@
     document.querySelectorAll(openPatientMenus).forEach(menu => { menu.open = false; });
   });
   document.addEventListener('toggle', event => {
-    if (event.target.matches(bellSelector) && !event.target.open) showList(event.target);
+    if (!event.target.matches(bellSelector)) return;
+    if (event.target.open) actualiserMessages().catch(() => {});
+    else showList(event.target);
   }, true);
+  document.addEventListener('visibilitychange', () => actualiserMessages().catch(() => {}));
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     document.querySelectorAll(openPatientMenus).forEach(details => {
@@ -138,13 +296,35 @@
       details.querySelector('summary').focus({preventScroll: true});
     });
   });
-  window.BolingoDemo = Object.freeze({complete() {
-    messages.unshift({time: Date.now(), read: false});
-    const persisted = save();
-    render();
-    return persisted;
-  }});
-  function refresh() { restore(); render(); }
-  refresh();
-  window.addEventListener('pageshow', refresh);
+  window.BolingoNotifications = {refresh, registered() {
+    tabs?.postMessage('session');
+  }};
+  if (!document.querySelector('.registration-page')) {
+    const ready = refresh();
+    if (booking) {
+      window.BolingoReservation = {
+        ready,
+        async demander(fields) {
+          const response = await fetch('../api/rendez-vous.php', {
+            method: 'POST',
+            headers: {'X-CSRF-Token': csrf},
+            body: new URLSearchParams(fields),
+            signal: AbortSignal.timeout(15000)
+          });
+          const data = await response.json();
+          if (!response.ok) throw Object.assign(new Error(data.erreur), {status: response.status});
+          return data.rdv;
+        }
+      };
+    }
+    ready.catch(error => {
+      if (booking) document.getElementById('patient-session-status').textContent = errorText(error);
+      if (login) document.getElementById('connexion-auth-note').textContent = errorText(error);
+    }).finally(() => {
+      if (login) login.querySelector('button').disabled = false;
+    });
+  }
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
 })();

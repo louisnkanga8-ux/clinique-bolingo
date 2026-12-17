@@ -1,9 +1,5 @@
 <!DOCTYPE html>
-<!--
-  Annuaire public : médecins mis en avant par spécialité, puis autres profils et complément
-  accessible sans JavaScript. Le document est autonome : HTML pour le contenu, CSS pour la
-  présentation, sans script ni moteur de modèles.
--->
+<!-- Annuaire PHP enrichi des portraits et profils de la maquette locale. -->
 <html lang="fr">
   <!--
     Métadonnées non affichées dans la page : encodage des accents, viewport mobile,
@@ -27,6 +23,8 @@
     <link rel="stylesheet" href="../css/patient-ui.css">
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/patient-demo.js" defer></script>
+    <link rel="stylesheet" href="../css/planning.css">
+    <script src="../js/planning.js" defer></script>
     <script src="../js/cascade.js" defer></script>
   </head>
   <body>
@@ -99,11 +97,6 @@
         <div class="page-heading catalogue-heading">
           <h1>Nos médecins</h1>
         </div>
-        <!--
-          Recherche et filtres préparés pour une phase future : disabled empêche toute fausse
-          interaction. HTML/CSS seul ne filtre pas les médecins ; aria-describedby relie les
-          contrôles à l’explication visible.
-        -->
         <section class="catalogue-tools" aria-label="Recherche et filtres">
           <!--
             La grille place recherche et spécialité côte à côte, puis sur une colonne en
@@ -133,20 +126,12 @@
               </select>
             </div>
           </div>
-          <p class="catalogue-tool-note" id="filtres-note">Recherche et filtres bientôt disponibles.</p>
-          <!--
-            Deux filtres pratiques indépendants complètent le nom et la spécialité.
-            À terme, choisir une période et un horaire devra trouver un même créneau libre
-            qui satisfait les deux critères, dans le fuseau horaire de la clinique.
-            Les disponibilités proviendront de la base ; aucun résultat n’est calculé ici.
-            aria-pressed indique la présentation initiale sans restriction. Les boutons
-            restent désactivés tant que le traitement n’est pas raccordé, même sur mobile.
-          -->
+            <p class="catalogue-tool-note" id="filtres-note" role="status">Chargement des disponibilités…</p>
           <div class="catalogue-filter-groups">
             <div class="catalogue-filter-group" role="group" aria-labelledby="disponibilite-label" aria-describedby="filtres-note">
               <p class="catalogue-filter-label" id="disponibilite-label">Disponibilité</p>
               <div class="catalogue-filters">
-                <button class="catalogue-filter catalogue-filter-all" type="button" name="disponibilite" value="toutes" aria-pressed="true" disabled>Toutes les dates</button>
+                <button class="catalogue-filter" type="button" name="disponibilite" value="toutes" aria-pressed="true" disabled>Toutes les dates</button>
                 <button class="catalogue-filter" type="button" name="disponibilite" value="aujourdhui" aria-pressed="false" disabled>Aujourd’hui</button>
                 <button class="catalogue-filter" type="button" name="disponibilite" value="cette-semaine" aria-pressed="false" disabled>Cette semaine</button>
               </div>
@@ -154,20 +139,13 @@
             <div class="catalogue-filter-group" role="group" aria-labelledby="horaire-label" aria-describedby="filtres-note">
               <p class="catalogue-filter-label" id="horaire-label">Horaire</p>
               <div class="catalogue-filters">
-                <button class="catalogue-filter catalogue-filter-all" type="button" name="horaire" value="tous" aria-pressed="true" disabled>Indifférent</button>
+                <button class="catalogue-filter" type="button" name="horaire" value="tous" aria-pressed="true" disabled>Indifférent</button>
                 <button class="catalogue-filter" type="button" name="horaire" value="matin" aria-pressed="false" disabled>Matin</button>
                 <button class="catalogue-filter" type="button" name="horaire" value="apres-midi" aria-pressed="false" disabled>Après-midi</button>
               </div>
             </div>
           </div>
         </section>
-        <!--
-          Deux groupes indépendants utilisent les mêmes cartes et la même grille responsive.
-          La sélection est écrite dans le HTML : un médecin par spécialité est mis en avant.
-          Lors du raccordement à la base, le serveur alimentera ces groupes selon la sélection
-          validée par la clinique, sans afficher deux fois un même médecin. Aucun classement
-          automatique n’est calculé à partir des notes de présentation.
-        -->
         <section class="doctor-group" id="meilleurs-medecins" aria-labelledby="meilleurs-medecins-titre">
           <header class="doctor-group-heading">
             <h2 id="meilleurs-medecins-titre">Nos meilleurs médecins</h2>
@@ -485,15 +463,6 @@
             </article>
           </div>
         </section>
-        <!--
-          Les huit profils actuels ont chacun une spécialité distincte et figurent donc tous
-          dans le premier groupe. Aucun profil supplémentaire n’est inventé ou dupliqué ici.
-          Le serveur remplacera ce paragraphe par les mêmes articles doctor-card lorsqu’il
-          disposera d’autres médecins ; conserver cet état vide si le groupe n’a aucun résultat.
-          Quand ce groupe contient des fiches, reprendre doctors-carousel, tabindex et son
-          aide accessible comme dans le premier groupe. Ne pas rendre défilant un état vide.
-          Les titres des médecins restent des h3, sous le h2 de leur groupe.
-        -->
         <section class="doctor-group" id="autres-medecins" aria-labelledby="autres-medecins-titre">
           <header class="doctor-group-heading">
             <h2 id="autres-medecins-titre">Nos autres médecins</h2>
