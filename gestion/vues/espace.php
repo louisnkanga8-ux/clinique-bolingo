@@ -26,6 +26,9 @@ $titres = [
     <link rel="stylesheet" href="gestion.css" />
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/cascade.js" defer></script>
+    <?php if ($page === 'rapports'): ?>
+    <script src="rapports.js" defer></script>
+    <?php endif; ?>
     <?php if ($liste !== null): ?>
     <script src="rendez-vous.js" defer></script>
     <?php endif; ?>
@@ -92,7 +95,7 @@ $titres = [
         </details>
         <?php if ($page !== 'planning'): ?>
         <form method="get" class="global-search" role="search">
-          <input type="hidden" name="page" value="<?= $page === 'rendez-vous' ? 'rendez-vous' : 'patients' ?>">
+          <input type="hidden" name="page" value="<?= in_array($page, ['medecins', 'salles', 'specialites', 'rendez-vous'], true) ? $page : 'patients' ?>">
           <svg
             class="ui-icon"
             viewBox="0 0 24 24"
@@ -111,8 +114,14 @@ $titres = [
             type="search"
             id="recherche-globale"
             name="recherche"
-            placeholder="<?= $page === 'rendez-vous' ? 'Rechercher un patient, un rendez-vous…' : 'Rechercher un patient par nom ou ID…' ?>"
-            maxlength="<?= $page === 'rendez-vous' ? 80 : 160 ?>"
+            placeholder="<?= match ($page) {
+              'rendez-vous' => 'Rechercher un patient, un rendez-vous…',
+              'medecins' => 'Rechercher un médecin ou une spécialité…',
+              'salles' => 'Rechercher une salle ou un équipement…',
+              'specialites' => 'Rechercher une spécialité…',
+              default => 'Rechercher un patient par nom ou ID…',
+            } ?>"
+            maxlength="<?= $page === 'rendez-vous' ? 80 : ($page === 'specialites' ? 100 : 160) ?>"
           />
         </form>
         <?php endif; ?>
@@ -173,7 +182,7 @@ $titres = [
           <?= echapper($retourRdv[1]) ?>
         </div>
       <?php endif; ?>
-      <?php require $vues . $page . '.php'; ?>
+      <?php require $vues . (in_array($page, ['salles', 'medecins'], true) ? 'ressources' : $page) . '.php'; ?>
       <footer class="management-footer">
         <span>BOLINGO · Espace de gestion</span><span>Kinshasa, RDC</span>
       </footer>

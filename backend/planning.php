@@ -88,8 +88,10 @@ function calculerDisponibilites(PDO $pdo, ?DateTimeImmutable $maintenant, ?strin
 
     // 3. Préparer une entrée pour chaque médecin, même si aucune heure libre ne sera trouvée.
     $medecins = [];
-    $sql = "SELECT ID_Medecin, CONCAT_WS(' ', Prenom, Nom, Postnom) AS nom, Specialite
-            FROM medecins ORDER BY ID_Medecin";
+    $sql = "SELECT m.ID_Medecin, CONCAT_WS(' ', m.Prenom, m.Nom, m.Postnom) AS nom,
+            COALESCE(s.Nom, m.Specialite) AS Specialite
+            FROM medecins m LEFT JOIN specialites s ON s.Nom = TRIM(m.Specialite)
+            ORDER BY m.ID_Medecin";
     foreach ($pdo->query($sql) as $ligne) {
         $id = $ligne['ID_Medecin'];
         $medecins[$id] = [

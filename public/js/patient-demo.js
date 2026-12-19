@@ -99,15 +99,35 @@
       document.body.classList.remove('session-pending');
     }
     if (header) {
-      const account = header.querySelector('.header-login');
-      account.textContent = 'Mon espace patient';
-      account.href = 'rendez-vous.html';
-      const exit = document.createElement('button');
-      exit.className = 'button button-primary header-signup';
-      exit.type = 'button';
-      exit.textContent = 'Se déconnecter';
-      exit.onclick = logout;
-      header.querySelector('.header-signup').replaceWith(exit);
+      // Une fois connecté, les pages publiques partagent le menu du compte et la cloche.
+      const guest = header.querySelector('.header-auth-actions');
+      if (guest) {
+        const actions = document.createElement('div');
+        actions.className = 'patient-header-actions';
+        actions.innerHTML = `
+          <details class="header-notifications" name="patient-header-menu">
+            <summary aria-label="Notifications de la clinique">
+              <img src="../assets/icons/bell.svg" width="26" height="26" alt="">
+            </summary>
+            <section class="header-notifications-menu"></section>
+          </details>
+          <details class="header-account" name="patient-header-menu">
+            <summary aria-label="Menu du compte patient" title="Mon espace patient">
+              <span class="patient-avatar"><img src="../assets/icons/user.svg" width="26" height="26" alt=""></span>
+            </summary>
+            <div class="header-account-menu">
+              <p class="header-account-note" id="compte-note"></p>
+              <a href="rendez-vous.html">Mon espace patient</a>
+              <button type="button" data-logout>Se déconnecter</button>
+            </div>
+          </details>`;
+        const navigation = header.querySelector('.menu-toggle');
+        actions.querySelector('[data-logout]').onclick = logout;
+        actions.addEventListener('click', () => { navigation.checked = false; });
+        guest.remove();
+        navigation.before(actions);
+      }
+      header.querySelector('#compte-note').textContent = patient.nom + ' · ' + patient.id;
       document.querySelectorAll('main a[href="connexion.html"]').forEach(el => { el.href = 'rendez-vous.html'; });
     }
   }
@@ -258,16 +278,6 @@
   }
 
   function render() {
-    const header = document.querySelector('.public-header');
-    if (messages.length && header && !header.querySelector(bellSelector)) {
-      const slot = document.createElement('div');
-      slot.className = 'demo-notification-slot';
-      slot.innerHTML = `<details class="header-notifications" name="patient-header-menu">
-        <summary aria-label="Notifications de la clinique"><img src="../assets/icons/bell.svg" width="26" height="26" alt=""></summary>
-        <section class="header-notifications-menu"></section></details>`;
-      header.querySelector('.header-inner').insertBefore(slot, header.querySelector('.menu-toggle'));
-      header.classList.add('has-demo-notification');
-    }
     document.querySelectorAll(bellSelector).forEach(showList);
   }
 

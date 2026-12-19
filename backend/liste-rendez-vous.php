@@ -55,7 +55,7 @@ function dateFrancaise(string $date): string
 
 // Prépare les compteurs et une page de résultats à partir du même ensemble de rendez-vous.
 // Le rôle et l'identifiant du médecin proviennent exclusivement de la session vérifiée.
-function listeRdv(PDO $pdo, array $agent, string $page, array $entree, ?string $patient = null): array
+function listeRdv(PDO $pdo, array $agent, string $page, array $entree, ?string $patient = null, ?string $medecin = null, ?string $salle = null): array
 {
     $maintenant = new DateTimeImmutable('now', new DateTimeZone('Africa/Kinshasa'));
     $jour = $maintenant->format('Y-m-d');
@@ -78,6 +78,15 @@ function listeRdv(PDO $pdo, array $agent, string $page, array $entree, ?string $
     if ($patient !== null) {
         $conditions[] = 'r.Patient = ?';
         $valeurs[] = $patient;
+    }
+    // Depuis la fiche du médecin, limiter les résultats à son identifiant exact.
+    if ($medecin !== null) {
+        $conditions[] = 'r.Medecin = ?';
+        $valeurs[] = $medecin;
+    }
+    if ($salle !== null) {
+        $conditions[] = 'r.Salle = ?';
+        $valeurs[] = $salle;
     }
     $nomPatient = "TRIM(CONCAT_WS(' ', p.Prenom, p.Nom, p.Postnom))";
     $nomMedecin = "TRIM(CONCAT_WS(' ', m.Prenom, m.Nom, m.Postnom))";

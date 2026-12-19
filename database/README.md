@@ -56,7 +56,7 @@ Le compte applicatif doit pouvoir lire les colonnes ID_Patient, Nom, Postnom et 
 
 1. Sur une base locale de démonstration, importer si nécessaire `03-planning-demo.sql` après les deux premiers fichiers. Le script ajoute huit médecins et deux salles si les tables des médecins, des salles et des rendez-vous sont vides. Les horaires fictifs sont valables un an à compter de l’import. Une seconde exécution laisse les données existantes intactes.
 2. Accorder au compte PHP la lecture de `medecins`, `tranches_horaire`, `disponibilites_medecins` et `disponibilites_salles`. Pour les deux tables d’indisponibilités, lire seulement l’ID du médecin ou de la salle, les dates, les heures et le statut. Dans `rendezvous`, seules les colonnes `Medecin, Salle, Date, Statut, Heure_Debut, Heure_Fin, Duree_Minutes, Tranche_Horaire` sont utiles à cette étape.
-3. Ouvrir `/html/medecins.html`. Rechercher « cardio » et sélectionner « Après-midi ». Le profil de cardiologie de la démonstration apparaît uniquement le matin. Revenir à « Indifférent » pour retrouver le profil.
+3. Appliquer la [migration 07 et les droits des spécialités](#gestion-des-spécialités). Ouvrir `/html/medecins.html`. Rechercher « cardio » et sélectionner « Après-midi ». Le profil de cardiologie de la démonstration apparaît uniquement le matin. Revenir à « Indifférent » pour retrouver le profil.
 
 ### Comment PHP calcule les horaires
 
@@ -100,7 +100,7 @@ La gestion verrouille les jours concernés dans l’ordre chronologique et relit
 - Le formulaire public accepte les 26 provinces de la RDC. L’export contient cinq libellés distincts, dont `Kasaï Oriental` écrit sans trait d’union. Le choix web est `Kasaï-Oriental`. La rubrique Patients regroupe les deux graphies pour le filtre et le décompte des provinces.
 - L’inscription demande huit champs. Plusieurs colonnes sont facultatives dans le SQL historique. Le parcours web les exige et limite les noms, la ville et la commune à 50 caractères, le téléphone à 20.
 - L’étape d’identité utilise le nom et l’ID du compte. La date de naissance, l’e-mail et le motif ne sont pas collectés lors de la réservation. Leur conservation reste à décider. Le champ `Motif` des indisponibilités décrit une absence du médecin ou de la salle.
-- Les spécialités proviennent de `medecins.Specialite`. Chaque service correspond à une spécialité. L’attribution de la salle et l’association au patient se font à la réservation.
+- La table `specialites` regroupe les noms que les fiches médecins utilisent dans `medecins.Specialite`. Chaque service correspond à une spécialité. L’attribution de la salle et l’association au patient se font à la réservation.
 
 ## Connexion du personnel
 
@@ -117,3 +117,48 @@ ON bolingo_local.patients TO 'bolingo_web'@'127.0.0.1';
 ```
 
 Une inscription depuis la réception suit le même parcours de création en base que sur le site public. Elle utilise une clé de tentative distincte et conserve la session du personnel. Le changement de coordonnées verrouille le dossier pendant la vérification de sa version et la mise à jour. Le profil médecin reste limité à son planning.
+
+## Gestion des médecins
+
+La gestion réutilise les tables existantes du script 01 et les verrous du script 04. Compléter les droits du compte PHP sur la base de démonstration choisie. Adapter le nom de la base, du compte et de l’hôte si nécessaire.
+
+```sql
+GRANT INSERT, UPDATE (Nom, Postnom, Prenom, Specialite)
+  ON bolingo_local.medecins TO 'bolingo_web'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE (Jour_Semaine, Heure_Debut, Heure_Fin, Valide_Du, Valide_Au, Statut)
+  ON bolingo_local.disponibilites_medecins TO 'bolingo_web'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE (Date_Debut, Date_Fin, Heure_Debut, Heure_Fin, Motif, Statut)
+  ON bolingo_local.indisponibilites_medecins TO 'bolingo_web'@'127.0.0.1';
+```
+
+Les horaires suivent le jour de semaine et les dates de validité incluses. Une absence s’étend de l’heure de début du premier jour à l’heure de fin du dernier jour, à Kinshasa. Le retrait change le statut de la ligne. Le motif reste réservé à la gestion administrative. Voir les [essais sur données fictives](../gestion/README.md#gestion-des-médecins).
+
+
+## Gestion des salles
+
+Les trois tables sont déjà présentes dans `01-schema.sql`. Adapter le nom de base et le compte à l’installation. Les droits s’ajoutent à ceux de la gestion des rendez-vous.
+
+```sql
+GRANT SELECT, INSERT, UPDATE (Salle, Equipement)
+  ON bolingo_local.salles TO 'bolingo_web'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE (Jour_Semaine, Heure_Debut, Heure_Fin, Valide_Du, Valide_Au, Statut)
+  ON bolingo_local.disponibilites_salles TO 'bolingo_web'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE (Date_Debut, Date_Fin, Heure_Debut, Heure_Fin, Motif, Statut)
+  ON bolingo_local.indisponibilites_salles TO 'bolingo_web'@'127.0.0.1';
+```
+
+Les ouvertures hebdomadaires et les fermetures ponctuelles utilisent les mêmes règles de dates que les médecins. La gestion écrit les statuts « Ouverte » et « Planifiée ». Le retrait conserve la ligne avec le statut « Inactif » ou « Annulée ». Les rendez-vous en attente, confirmés ou reportés sont protégés. L’équipement est descriptif tant que la clinique n’a pas défini les exigences de chaque spécialité. Voir les [essais sur données fictives](../gestion/README.md#gestion-des-salles).
+
+
+## Gestion des spécialités
+
+Après l'import des médecins, exécuter [07-specialites.sql](07-specialites.sql) dans la base sélectionnée. Cette étape est requise pour le catalogue, le planning et la réservation. Le script crée la table `specialites` et reprend les noms distincts renseignés dans `medecins.Specialite`. On peut le rejouer après un nouvel import. Il conserve les spécialités déjà créées et les fiches médecins.
+
+Le compte PHP doit déjà disposer des [droits sur les médecins](#gestion-des-médecins). Ajouter les droits suivants en adaptant le nom de la base et le compte.
+
+```sql
+GRANT SELECT, INSERT (Nom), UPDATE (Nom)
+  ON bolingo_local.specialites TO 'bolingo_web'@'127.0.0.1';
+```
+
+La fiche médecin conserve une seule spécialité. En cas de renommage, PHP met à jour le catalogue et les médecins liés dans une transaction. Une erreur annule les deux changements. Le planning et les écrans de rendez-vous affichent la spécialité actuelle du praticien, y compris sur les anciens rendez-vous. Les champs vides de l’import ne créent pas de spécialité. Voir les [essais en gestion](../gestion/README.md#gestion-des-spécialités).
