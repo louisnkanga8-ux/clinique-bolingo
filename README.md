@@ -89,7 +89,7 @@ Le parcours de rendez-vous tient dans `public/html/rendez-vous.html` : chaque é
 
 La connexion du personnel et ses droits fonctionnent avec PHP. La liste des rendez-vous, les compteurs et le planning médecin lisent MariaDB. Excel sert uniquement à définir les champs et les relations décrits dans [DONNEES.md](gestion/DONNEES.md). Ses données individuelles ne sont pas copiées dans les pages.
 
-L’administration et la réception peuvent reporter, annuler et clôturer les réservations de la clinique. Le médecin peut clôturer ses propres consultations à partir de leur heure de début. Chaque médecin voit uniquement ses consultations et ses créneaux libres dans son planning. La [rubrique Patients](gestion/README.md#gestion-des-patients) permet à l’administration et à la réception de chercher un dossier, de consulter ses rendez-vous, d’inscrire un patient et de mettre à jour ses coordonnées. Configurer les [droits sur les patients](database/README.md#annuaire-des-patients). Les autres catalogues et les rapports restent des exemples.
+L’administration et la réception peuvent reporter, annuler et clôturer les réservations de la clinique. Le médecin peut clôturer ses propres consultations à partir de leur heure de début. Chaque médecin voit uniquement ses consultations et ses créneaux libres dans son planning. La [rubrique Patients](gestion/README.md#gestion-des-patients) permet à l’administration et à la réception de chercher un dossier, de consulter ses rendez-vous, d’inscrire un patient et de mettre à jour ses coordonnées. Configurer les [droits sur les patients](database/README.md#annuaire-des-patients). La [rubrique Médecins](gestion/README.md#gestion-des-médecins) partage ses horaires et ses absences avec le calendrier public. Appliquer les [droits SQL des médecins](database/README.md#gestion-des-médecins) sur une installation existante. La [rubrique Salles](gestion/README.md#gestion-des-salles) gère les équipements, les ouvertures et les fermetures du calendrier public. Appliquer les [droits SQL des salles](database/README.md#gestion-des-salles). La [rubrique Spécialités](gestion/README.md#gestion-des-spécialités) synchronise les fiches médecins et le site public. Pour le planning et l’annuaire, appliquer la [migration 07 et ses droits](database/README.md#gestion-des-spécialités). La [rubrique Rapports](gestion/README.md#rapports-et-statistiques), réservée à l’administration, calcule les indicateurs et les taux d’occupation à partir des données du planning.
 
 L’ajout d’un patient, l’actualisation de la liste et la génération d’un PDF à jour seront réalisés avec PHP/MySQL. Le bouton PDF est désactivé dans la maquette. Le registre complet et le PDF figé de la précédente version ont été retirés. Le classeur source n’a pas été modifié.
 
@@ -131,8 +131,7 @@ Le backend sera développé séparément avec l’équipe. Il reste à définir 
 - Vrais formulaires avec `action` et `method="post"` pour les créations et modifications ; validation serveur et retours d’erreur accessibles.
 - Étendre les contrôles de rôle de la gestion à chaque nouvelle opération métier.
 - Requêtes PDO préparées, protection CSRF et contrôle des données reçues.
-- Édition des horaires et des absences.
-- Import initial à préparer, calcul des rapports et synchronisation du site public avec l’espace de gestion.
+- Préparer l’import initial et contrôler les conflits de planning.
 - Ajout patient par `POST`, validation serveur, `INSERT` PDO puis redirection `GET` vers la liste ; génération du PDF côté PHP après un enregistrement validé.
 
 Les points d’entrée PHP publics sont dans le dossier `public/api/`.
@@ -149,7 +148,7 @@ Des enseignes photographiées et portraits ont été adaptés avec ImageGen pour
 
 Ouvrir les pages directement, parcourir chaque menu, tester les liens vers le site public, les ancres et les fiches `details`/`summary` au clavier. Vérifier les ressources et les mises en page sur ordinateur, tablette et téléphone. Les actions désactivées doivent rester clairement identifiables et ne rien transmettre.
 
-Pour imprimer le rapport, ouvrir `gestion/html/rapports.html` et utiliser `Ctrl+P`, puis « Enregistrer au format PDF » si nécessaire.
+Pour imprimer le rapport, ouvrir [Rapports](http://127.0.0.1:8877/gestion/?page=rapports), appliquer la période puis choisir **Imprimer / PDF**.
 
 La maquette actuelle nécessite une vérification des liens, tableaux, ancres et mises en page ; voir le [guide de gestion](gestion/README.md#vérification).
 

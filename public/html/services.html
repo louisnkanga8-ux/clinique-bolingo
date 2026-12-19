@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="../css/patient-ui.css">
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/patient-demo.js" defer></script>
+    <script src="../js/specialites.js" defer></script>
     <script src="../js/cascade.js" defer></script>
   </head>
   <body>
@@ -93,7 +94,7 @@
     <main id="contenu" class="catalogue-main services-main">
       <div class="container">
         <!--
-          Introduction du catalogue : le titre principal et le paragraphe annoncent les six
+          Introduction du catalogue : le titre principal et le paragraphe annoncent les
           spécialités présentées juste après.
         -->
         <div class="page-heading catalogue-heading services-heading">
@@ -105,9 +106,9 @@
         <!--
           Grille des services : trois colonnes sur grand écran, puis deux et une grâce à
           catalogue.css. Chaque id sert de destination aux raccourcis de l’accueil ; les
-          contenus sont statiques et autonomes.
+          cartes sont synchronisées avec le catalogue lorsque PHP est disponible.
         -->
-        <section class="services-grid" aria-label="Nos six services médicaux">
+        <section class="services-grid" aria-label="Nos services médicaux">
           <!--
             Carte d’un service : image, icône, titre, description courte et explication
             dépliable.

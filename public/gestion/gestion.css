@@ -2943,44 +2943,6 @@ fieldset.filters {
    4. RAPPORTS (ex rapports.css)
    ========================================================================== */
 
-/* Statistiques entièrement fictives pour la maquette. Aucun calcul à l’ouverture. */
-.source-status-0 {
-  background: #0875ff;
-}
-.source-status-1 {
-  background: #ff930f;
-}
-.source-status-2 {
-  background: #00a984;
-}
-.source-status-3 {
-  background: #f33d59;
-}
-.source-status-4 {
-  background: #8662d9;
-}
-.source-status-donut {
-  background: conic-gradient(
-    #0875ff 0% 33.3333%,
-    #ff930f 33.3333% 66.6667%,
-    #00a984 66.6667% 66.6667%,
-    #f33d59 66.6667% 100%,
-    #8662d9 100% 100%
-  );
-}
-.report-bar-track > .source-specialty-0 {
-  width: 33.333%;
-}
-.report-bar-track > .source-specialty-1 {
-  width: 33.333%;
-}
-.report-bar-track > .source-specialty-2 {
-  width: 33.333%;
-}
-.month-bar-space > .source-month-0 {
-  height: 100%;
-}
-
 /* ==========================================================================
    5. DONNÉES FICTIVES (ex donnees.css)
    ========================================================================== */
@@ -3329,4 +3291,117 @@ body .btn:disabled::after {
   .gestion-patients .management-heading > .btn { margin-top: 12px; }
   .saisie-patient .form-grid { grid-template-columns: minmax(0, 1fr); }
   .gestion-patients .btn { width: 100%; white-space: normal; text-align: center; }
+}
+
+/* Médecins : mêmes composants que l’annuaire des patients et les fiches de rendez-vous. */
+.med-gestion .med-stats, .med-identite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.med-gestion .management-heading, .med-gestion .panel-heading { gap: 14px; flex-wrap: wrap; }
+.med-gestion h1, .med-gestion .heading-description, .med-gestion .rdv-table td:first-child {
+  overflow-wrap: anywhere; white-space: normal;
+}
+.med-gestion .retour-rdv { margin: 0 0 16px; }
+.med-sections { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.med-sections > .panel { min-width: 0; margin: 0; }
+.med-identite { column-gap: 24px; }
+.med-identite > div { grid-template-columns: minmax(84px, 1fr) minmax(0, 2fr); }
+.med-form .field { min-width: 0; }
+.med-form h2 { font-size: 18px; }
+.med-form .med-retrait { margin: 26px 0 0; }
+.med-form .med-retrait summary { color: #a41f36; }
+.med-form .med-retrait button { margin-top: 12px; }
+@media (max-width: 680px) {
+  .med-gestion .form-grid, .med-identite { grid-template-columns: minmax(0,1fr); }
+  .med-gestion .btn { width: 100%; white-space: normal; text-align: center; }
+  .med-gestion .management-heading > .btn { margin-top: 12px; }
+  .med-gestion .med-stats .stat-card { min-width: 0; flex-wrap: wrap; }
+}
+
+
+/* Rapports d'activité. Les dimensions des graphiques SVG viennent des mesures PHP. */
+.rapports { font-variant-numeric: tabular-nums; }
+.rapports .management-heading { gap: 14px; flex-wrap: wrap; }
+.rapports .report-period { align-items: end; gap: 12px; }
+.rapports .report-period .field { flex: 1 1 135px; min-width: 0; max-width: 170px; }
+.rapports .report-period input { min-width: 0; }
+.rapports .report-period .btn { min-height: 44px; }
+.rapports .periodes { display: flex; flex-wrap: wrap; margin-left: auto; gap: 4px; align-items: center; }
+.periodes a { display: inline-flex; align-items: center; min-height: 42px; padding: 6px 11px; font-size: 12px; line-height: 1.4; color: #38527a; border-radius: 8px; }
+.periodes a:hover, .periodes a[aria-current] { background: #eaf3ff; color: #0756d4; }
+.periodes a[aria-current] { font-weight: 600; }
+.rapports .retour-rdv { margin: 0 0 16px; }
+.rapports .stat-card { min-width: 0; gap: 12px; flex-wrap: wrap; }
+.rapports .report-grid, .rapports .report-capacity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rapports .section-title { margin: 0 0 16px; font-size: 16px; letter-spacing: -.35px; }
+.rapports .report-specialties { gap: 0; }
+.rapports .report-bars { max-height: 244px; overflow-y: auto; margin: auto 0; padding: 8px 0; }
+.rapports .report-bars > li { grid-template-columns: minmax(0, 1.2fr) minmax(40px, 1fr) 43px 65px; gap: 8px; }
+.rapports .report-bars li, .rapports .report-specialty-name, .rapports .report-legend { font-size: 12px; }
+.rapports .report-specialty-name { white-space: normal; overflow-wrap: anywhere; }
+.rapports .report-bars strong, .rapports .report-bars li > span:last-child,
+.rapports .report-legend strong, .rapports .report-legend li > span:last-child { text-align: right; }
+.rapports .report-bars li > span:last-child, .rapports .report-legend li > span:last-child { color: #51688e; }
+.rapports .report-status-content { gap: 16px; padding: 0; justify-content: center; }
+.rapports .report-donut { position: relative; }
+.rapports .report-donut svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rapports .report-donut > span { background: transparent; }
+.rapports .report-legend { min-width: min(100%, 222px); margin: 0; }
+.rapports .report-legend li { grid-template-columns: 10px 1fr 43px 65px; gap: 6px; }
+.rapports .report-legend li:last-child { border-bottom: 0; }
+.histogramme { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 14px 4px; padding-bottom: 6px; }
+.histogramme.jours { grid-template-columns: repeat(auto-fit, minmax(27px, 1fr)); }
+.histogramme .colonne { min-width: 0; display: grid; justify-items: center; gap: 6px; font-size: 10px; color: #5b7195; white-space: nowrap; }
+.histogramme svg { max-width: 36px; border-bottom: 1px solid #d9e5f4; }
+.histogramme .actif { color: #073e9e; }
+.histogramme .colonne:not(.actif) strong { color: transparent; }
+.rapports .report-method, .rapport-vide p { font-size: 12px; line-height: 1.65; color: #4e6488; }
+.rapports .activite .report-method { margin: 12px 0 0; padding: 0; }
+.rapports .report-capacity-grid { align-items: start; }
+.rapports .report-capacity-grid .table-wrap { max-height: 520px; overflow: auto; }
+.rapports .data-table { min-width: 0; font-size: 12px; }
+.rapports .data-table thead { position: sticky; top: 0; }
+.rapports .data-table th, .rapports .data-table td { font-size: inherit; padding: 9px 6px; border-bottom: 1px solid #edf2fa; }
+.rapports .data-table tbody th { background: transparent; white-space: normal; overflow-wrap: anywhere; font-weight: 600; color: #183762; }
+.rapports .data-table td, .rapports .data-table th:not(:first-child) { text-align: right; white-space: nowrap; }
+.rapports .data-table a:hover, .rapport-vide a { color: #0756d4; text-decoration: underline; }
+.hors-plage { display: block; color: #925814; font-size: 10px; white-space: normal; }
+@media screen and (max-width: 1200px) {
+  .rapports .report-capacity-grid { grid-template-columns: minmax(0, 1fr); }
+  .rapports .report-period .field { max-width: none; }
+  .rapports .periodes { margin-left: 0; }
+}
+@media screen and (max-width: 920px) {
+  .rapports .report-grid { grid-template-columns: minmax(0, 1fr); }
+  .rapports .periodes { flex: 1 1 100%; }
+}
+@media screen and (max-width: 580px) {
+  .rapports .report-period .field { flex-basis: 110px; }
+  .histogramme.jours { grid-template-columns: repeat(auto-fit, minmax(max(27px, 12%), 1fr)); }
+  .histogramme svg { height: 52px; }
+  .histogramme .colonne { gap: 3px; }
+  .rapports .report-period .btn, .rapports .management-heading .btn { width: 100%; }
+  .rapports .periodes { display: grid; grid-template-columns: 1fr 1fr; }
+  .periodes a { justify-content: center; padding: 5px 2px; }
+  .rapports .report-bars > li { grid-template-columns: minmax(0, 1fr) 40px 62px; }
+  .barre-part { grid-column: 1 / -1; grid-row: 2; }
+  .rapports .report-capacity-grid .panel { padding: 14px 10px; }
+  .rapports .data-table { font-size: 11px; }
+  .rapports .data-table th, .rapports .data-table td { padding: 9px 3px; }
+  .rapports .report-legend li { grid-template-columns: 10px 1fr 37px 58px; }
+  .rapports .stat-card { padding: 13px; }
+}
+@media print {
+  .rapports .report-period, .rapports .report-screen-only { display: none !important; }
+  .rapports .report-capacity-grid { display: block; }
+  .rapports .report-capacity-grid .panel { break-inside: auto; margin: 10px 0; }
+  .rapports .report-capacity-grid .table-wrap, .rapports .report-bars { max-height: none; overflow: visible; }
+  .rapports .data-table thead { position: static; display: table-header-group; }
+  .rapports tr, .rapports .report-bars li { break-inside: avoid; }
+  .rapports .panel { padding: 10px; }
+  .rapports .stat-card { min-height: 65px; }
+  .rapports .section-title { margin-bottom: 6px; break-after: avoid; }
+  .rapports .report-bars { gap: 6px; }
+  .rapports .histogramme { overflow: visible; }
+  .rapports .colonne { font-size: 9px; break-inside: avoid; }
+  .rapports .report-method, .rapports .data-table { font-size: 10px; }
+  .rapports .data-table th, .rapports .data-table td { padding: 5px; }
 }

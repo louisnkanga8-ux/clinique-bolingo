@@ -70,4 +70,65 @@ L’administration et la réception ouvrent **Patients** ou suivent le lien du p
 
 Configurer [les droits SQL des patients](../database/README.md#annuaire-des-patients) avant le premier essai. Utiliser uniquement des données fictives.
 
-Les rubriques Médecins, Spécialités, Salles et Rapports restent des démonstrations.
+## Gestion des médecins
+
+Appliquer les [droits SQL](../database/README.md#gestion-des-médecins) avant le premier essai. La réception et l’administration peuvent rechercher un praticien par nom, spécialité ou ID. La fiche réunit les horaires, les absences et les consultations du médecin, avec des liens vers les patients et les rendez-vous.
+
+L’administration peut ajouter un médecin, corriger sa fiche, créer ou modifier une plage et la retirer après confirmation. Elle seule voit les motifs internes des absences. Le médecin conserve son planning personnel. Créer une fiche ne crée aucun compte de connexion. Le nom et la spécialité sont ceux du dossier courant, y compris sur les anciens rendez-vous.
+
+### Vérification sur données fictives
+
+1. Depuis **Médecins**, ajouter un praticien fictif et choisir une spécialité. Vérifier sa présence dans l’annuaire public après actualisation.
+2. Dans **Fiche**, ajouter un horaire sur un jour ouvré des 28 prochains jours, par exemple de 9 h à 12 h. Vérifier les heures proposées sur le site public quand une salle est libre.
+3. Déclarer une absence de 10 h à 11 h. Actualiser le site public et vérifier le retrait des créneaux concernés. Dans la gestion, ouvrir **Modifier**, puis **Annuler cette absence** et confirmer le retrait.
+4. Réserver un créneau de test puis vérifier qu’une absence sur ce créneau ou la désactivation de l’horaire est refusée. Un rendez-vous en cours ou à venir doit être traité avant de retirer sa plage.
+5. Vérifier en réception que la fiche est consultable sans commande d’édition ni motif interne. Le profil médecin accède uniquement à son propre planning.
+
+## Gestion des salles
+
+Configurer les [droits SQL des salles](../database/README.md#gestion-des-salles). Dans **Salles**, rechercher par nom, identifiant ou équipement. Le filtre compte les horaires actifs dont la date de fin est aujourd’hui ou plus tard. Une salle ayant des horaires peut déjà être réservée ou fermée.
+
+L’administration crée et corrige les fiches. La réception consulte les horaires, les fermetures et les rendez-vous sans voir les motifs internes. Le profil médecin conserve son propre planning. Un changement de nom s’affiche aussi sur les anciens rendez-vous liés à cet identifiant.
+
+### Essais sur la base de démonstration
+
+1. Ajouter une salle fictive et son équipement. Vérifier qu’elle figure dans le filtre **Sans horaire**.
+2. Ouvrir la fiche et ajouter un horaire hebdomadaire de 9 h à 12 h, un jour où un médecin est disponible. Vérifier que le formulaire refuse un second horaire qui recouvre le premier.
+3. Choisir **Planifier une fermeture** de 10 h à 11 h, puis actualiser le calendrier public. Si une autre salle est libre, le créneau reste proposé. Pour constater le retrait du créneau, tester une plage où seule cette salle est ouverte.
+4. Ouvrir **Modifier** puis **Annuler cette fermeture** et confirmer. Réserver un créneau fictif et consulter la salle attribuée depuis la fiche du rendez-vous.
+5. Sur la salle attribuée, tenter de fermer ce créneau ou de retirer son horaire. La gestion doit afficher la référence du rendez-vous en conflit et conserver la réservation.
+6. Tester en réception et vérifier que les commandes de modification sont absentes. Ouvrir la même fiche dans deux onglets administrateur et vérifier que le second enregistrement est refusé après une modification dans le premier.
+
+## Gestion des spécialités
+
+Appliquer la [migration et les droits SQL](../database/README.md#gestion-des-spécialités). La réception peut consulter le catalogue et les équipes. L’administration ajoute et renomme les spécialités et choisit celle de chaque médecin. Le profil médecin conserve son planning personnel.
+
+### Essais sur une base de démonstration
+
+1. Dans **Spécialités**, chercher « cardio » et ouvrir la fiche. Vérifier les médecins affichés et le compteur.
+2. Ajouter une spécialité fictive et sélectionner **Sans médecin**. La spécialité reste en gestion. Vérifier qu’une seconde saisie du même nom est refusée.
+3. Depuis la fiche, choisir **Associer un médecin**. Vérifier la spécialité précédente avant de confirmer. La nouvelle affectation la remplace, y compris dans l’affichage des anciens rendez-vous. On peut aussi choisir une spécialité dans le formulaire **Médecins**.
+4. Ouvrir **Voir dans l’annuaire** et vérifier le filtre. Actualiser la page **Services** et le parcours de rendez-vous. Une spécialité avec médecin est visible même sans créneau, mais la réservation exige une plage libre.
+5. Renommer la spécialité puis contrôler les fiches liées. Ouvrir deux onglets sur le même formulaire et vérifier qu’une modification dans le premier empêche d’enregistrer une version périmée dans le second.
+6. Se connecter en réception. Vérifier l’absence de boutons d’édition et le refus d’accès à `/gestion/?page=specialites&mode=ajouter`.
+
+## Rapports et statistiques
+
+Ouvrir [Rapports](http://127.0.0.1:8877/gestion/?page=rapports) avec le compte administrateur. Le module lit les tables déjà utilisées pour les consultations et le planning. Aucune nouvelle table à installer.
+
+- Le rapport s’ouvre sur le mois en cours à Kinshasa. Les deux dates sont incluses. **Toutes les dates** couvre la période entre le premier et le dernier rendez-vous. Si la base est vide, la période par défaut est le mois courant.
+- Le rapport utilise le statut et la date actuels de chaque rendez-vous ainsi que la spécialité actuelle du médecin. Une consultation reportée est comptée à sa nouvelle date. Une annulation compte dans les graphiques, sans réserver de temps.
+- L’évolution est quotidienne jusqu’à 42 jours, mensuelle jusqu’à 731 jours, puis annuelle. Les périodes intermédiaires vides restent affichées.
+- **Réservé** cumule les heures des rendez-vous en attente, confirmés, reportés et terminés. Les horaires qui se chevauchent sont fusionnés. Un horaire incomplet est exclu si la durée ou la tranche horaire ne permet pas de déduire l’heure de fin.
+- **Ouvert** représente les horaires hebdomadaires actuellement enregistrés, sur leurs dates de validité, déduction faite des fermetures ou absences. Il s’agit d’une estimation pour les périodes passées si les horaires ont été modifiés depuis.
+- **Taux** divise les secondes réservées pendant les heures ouvertes par les secondes d’ouverture. Un tiret signale l’absence d’ouverture. Les durées affichées sont arrondies à la minute.
+
+### Vérifications sur une base de démonstration
+
+1. Sélectionner **Toutes les dates**. Comparer le total du tableau de bord avec la somme des statuts, des spécialités et des colonnes de l’évolution.
+2. Choisir la même date de début et de fin puis **Appliquer**. Comparer avec la rubrique **Rendez-vous** filtrée sur cette journée. Une journée vide doit afficher zéro, une période inversée doit afficher une erreur.
+3. Vérifier une ressource ouverte de 8 h à 12 h et fermée de 10 h à 11 h. Avec un rendez-vous de 9 h à 9 h 30, le taux attendu est de 16,7 % (30 minutes sur 180).
+4. Choisir **Imprimer / PDF** puis la destination **Enregistrer au format PDF**. Vérifier que la période, les graphiques et toutes les lignes sont présents. Les menus et les noms de patients sont absents.
+5. Vérifier que la réception et les médecins ne peuvent pas ouvrir directement cette rubrique.
+
+Le calcul se trouve dans `backend/rapports.php`, la présentation dans `gestion/vues/rapports.php` et le bouton d’impression dans `public/gestion/rapports.js`.

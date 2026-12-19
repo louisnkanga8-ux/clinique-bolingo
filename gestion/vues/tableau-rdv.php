@@ -87,9 +87,21 @@ $adressePage = static fn(int $n): string => '?' . http_build_query($parametres +
             <?= echapper($rdv['patient_nom'] . ' · ' . $rdv['Patient']) ?>
           <?php endif; ?>
         </dd></div>
-        <div><dt>Médecin</dt><dd>Dr <?= echapper($rdv['medecin_nom'] . ' · ' . $rdv['Medecin']) ?></dd></div>
+        <div><dt>Médecin</dt><dd>
+          <?php if (in_array('medecins', $autorisees, true)): ?>
+            <a href="?page=medecins&amp;medecin=<?= rawurlencode($rdv['Medecin']) ?>">Dr <?= echapper($rdv['medecin_nom'] . ' · ' . $rdv['Medecin']) ?></a>
+          <?php else: ?>
+            Dr <?= echapper($rdv['medecin_nom'] . ' · ' . $rdv['Medecin']) ?>
+          <?php endif; ?>
+        </dd></div>
         <div><dt>Spécialité</dt><dd><?= echapper($rdv['Specialite'] ?: '—') ?></dd></div>
-        <div><dt>Salle</dt><dd><?= echapper($rdv['salle_nom'] . ' · ' . $rdv['Salle']) ?></dd></div>
+        <div><dt>Salle</dt><dd>
+          <?php if (in_array('salles', $autorisees, true)): ?>
+            <a href="?page=salles&amp;salle=<?= rawurlencode($rdv['Salle']) ?>"><?= echapper($rdv['salle_nom'] . ' · ' . $rdv['Salle']) ?></a>
+          <?php else: ?>
+            <?= echapper($rdv['salle_nom'] . ' · ' . $rdv['Salle']) ?>
+          <?php endif; ?>
+        </dd></div>
         <div><dt>Date</dt><dd><?= echapper(dateFrancaise($rdv['Date'])) ?></dd></div>
         <div><dt>Horaire à Kinshasa</dt><dd><?= echapper(($rdv['debut'] ?? '—') . ' – ' . ($rdv['fin'] ?? '—')) ?></dd></div>
         <div><dt>Durée</dt><dd><?= $rdv['Duree_Minutes'] ? (int) $rdv['Duree_Minutes'] . ' min' : echapper($rdv['Tranche_Horaire'] ?: '—') ?></dd></div>

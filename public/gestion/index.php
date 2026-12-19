@@ -69,14 +69,18 @@ try {
             rediriger('connexion');
         }
         // Vérifier les droits côté serveur avant de modifier une fiche, même si le menu masque la rubrique.
-        if (in_array($page, ['patients', 'accueil', 'rendez-vous', 'planning'], true)) {
+        if (in_array($page, ['patients', 'medecins', 'salles', 'specialites', 'accueil', 'rendez-vous', 'planning'], true)) {
             $pdo = connexion();
             $agent = isset($_SESSION['agent']) ? agentConnecte($pdo) : null;
             if (!$agent) rediriger('connexion');
             if (!in_array($page, PAGES[$agent['Profil']], true)) erreur(403, 'Accès refusé.');
         }
-        // Patients. Vérifier que le formulaire correspond au dossier et à l’action indiqués dans l’adresse.
-        if ($page === 'patients') {
+        if ($page === 'specialites') {
+            require $racine . '/gestion/controleur-specialites.php';
+        } elseif (in_array($page, ['medecins', 'salles'], true)) {
+            require $racine . '/gestion/controleur-ressources.php';
+        } elseif ($page === 'patients') {
+            // Vérifier que le formulaire correspond au dossier et à l’action indiqués dans l’adresse.
             require_once $racine . '/backend/patients.php';
             try {
                 $id = $_POST['patient'] ?? null;
@@ -126,6 +130,8 @@ try {
     $pdo = isset($_SESSION['agent']) ? connexion() : null;
     $agent = $pdo ? agentConnecte($pdo) : null;
     $csrf = $_SESSION['csrf'];
+    $infoFiche = $_SESSION['info_fiche'][$page] ?? null;
+    if (in_array($page, ['medecins', 'salles', 'specialites'], true)) unset($_SESSION['info_fiche'][$page]);
     $retourRdv = $_SESSION['retour_rdv'] ?? null;
     if (!$actualisation) unset($_SESSION['retour_rdv']);
     // Libérer la session avant le chargement des données. Les vues utilisent les variables déjà préparées.
@@ -164,6 +170,23 @@ try {
     }
     // 5. Charger les données nécessaires à la vue choisie.
     $liste = null;
+    if ($page === 'rapports') {
+        // PAGES réserve ce rapport en lecture seule à l’administration.
+        require_once $racine . '/backend/rapports.php';
+        try {
+            $rapport = Bolingo\Gestion\rapportActivite($pdo, $_GET);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(400);
+            $message = $e->getMessage();
+            $rapport = null;
+        }
+    }
+    if ($page === 'specialites' && $methode === 'GET') {
+        require $racine . '/gestion/controleur-specialites.php';
+    }
+    if (in_array($page, ['medecins', 'salles'], true) && $methode === 'GET') {
+        require $racine . '/gestion/controleur-ressources.php';
+    }
     if ($page === 'patients') {
         require_once $racine . '/backend/patients.php';
         $mode = $_GET['mode'] ?? '';

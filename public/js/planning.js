@@ -25,6 +25,8 @@
     const note = $('#filtres-note');
     select.replaceChildren(new Option('Toutes les spécialités', ''));
     for (const s of specialties(data)) select.add(new Option(s, s));
+    const requested = new URLSearchParams(location.search).get('specialite');
+    if (requested && specialties(data).includes(requested)) select.value = requested;
     [search, select, ...filters].forEach(control => { control.disabled = false; });
 
     const featured = $('#meilleurs-medecins .doctors-grid');
@@ -37,8 +39,12 @@
     for (const m of data.medecins) {
       // Les portraits, avis et biographies de démonstration restent liés à leurs profils.
       let card = profiles.find(c => c.querySelector('h3').textContent === 'Dr ' + m.nom
-        && c.querySelector('.doctor-specialty').textContent.trim() === m.specialite
         && !c.isConnected && /^DEMO0[1-8]$/.test(m.id));
+      if (card && card.querySelector('.doctor-specialty').textContent.trim() !== m.specialite) {
+        card.querySelector('.doctor-specialty').textContent = m.specialite;
+        // La biographie de démonstration décrivait la spécialité précédente.
+        card.querySelector('details')?.remove();
+      }
       if (!card) {
         card = text('article', '', 'doctor-card');
         const body = text('div', '', 'doctor-card-body');

@@ -47,21 +47,30 @@ body:not(.session-pending) > #patient-session-status,
 .notification-detail p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; }
 .notification-detail .notification-from { margin-top: 4px; font-size: 12px; }
 .notification-empty { margin: 0; padding: 16px; color: #526583; font-size: 14px; }
-.demo-notification-slot { position: relative; flex: 0 0 44px; }
-.has-demo-notification .header-inner { gap: 14px; }
+/* Le compte connecté reste à droite, à côté de la cloche et du menu mobile. */
+.public-header .patient-header-actions { gap: 12px; }
+.public-header .header-account > summary { border-radius: 50%; }
+.public-header .header-account[open] .patient-avatar,
+.public-header .header-account > summary:hover .patient-avatar { background: #cfe3ff; }
+.public-header .header-account-menu a { font-weight: 600; }
 @media (min-width: 1025px) {
-  .public-header.has-demo-notification .header-inner { grid-template-columns: auto 1fr auto auto; }
-  .has-demo-notification .brand { grid-column: 1; grid-row: 1; }
-  .has-demo-notification .public-nav-links { grid-column: 2; grid-row: 1; justify-content: center; }
-  .has-demo-notification .header-auth-actions { grid-column: 3; grid-row: 1; }
-  .has-demo-notification .demo-notification-slot { grid-column: 4; grid-row: 1; }
-  .has-demo-notification .public-nav-links { gap: clamp(12px, 1.8vw, 27px); }
+  .public-header .patient-header-actions { grid-column: 3; grid-row: 1; justify-self: end; }
 }
 @media (max-width: 1024px) {
-  .public-header.has-demo-notification .header-inner { flex-wrap: nowrap; gap: 8px; }
-  .has-demo-notification .demo-notification-slot { margin-left: auto; }
-  .has-demo-notification .menu-button { margin-left: 0; flex-shrink: 0; }
-  .demo-notification-slot .header-notifications-menu { right: -54px; }
+  .public-header .header-inner:has(.patient-header-actions) { flex-wrap: nowrap; gap: 8px; }
+  .public-header .patient-header-actions { margin-left: auto; gap: 4px; }
+  .public-header .patient-header-actions ~ .menu-button { margin-left: 0; flex-shrink: 0; }
+  .public-header .header-account-menu,
+  .public-header .header-notifications-menu { right: -54px; }
+}
+@media (max-width: 319px) {
+  .public-header .header-inner:has(.patient-header-actions) { width: calc(100% - 16px); gap: 4px; }
+  .public-header .patient-header-actions { gap: 0; }
+  .public-header .header-notifications > summary,
+  .public-header .patient-avatar { width: 40px; }
+  .public-header .patient-avatar { height: 40px; }
+  .public-header .header-account-menu,
+  .public-header .header-notifications-menu { right: -50px; }
 }
 /* Connexion : accueil centré, retour unique à gauche et inscription sous le formulaire. */
 .patient-login-page .auth-welcome-content { max-width: 380px; }

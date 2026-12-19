@@ -5935,3 +5935,10 @@ body:has(#confirmation:target) .booking-skip[href="#confirmation"] {
     animation: none;
   }
 }
+
+/* Spécialités du catalogue et liens vers l’annuaire filtré. */
+.service-additions { margin-top: 28px; }
+.service-additions h2 { font-size: 1rem; line-height: 1.4; }
+.compact-service > div { min-width: 0; overflow-wrap: anywhere; }
+.service-directory { margin-top: 8px; font-size: .9rem; }
+.doctor-specialty, .home-doctor-content p, .service-choice strong { overflow-wrap: anywhere; }
