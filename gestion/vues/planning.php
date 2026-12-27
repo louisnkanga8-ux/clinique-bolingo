@@ -1,7 +1,7 @@
 <main id="contenu" tabindex="-1">
   <div class="management-heading">
     <div>
-      <p class="section-label">ESPACE MÉDECIN</p>
+      <p class="section-label">Espace médecin</p>
       <h1>Mon planning</h1>
       <p class="heading-description">Vos rendez-vous et, plus bas, vos créneaux libres sur 28 jours. Horaires de Kinshasa.</p>
     </div>

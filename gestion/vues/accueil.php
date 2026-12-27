@@ -1,30 +1,33 @@
-<main id="contenu" tabindex="-1">
-        <div class="management-heading">
-          <div>
-            <p class="section-label">TABLEAU DE BORD</p>
-            <h1>Tableau de bord de la clinique</h1>
-            <p class="heading-description">
-              Toutes les dates · Horaires de Kinshasa
-            </p>
-          </div>
-          <p class="today-label">
-            <svg
-              class="ui-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="5" width="18" height="16" rx="2" />
-              <path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3" /></svg
-            ><?= echapper(Bolingo\Gestion\dateFrancaise($liste['jour'])) ?>
-          </p>
-        </div>
-        <div id="page-content">
-          <div data-rdv-zone="compteurs"><?php require $vues . 'compteurs-rdv.php'; ?></div>
-          <div data-rdv-zone="liste"><?php require $vues . 'tableau-rdv.php'; ?></div>
-        </div>
+<?php
+use function Bolingo\Gestion\dateFrancaise;
+
+// Libellés partagés par la synthèse et l’agenda. Les données viennent toutes de $liste.
+$lendemain = (new DateTimeImmutable($liste['jour']))->modify('+1 day')->format('Y-m-d');
+$nomJour = static function (string $date) use ($liste, $lendemain): string {
+    $jours = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+    return match ($date) {
+        $liste['jour'] => 'Aujourd’hui',
+        $lendemain => 'Demain',
+        default => $jours[(int) (new DateTimeImmutable($date))->format('w')],
+    };
+};
+?>
+<main id="contenu" class="tableau-bord" tabindex="-1">
+  <div class="management-heading">
+    <div>
+      <p class="section-label"><?= echapper(dateFrancaise($liste['jour'])) ?></p>
+      <h1>Tableau de bord de la clinique</h1>
+      <p class="heading-description">Les prochaines consultations et l’état des rendez-vous. Horaires de Kinshasa.</p>
+    </div>
+    <?php if (in_array('patients', $autorisees, true)): ?>
+      <a class="btn btn-primary" href="?page=patients&amp;mode=ajouter">Inscrire un patient</a>
+    <?php endif; ?>
+  </div>
+  <div id="page-content">
+    <div data-rdv-zone="synthese"><?php require $vues . 'synthese-accueil.php'; ?></div>
+    <div data-rdv-zone="liste">
+      <?php require $vues . 'agenda-accueil.php'; ?>
+      <?php require $vues . 'fiches-rdv.php'; ?>
+    </div>
+  </div>
 </main>

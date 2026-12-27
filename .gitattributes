@@ -10,3 +10,4 @@ LICENSE text eol=lf
 *.png binary
 *.webp binary
 *.ttf binary
+*.woff2 binary

@@ -32,7 +32,7 @@ Le script CLI `php database/creer-personnel-demo.php` requiert une base locale f
 
 ## Lire les rendez-vous
 
-L’accueil de la gestion affiche un aperçu de cinq rendez-vous. La rubrique **Rendez-vous** donne accès à la liste complète, par pages de dix, en commençant par les consultations en cours ou à venir. La date et la recherche délimitent les compteurs. Le filtre de statut affine la liste. La cloche ouvre les demandes en attente.
+L’accueil de la gestion affiche le prochain rendez-vous, le nombre de rendez-vous par statut (`gestion/vues/synthese-accueil.php`) et un aperçu de cinq rendez-vous groupés par jour (`gestion/vues/agenda-accueil.php`). Les fiches communes à l’accueil, à la liste et au planning sont dans `gestion/vues/fiches-rdv.php`. La rubrique **Rendez-vous** donne accès à la liste complète, par pages de dix, en commençant par les consultations en cours ou à venir. La date et la recherche délimitent les compteurs. Le filtre de statut affine la liste. La cloche ouvre les demandes en attente.
 
 1. Dans `public/gestion/index.php`, PHP vérifie le compte connecté avant de charger la liste.
 2. Dans `backend/liste-rendez-vous.php`, la requête `SELECT` choisit les colonnes utiles. Chaque `JOIN` relie un identifiant à sa fiche dans les tables des patients, des médecins et des salles. Pour le profil médecin, `WHERE r.Medecin = ?` limite la lecture au praticien associé au compte.

@@ -76,7 +76,7 @@ public/
     images/                   Photos, portraits et références visuelles
     videos/                   Vidéo de présentation et affiche de repli
     icons/                    Icônes SVG locales
-    fonts/                    Poppins et licence OFL
+    fonts/                    Poppins (site public), Source Sans et Source Serif (gestion), licences OFL
   gestion/                    Contrôleur PHP et styles du personnel
 gestion/
   html/                       Redirections locales des anciennes adresses
@@ -142,7 +142,7 @@ Les textes et commentaires sont en français. Conserver les titres hiérarchisé
 
 Les portraits et photos fournis restent dans `public/assets/images/`. Les versions WebP et leurs variantes de résolution limitent le poids sans recadrer les originaux. La vidéo de l’accueil, sa version mobile et son affiche de repli sont dans `public/assets/videos/`. Les références et originaux d’images sont conservés localement ; certains PNG et fichiers intermédiaires sont exclus du dépôt par `.gitignore`.
 
-Des enseignes photographiées et portraits ont été adaptés avec ImageGen pour remplacer MEDORA par BOLINGO. Les originaux permettent de retrouver les images fournies. La police Poppins et les icônes SVG locales sont réutilisées par les deux interfaces.
+Des enseignes photographiées et portraits ont été adaptés avec ImageGen pour remplacer MEDORA par BOLINGO. Les originaux permettent de retrouver les images fournies. Les icônes SVG locales sont réutilisées par les deux interfaces. Le site public utilise Poppins, la gestion Source Sans et Source Serif.
 
 ## Vérifier cette version
 
@@ -156,6 +156,6 @@ La maquette actuelle nécessite une vérification des liens, tableaux, ancres et
 
 Dépôt de référence : [louisnkanga8-ux/clinique-bolingo](https://github.com/louisnkanga8-ux/clinique-bolingo). Les modifications locales ne sont pas automatiquement partagées ou déployées.
 
-Le code HTML/CSS, les icônes SVG et la documentation sont distribués sous [licence MIT](LICENSE). Poppins conserve sa [licence SIL Open Font License 1.1](public/assets/fonts/OFL.txt). Les images fournies et leurs retouches ne sont pas couvertes par la licence MIT du code.
+Le code HTML/CSS, les icônes SVG et la documentation sont distribués sous [licence MIT](LICENSE). Poppins conserve sa [licence SIL Open Font License 1.1](public/assets/fonts/OFL.txt), comme [Source Sans](public/assets/fonts/OFL-source-sans.txt) et [Source Serif](public/assets/fonts/OFL-source-serif.txt), utilisées par la gestion. Les images fournies et leurs retouches ne sont pas couvertes par la licence MIT du code.
 
 Présentation du 30 octobre 2026 : les bandeaux de maquette et les explications techniques sont retirés des pages visibles. Les données restent fictives et les actions nécessitant le backend restent désactivées. Les limites sont documentées ici, sans encombrer les écrans.

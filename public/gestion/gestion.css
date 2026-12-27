@@ -6,7 +6,9 @@
   3. navigation.css  menu et fiches avec details/summary et :target
   4. rapports.css    couleurs et proportions des graphiques de la page Rapports
   5. donnees.css     présentation des exemples fictifs
-  Les polices restent partagées avec le site public dans public/assets/fonts.
+  6. style           habillage de toutes les rubriques (couleurs et arrondis)
+  7. tableau de bord accueil de la gestion
+  Les polices de la gestion sont dans public/assets/fonts. Le site public garde Poppins.
 */
 
 /* ==========================================================================
@@ -15,28 +17,22 @@
 
 /* Bolingo — fondations partagées, sans dépendance ni JavaScript. */
 /*
- * Polices locales : le navigateur charge Poppins depuis assets/fonts. Les trois blocs
- * correspondent aux graisses normale (400), semi-grasse (600) et grasse (700). font-display: swap
- * laisse le texte lisible pendant le chargement.
+ * Polices locales de la gestion. Chaque fichier couvre toutes les graisses de 400 à 700.
+ * size-adjust agrandit légèrement Source Sans, plus petite que Poppins à taille égale.
+ * font-display: swap laisse le texte lisible pendant le chargement.
  */
 @font-face {
-  font-family: Poppins;
-  src: url('../assets/fonts/poppins-regular.ttf') format('truetype');
-  font-weight: 400;
+  font-family: 'Source Sans 3';
+  src: url('../assets/fonts/source-sans-3.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
+  size-adjust: 107%;
 }
 
 @font-face {
-  font-family: Poppins;
-  src: url('../assets/fonts/poppins-semibold.ttf') format('truetype');
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Poppins;
-  src: url('../assets/fonts/poppins-bold.ttf') format('truetype');
-  font-weight: 700;
+  font-family: 'Source Serif 4';
+  src: url('../assets/fonts/source-serif-4.woff2') format('woff2');
+  font-weight: 400 700;
   font-display: swap;
 }
 
@@ -83,13 +79,13 @@ html {
 
 /*
  * Style de base hérité par les pages : suppression de la marge du navigateur, couleurs, police et
- * hauteur des lignes. Les polices suivantes servent de secours si Poppins ne peut pas charger.
+ * hauteur des lignes. Les polices suivantes servent de secours si Source Sans ne peut pas charger.
  */
 body {
   margin: 0;
   background: #fff;
   color: var(--navy);
-  font-family: Poppins,'Segoe UI',Arial,sans-serif;
+  font-family: var(--police-texte);
   font-size: 15px;
   line-height: 1.65;
   -webkit-text-size-adjust: 100%;
@@ -3430,4 +3426,307 @@ body .btn:disabled::after {
   .reglages .form-actions { flex-direction: column-reverse; }
   .reglages .rdv-table td { overflow-wrap: anywhere; }
   .reglages .actions-compte { font-size: 13px; gap: 4px 18px; }
+}
+
+/* ==========================================================================
+   6. STYLE DE LA GESTION : menu sombre pleine hauteur, fond blanc, blocs gris
+   Ces règles viennent en dernier et habillent toutes les rubriques. Changer les
+   variables ci-dessous suffit pour ajuster les couleurs et les arrondis.
+   L'impression garde la présentation sobre définie plus haut.
+   ========================================================================== */
+.management, .login-page {
+  --police-texte: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  --police-titres: 'Source Serif 4', Georgia, serif;
+  --g-sombre: #071a30;
+  --g-bloc: #eff2f5;
+  --g-bloc-survol: #e4e9ef;
+  --g-trait: #d9e0e8;
+  --g-ligne: #b9c6d6;
+  --g-texte: #30456f;
+  --g-discret: #526583;
+  --g-lien: #0055d9;
+  --g-rayon: 20px;
+  --g-pilule: 24px;
+}
+
+/* Titres et nom de la clinique, à l'écran comme à l'impression. */
+.management h1, .management h2, .login-page h1, .login-page h2,
+.management-brand strong, .login-page .management-brand strong { font-family: var(--police-titres); letter-spacing: -.01em; }
+
+@media screen {
+  /* Cadre commun */
+  .management { --nav-width: 248px; background: #fff; font-size: 14px; }
+  .management .sidebar { padding: 26px 14px 18px; background: var(--g-sombre); scrollbar-width: none; }
+  .management .sidebar nav { gap: 5px; margin-bottom: 20px; }
+  .management .sidebar nav a { min-height: 48px; padding: 8px 16px; gap: 14px; border-radius: 24px; background: #ffffff14; font-size: 15px; }
+  .management .sidebar nav a:hover { background: #ffffff2b; }
+  .management .sidebar nav a[aria-current="page"], .management .mobile-menu nav a[aria-current="page"] { background: #0758ee; font-weight: 600; }
+  .management .sidebar nav .ui-icon { width: 22px; height: 22px; }
+  .management .sidebar a:focus-visible { outline-color: #fff; outline-offset: -3px; }
+  .management .sidebar-help { padding: 18px 6px 0; border-top: 1px solid #ffffff24; border-radius: 0; background: none; }
+  .management .sidebar-help p { font-size: 12px; }
+  .management .sidebar-help > a { border-radius: var(--g-pilule); }
+  .management .topbar { border: 0; box-shadow: none; }
+  .management .global-search { background: var(--g-bloc); border-radius: var(--g-pilule); color: var(--g-discret); }
+  .management .global-search input { font-size: 14px; }
+  .management .global-search input::placeholder { color: var(--g-discret); }
+  .management .profile-popover { border-radius: 16px; }
+  .management .profile-popover a, .management .profile-popover button { border-radius: 10px; font-size: 13px; }
+  .management .mobile-menu > summary { border-radius: 50%; border-color: var(--g-trait); }
+  .management .mobile-menu nav { border-radius: var(--g-rayon); background: var(--g-sombre); }
+  .management .mobile-menu nav a { margin-top: 5px; padding: 11px 16px; border-radius: 23px; background: #ffffff14; }
+  .management .management-footer { font-size: 12px; }
+
+  /* Titres, boutons, liens et étiquettes */
+  .management .management-heading h1 { font-weight: 600; }
+  .management .section-label { font-size: 14px; letter-spacing: 0; text-transform: none; margin-bottom: 4px; }
+  .management .heading-description { font-size: 15px; color: var(--g-discret); }
+  .management .breadcrumb { font-size: 12px; }
+  .management .btn { min-height: 44px; padding: 10px 22px; border-radius: var(--g-pilule); font-size: 14px; }
+  .management .panel h2 { font-size: 17px; letter-spacing: -.02em; }
+  .management .panel-heading > a:first-of-type { margin-left: auto; }
+  .management .retour-rdv { border-radius: 16px; }
+  .management .panel-heading a:not(.btn), .management .table-footer a { font-size: 14px; font-weight: 600; color: var(--g-lien); }
+  .management .badge { gap: 7px; padding: 5px 12px; border-radius: 14px; background: #fff; font-size: 12px; }
+  .management .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .management .badge-orange { color: #a85800; }
+  .management .badge-green { color: #007a5a; }
+
+  /* Blocs : gris sans bordure. Les listes restent posées sur le fond blanc. */
+  .management .panel { padding: 24px; border: 0; border-radius: var(--g-rayon); background: var(--g-bloc); box-shadow: none; }
+  .management .rdv-panel { padding: 8px 0 0; background: none; }
+  .management .stat-card { position: relative; min-height: 104px; padding: 18px 20px; border: 0; border-radius: var(--g-rayon); background: var(--g-bloc); box-shadow: none; flex-wrap: nowrap; }
+  .management .stat-card strong { font-size: 28px; }
+  .management .stat-card p { font-size: 13px; color: var(--g-discret); }
+  .management .stat-card .stat-icon { order: 2; align-self: flex-start; width: 38px; height: 38px; margin: 0 0 0 auto; background: #fff; }
+  .management .stat-card .stat-icon .ui-icon { width: 20px; height: 20px; }
+  .management .stats-grid .stat-card:first-child { background: var(--g-sombre); color: #fff; }
+  .management .stats-grid .stat-card:first-child p { color: #cfe0f5; }
+
+  /* Filtres et formulaires : champs blancs sur bloc gris */
+  .management .filters { padding: 18px 20px; }
+  .management .field { font-size: 13px; color: var(--g-texte); }
+  .management .field input, .management .field select { min-height: 44px; padding: 9px 16px; border-color: var(--g-trait); border-radius: 22px; font-size: 14px; }
+  /* Un fichier local pour la flèche : la politique de sécurité du site bloque les images intégrées au CSS. */
+  .management .field select { padding-right: 40px; appearance: none; background: #fff url('../assets/icons/chevron-down.svg') no-repeat right 16px center / 16px; text-overflow: ellipsis; }
+  .management .field textarea { padding: 12px 16px; border-color: var(--g-trait); border-radius: 18px; font-size: 14px; }
+  .management .field input::placeholder { color: #66778f; }
+  .management .field input[type="checkbox"] { min-height: 0; }
+  .management .field small, .management .form-help { font-size: 12px; color: var(--g-discret); }
+  .management .rdv-filtres > .btn { min-height: 44px; }
+  .management .form-actions, .management .settings-panel > h2:not(:first-of-type), .management .confirmation-compte { border-color: var(--g-trait); }
+  .management .native-disclosure { border-color: var(--g-trait); border-radius: 18px; }
+  .management .native-disclosure > summary { border-radius: 18px; }
+
+  /* Fiches */
+  .management .detail-list { font-size: 14px; color: var(--g-texte); }
+  .management .detail-list > div { border-color: var(--g-trait); }
+  .management .detail-list dt { color: var(--g-discret); }
+  .management .detail-list dd { color: #0a194c; }
+  .management .record-detail:target { outline-color: #9cbcf6; }
+
+  /* Tableaux */
+  .management .data-table { font-size: 14px; color: var(--g-texte); }
+  .management .data-table th { font-size: 13px; }
+  .management .data-table thead th { background: none; color: var(--g-discret); }
+  .management .data-table td { border-color: var(--g-trait); }
+  .management .data-table td a { color: var(--g-lien); }
+  .management .data-table td a strong { color: inherit; }
+  .management .data-table tbody tr:hover { background: none; }
+  .management .cell-note { font-size: 12px; color: var(--g-discret); }
+  .management .table-footer { padding-top: 18px; font-size: 14px; color: var(--g-discret); }
+
+  /* Onglets et périodes en pilules */
+  .management .onglets-reglages { gap: 8px; border: 0; }
+  .management .onglets-reglages a, .management .periodes a { min-height: 40px; padding: 8px 18px; border: 0; border-radius: var(--g-pilule); font-size: 14px; color: var(--g-texte); }
+  .management .onglets-reglages a { background: var(--g-bloc); }
+  .management .periodes a { padding-inline: 14px; background: #fff; }
+  .management .onglets-reglages a:hover, .management .periodes a:hover { background: var(--g-bloc-survol); }
+  .management .onglets-reglages a[aria-current], .management .periodes a[aria-current] { background: var(--g-sombre); color: #fff; }
+
+  /* Rapports */
+  .rapports .report-bars li, .rapports .report-specialty-name, .rapports .report-legend, .rapports .report-method, .rapport-vide p { font-size: 13px; }
+  .rapports .report-legend > li, .rapports .report-bars > li { border-color: var(--g-trait); }
+  .barre-part rect:first-child { fill: #d9e0e8; }
+  .management.management .rapports .data-table { font-size: 13px; }
+  .rapports .data-table thead th { background: var(--g-bloc); }
+  .rapports .data-table th, .rapports .data-table td { border-color: var(--g-trait); }
+  .rapports .data-table tbody th a { color: var(--g-lien); }
+  .histogramme .colonne { font-size: 11px; color: var(--g-discret); }
+  .histogramme svg { border-color: #c6d0dc; }
+  .hors-plage { font-size: 12px; }
+
+  /* Connexion */
+  .login-page .login-brand-panel { margin: 14px 0 14px 14px; border-radius: 22px; background: var(--g-sombre); }
+  .login-page .login-form-panel { background: #fff; }
+  .login-page .login-card input { border-color: transparent; border-radius: 27px; padding-inline: 20px; background: var(--g-bloc); }
+  .login-page .login-card input::placeholder { color: #5b6c85; }
+  .login-page .login-submit { border-radius: 27px; }
+  .login-page .login-lock { border-radius: 50%; }
+}
+
+/* Chaque ligne de liste devient une pastille séparée. */
+@media screen and (min-width: 761px) {
+  .management .rdv-table { border-collapse: separate; border-spacing: 0 7px; }
+  .management .rdv-table thead th { padding: 4px 10px 0; }
+  .management .rdv-table td { padding: 12px 10px; border: 0; background: var(--g-bloc); }
+  /* Garder les mots entiers : le tableau défile si la place manque. */
+  .management .rdv-table td, .management .rdv-table td:not(:first-child) { overflow-wrap: break-word; }
+  .management .rdv-table tbody tr:hover td { background: var(--g-bloc-survol); }
+  .management .rdv-table th:first-child, .management .rdv-table td:first-child { padding-left: 22px; }
+  .management .rdv-table th:last-child, .management .rdv-table td:last-child { padding-right: 22px; }
+  .management .rdv-table td:first-child { border-radius: var(--g-rayon) 0 0 var(--g-rayon); }
+  .management .rdv-table td:last-child { border-radius: 0 var(--g-rayon) var(--g-rayon) 0; }
+}
+@media screen and (max-width: 760px) {
+  .management .rdv-panel .rdv-table tr { margin-bottom: 8px; padding: 10px 16px; border: 0; border-radius: var(--g-rayon); background: var(--g-bloc); }
+  .management .rdv-table td, .management .rdv-table td:first-child { font-size: 14px; }
+  .management .rdv-table td::before { font-size: 13px; color: var(--g-discret); }
+}
+@media screen and (min-width: 1101px) and (max-width: 1300px) {
+  .management { --nav-width: 228px; }
+  .management .sidebar nav a { gap: 10px; padding-inline: 13px; white-space: nowrap; }
+  .management .rdv-table td, .management .rdv-table thead th { padding-inline: 7px; }
+  .management .rdv-table .badge { padding-inline: 9px; }
+}
+/* Sur un écran peu haut, réduire les espaces mais jamais les boutons. Le menu défile si besoin. */
+@media screen and (max-height: 780px) {
+  .management .management-brand { margin-bottom: 20px; }
+  .management .sidebar { padding-block: 18px 14px; }
+  .management .sidebar nav { margin-bottom: 14px; }
+  .management .sidebar-help { padding-top: 14px; }
+  .management .sidebar-help p { display: none; }
+}
+@media screen and (max-height: 620px) {
+  .management .management-brand { margin-bottom: 10px; }
+  .management .sidebar { padding-block: 10px; }
+  .management .sidebar nav { gap: 3px; }
+}
+@media screen and (min-width: 1101px) {
+  .management main { padding-top: 14px; }
+  .management .management-heading h1 { font-size: 36px; }
+}
+@media screen and (max-width: 800px) {
+  .management .heading-description { font-size: 14px; }
+  .management .management-heading > .btn { margin-top: 14px; }
+  .management .panel { padding: 18px; }
+  .management .rdv-panel { padding: 8px 0 0; }
+  .management .stat-card { padding: 16px; min-height: 92px; }
+}
+@media screen and (max-width: 480px) {
+  .management .stat-card strong { font-size: 24px; }
+  .management .panel-heading > a:first-of-type { margin-left: 0; }
+  .management .rapports .periodes { gap: 8px; }
+  .management .stat-card .stat-icon { width: 32px; height: 32px; }
+  .management .stat-card .stat-icon .ui-icon { width: 17px; height: 17px; }
+}
+@media screen and (max-width: 800px) {
+  .login-page .login-brand-panel { margin: 14px 14px 0; }
+}
+
+/* ==========================================================================
+   7. TABLEAU DE BORD : prochain rendez-vous, statuts et aperçu par jour
+   ========================================================================== */
+.tableau-bord { font-variant-numeric: tabular-nums; }
+.tableau-bord p + p { margin-top: 0; }
+.tableau-bord .management-heading > .btn { flex-shrink: 0; }
+.synthese { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 12px; margin-bottom: 26px; }
+
+.management .prochain-rdv { display: flex; flex-direction: column; align-items: flex-start; background: var(--g-sombre); color: #fff; }
+.prochain-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; width: 100%; }
+.prochain-heure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 14px 0 18px; }
+.prochain-heure strong { font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+.prochain-heure span, .prochain-vide { color: #cfe0f5; }
+.prochain-vide { margin: 14px 0 22px; }
+.prochain-details { display: grid; gap: 8px; width: 100%; margin: 0 0 22px; }
+.prochain-details > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; }
+.prochain-details dt { color: #b3cae6; }
+.prochain-details dd { margin: 0; overflow-wrap: anywhere; }
+.prochain-details > div:first-child dd { font-weight: 600; }
+.prochain-rdv > .btn { margin-top: auto; color: var(--g-lien); }
+.prochain-rdv > .btn:focus-visible { outline-color: #fff; }
+
+.management .etat-rdv { display: flex; flex-direction: column; padding: 0; background: none; }
+.etat-rdv .panel-heading { margin: 0; padding: 4px 4px 0; }
+.etat-rdv .panel-heading span { font-size: 13px; color: var(--g-discret); }
+.etat-total { margin-bottom: 12px; padding: 0 4px; color: var(--g-texte); }
+.etat-total strong { margin-right: 4px; font-size: 30px; font-weight: 600; letter-spacing: -.03em; color: #0a194c; }
+.etat-statuts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; flex: 1; margin: 0; padding: 0; list-style: none; }
+.etat-statuts li { grid-column: span 2; }
+.etat-statuts li:nth-child(n+4) { grid-column: span 3; }
+.etat-statuts a { display: grid; grid-template-columns: minmax(0, 1fr) 10px; align-content: center; gap: 4px 8px; height: 100%; min-height: 84px; padding: 14px 18px; border-radius: var(--g-rayon); background: var(--g-bloc); }
+.etat-statuts a:hover { text-decoration: none; }
+/* Chaque carte prend la couleur de son statut, en transparence. */
+.etat-statuts .statut-orange { background: #f58c1229; }
+.etat-statuts .statut-blue { background: #0864ff24; }
+.etat-statuts .statut-green { background: #00997726; }
+.etat-statuts .statut-purple { background: #8459cd29; }
+.etat-statuts .statut-red { background: #e9365724; }
+.etat-statuts .statut-orange:hover { background: #f58c1247; }
+.etat-statuts .statut-blue:hover { background: #0864ff3d; }
+.etat-statuts .statut-green:hover { background: #00997742; }
+.etat-statuts .statut-purple:hover { background: #8459cd45; }
+.etat-statuts .statut-red:hover { background: #e936573d; }
+.etat-statuts svg { grid-column: 2; grid-row: 1; align-self: center; }
+.etat-statuts .etat-jauge { display: block; grid-column: 1 / -1; grid-row: 3; margin-top: 5px; }
+.etat-statuts small { grid-column: 1 / -1; grid-row: 4; font-size: 12px; color: var(--g-texte); }
+.etat-statuts span { grid-column: 1; grid-row: 1; color: var(--g-texte); }
+.etat-statuts strong { grid-column: 1; grid-row: 2; font-size: 26px; font-weight: 600; line-height: 1.2; color: #0a194c; }
+
+/* Un registre : la date dans une tuile, puis une ligne fine par rendez-vous. */
+.agenda-jour { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 12px 0; }
+.agenda-jour + .agenda-jour { border-top: 1px solid var(--g-ligne); }
+.agenda-jour .agenda-date { align-self: start; display: grid; align-content: center; justify-items: center; min-height: 92px; padding: 10px 6px; border-radius: 18px; background: var(--g-sombre); color: #fff; font-size: 14px; font-weight: 400; line-height: 1.25; letter-spacing: 0; text-align: center; }
+.agenda-date strong { font-size: 28px; font-weight: 600; line-height: 1.1; }
+.agenda-date small { margin-top: 4px; font-size: 12px; color: #b3cae6; }
+.agenda-jour .agenda-passes { background: var(--g-bloc); color: var(--g-texte); font-size: 13px; }
+.agenda-jour ul { margin: 0; padding: 0; list-style: none; }
+/* Toute la ligne ouvre la fiche : le lien couvre son élément li. */
+.agenda-jour li { position: relative; display: grid; grid-template-columns: 112px minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr) 112px 44px; align-items: center; gap: 16px; min-height: 92px; padding: 10px 12px; }
+.agenda-jour li + li { border-top: 1px solid var(--g-ligne); }
+.agenda-jour li:hover { background: #f6f8fa; }
+.agenda-jour li p { min-width: 0; line-height: 1.45; overflow-wrap: anywhere; color: var(--g-texte); }
+.agenda-jour li strong { font-weight: 600; color: #0a194c; }
+.agenda-jour li small { display: block; font-size: 12px; color: var(--g-discret); }
+.agenda-jour .agenda-heure strong { font-size: 18px; }
+.agenda-jour li .badge { justify-self: start; }
+.agenda-jour li > a { justify-self: end; font-weight: 600; color: var(--g-lien); }
+.agenda-jour li > a::after { content: ''; position: absolute; inset: 0; }
+.agenda-jour li > a:focus-visible { outline: none; }
+.agenda-jour li > a:focus-visible::after { outline: 3px solid #0063ff; outline-offset: -2px; }
+
+@media (min-width: 651px) and (max-width: 1300px) {
+  .synthese { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+  .agenda-jour li { grid-template-columns: 104px minmax(0, 1.2fr) minmax(0, 1.2fr) 112px 40px; gap: 2px 16px; }
+  .agenda-salle { grid-column: 3; grid-row: 2; }
+  .agenda-jour li > :not(.agenda-medecin):not(.agenda-salle) { grid-row: 1 / span 2; }
+}
+@media (max-width: 800px) {
+  .tableau-bord .management-heading > .btn { margin-top: 14px; }
+  .synthese { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .tableau-bord .management-heading > .btn, .prochain-rdv > .btn { width: 100%; }
+  .prochain-heure strong { font-size: 38px; }
+  .etat-statuts li, .etat-statuts li:nth-child(n+4) { grid-column: span 3; }
+  .etat-statuts li:last-child { grid-column: 1 / -1; }
+  .etat-statuts a { min-height: 76px; }
+  .agenda-jour { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .agenda-jour .agenda-date { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; min-height: 0; padding: 8px 16px; border-radius: 14px; }
+  .agenda-date strong { font-size: 20px; }
+  .agenda-date small { margin: 0 0 0 auto; }
+  .agenda-jour li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; min-height: 0; padding: 14px 4px; }
+  .agenda-jour li > * { grid-column: 1 / -1; }
+  .agenda-jour li > .agenda-heure { grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: 8px; }
+  .agenda-jour li > .badge { grid-column: 2; grid-row: 1; }
+  .agenda-jour li > .agenda-salle { grid-column: 1; grid-row: 4; }
+  .agenda-jour li > a:last-child { grid-column: 2; grid-row: 4; }
+}
+@media print {
+  .management .prochain-rdv { background: none; color: #000; }
+  .prochain-rdv * { color: #000 !important; }
+  .agenda-jour { break-inside: avoid; }
+  .agenda-jour .agenda-date { border: 1px solid #d9e0e8; background: none; color: #000; }
+  .agenda-date small { color: #000; }
+  .tableau-bord .btn, .agenda .panel-heading a, .agenda-jour li > a { display: none; }
 }

@@ -1,7 +1,7 @@
 <main id="contenu" tabindex="-1">
   <div class="management-heading">
     <div>
-      <p class="section-label">RENDEZ-VOUS</p>
+      <p class="section-label">Rendez-vous</p>
       <h1>Gestion des rendez-vous</h1>
       <p class="heading-description">Les prochaines consultations apparaissent en premier. Horaires de Kinshasa.</p>
     </div>
