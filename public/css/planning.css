@@ -41,3 +41,39 @@
 #confirm-help a, .notification-detail a { color: #0054d5; text-decoration: underline; }
 #rdv-reference { overflow-wrap: anywhere; }
 #confirmation .booking-actions { flex-wrap: wrap; }
+
+.patient-appointments[hidden], .patient-appointments [hidden] { display: none; }
+.patient-appointments { max-width: 58rem; }
+.patient-appointments .booking-heading { margin-bottom: 1.5rem; }
+#profil-message:empty, #mes-rdv-message:empty { display: none; }
+.patient-profile-card, #mes-rdv-groupes > section {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  margin-bottom: 1.25rem;
+  background: white;
+  border: 1px solid #d7e4f7;
+  border-radius: 16px;
+}
+.patient-profile-card h2, #mes-rdv-groupes h2 { margin: 0 0 .75rem; font-size: 1.35rem; }
+#mes-rdv-groupes ul { list-style: none; padding: 0; margin: 0; }
+#mes-rdv-groupes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .6rem 1.25rem;
+  padding: .9rem 0;
+  overflow-wrap: anywhere;
+}
+#mes-rdv-groupes li + li { border-top: 1px solid #deE8f7; }
+#mes-rdv-groupes li p { margin: .25rem 0; }
+.patient-rdv-status {
+  justify-self: start;
+  border-radius: 6px;
+  padding: .25rem .65rem;
+  background: #eaf2ff;
+  color: #174d85;
+}
+@media (max-width: 600px) {
+  #mes-rdv-groupes li { grid-template-columns: minmax(0, 1fr) auto; }
+  #mes-rdv-groupes li div { grid-column: 1 / -1; }
+  #mes-rdv-groupes li a { padding: .65rem 0; }
+}

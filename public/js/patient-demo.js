@@ -9,8 +9,10 @@
   // Conserver le médecin choisi dans l’annuaire lors du passage par la connexion.
   const doctor = new URLSearchParams(location.search).get('medecin');
   const reference = new URLSearchParams(location.search).get('rdv');
+  const vue = new URLSearchParams(location.search).get('vue');
   const selection = reference ? '?rdv=' + encodeURIComponent(reference)
-    : doctor ? '?medecin=' + encodeURIComponent(doctor) : '';
+    : doctor ? '?medecin=' + encodeURIComponent(doctor)
+    : ['mes-rendez-vous', 'mon-profil'].includes(vue) ? '?vue=' + vue : '';
   const header = document.querySelector('.public-header');
   const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bolingo-session') : null;
   tabs?.addEventListener('message', () => {
@@ -29,8 +31,9 @@
     rdv_termine: 'Consultation terminée'
   };
 
-  async function api(fields) {
+  async function api(fields, automatique = false) {
     const options = {cache: 'no-store', signal: AbortSignal.timeout(15000)};
+    if (automatique) options.headers = {'X-Bolingo-Refresh': '1'};
     if (fields) {
       options.method = 'POST';
       options.headers = {'X-CSRF-Token': csrf};
@@ -118,6 +121,8 @@
             <div class="header-account-menu">
               <p class="header-account-note" id="compte-note"></p>
               <a href="rendez-vous.html">Mon espace patient</a>
+              <a href="rendez-vous.html?vue=mon-profil">Mon profil</a>
+              <a href="rendez-vous.html?vue=mes-rendez-vous">Mes rendez-vous</a>
               <button type="button" data-logout>Se déconnecter</button>
             </div>
           </details>`;
@@ -157,9 +162,9 @@
     }));
   }
 
-  async function actualiserMessages() {
+  async function actualiserMessages(automatique = false) {
     if (!patient || document.hidden) return;
-    const compte = (await api()).patient;
+    const compte = (await api(null, automatique)).patient;
     if (compte?.id !== patient.id) { location.reload(); return; }
     const dernier = compte.notifications[0];
     if (dernier?.numero === messages[0]?.numero) return;
@@ -168,7 +173,7 @@
       updateBadge(bell);
       if (!bell.querySelector('.notification-detail')) showList(bell);
     });
-    if (reference && messages.some(m => m.reference === reference)) {
+    if (!reference || messages.some(m => m.reference === reference)) {
       window.dispatchEvent(new Event('bolingo-rdv'));
     }
   }
@@ -298,7 +303,7 @@
     if (event.target.open) actualiserMessages().catch(() => {});
     else showList(event.target);
   }, true);
-  document.addEventListener('visibilitychange', () => actualiserMessages().catch(() => {}));
+  document.addEventListener('visibilitychange', () => actualiserMessages(true).catch(() => {}));
   document.addEventListener('keydown', event => {
     if (event.key !== 'Escape') return;
     document.querySelectorAll(openPatientMenus).forEach(details => {

@@ -3405,3 +3405,29 @@ body .btn:disabled::after {
   .rapports .report-method, .rapports .data-table { font-size: 10px; }
   .rapports .data-table th, .rapports .data-table td { padding: 5px; }
 }
+
+/* Paramètres du personnel et de la clinique. */
+.reglages .onglets-reglages, .actions-compte { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 18px; font-size: 14px; font-weight: 600; }
+.reglages .onglets-reglages { border-bottom: 1px solid #dae6fa; }
+.onglets-reglages a, .actions-compte a { padding: 11px 2px; }
+.onglets-reglages a { color: #526890; border-bottom: 3px solid transparent; }
+.onglets-reglages a[aria-current], .onglets-reglages a:hover { color: #075bff; border-color: #075bff; }
+.actions-compte .desactiver { color: #ab2441; }
+.reglages .settings-panel { max-width: 960px; }
+.reglages .settings-panel, .reglages .rdv-table td { overflow-wrap: anywhere; }
+.reglages .settings-panel > h2:not(:first-of-type), .reglages .confirmation-compte { border-top: 1px solid #dfebf9; padding-top: 20px; margin-top: 22px; }
+.reglages .form-grid { margin-top: 16px; align-items: start; }
+.reglages .field[hidden] { display: none; }
+.reglages .confirmation-compte .field { max-width: 460px; }
+.reglages .field small { color: #506588; font-size: 12px; font-weight: 400; }
+.reglages .checkbox-label { align-self: center; display: flex; align-items: center; gap: 10px; line-height: 1.5; font-size: 13px; }
+.reglages .checkbox-label input { width: 18px; height: 18px; flex-shrink: 0; }
+.droits-profils { margin-top: 16px; color: #405681; font-size: 13px; line-height: 1.7; }
+.droits-profils summary { color: #0754cb; cursor: pointer; font-weight: 600; }
+.droits-profils p { margin-top: 8px; }
+@media (max-width: 680px) {
+  .reglages .settings-panel { padding: 18px 14px; }
+  .reglages .form-actions { flex-direction: column-reverse; }
+  .reglages .rdv-table td { overflow-wrap: anywhere; }
+  .reglages .actions-compte { font-size: 13px; gap: 4px 18px; }
+}

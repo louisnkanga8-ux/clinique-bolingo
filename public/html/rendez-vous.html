@@ -83,8 +83,8 @@
             </summary>
             <div class="header-account-menu">
               <p class="header-account-note" id="compte-note">Espace patient</p>
-              <button type="button" disabled aria-describedby="compte-note">Mon profil</button>
-              <button type="button" disabled aria-describedby="compte-note">Mes rendez-vous</button>
+              <a href="rendez-vous.html?vue=mon-profil">Mon profil</a>
+              <a href="rendez-vous.html?vue=mes-rendez-vous">Mes rendez-vous</a>
               <button type="button" data-logout>Se déconnecter</button>
             </div>
           </details>
@@ -117,6 +117,47 @@
     -->
     <main id="contenu" class="booking-page">
       <!-- ===== Étape « Choisir un service » : visible avec l'adresse rendez-vous.html#service ===== -->
+      <section class="container booking-container patient-appointments" id="mon-profil" aria-labelledby="mon-profil-titre" hidden>
+        <div class="booking-heading">
+          <p class="eyebrow">Mon espace patient</p>
+          <h1 id="mon-profil-titre">Mon profil</h1>
+        </div>
+        <p id="profil-message" role="status">Chargement de votre profil…</p>
+        <button class="button button-secondary" id="profil-reessayer" type="button" hidden>Réessayer</button>
+        <div id="profil-fiche" hidden>
+            <section class="patient-profile-card">
+              <h2>Identité</h2>
+              <dl class="review-list">
+                <div><dt>ID patient</dt><dd data-profil="ID_Patient"></dd></div>
+                <div><dt>Nom</dt><dd data-profil="Nom"></dd></div>
+                <div><dt>Postnom</dt><dd data-profil="Postnom"></dd></div>
+                <div><dt>Prénom</dt><dd data-profil="Prenom"></dd></div>
+                <div><dt>Sexe</dt><dd data-profil="Sexe"></dd></div>
+              </dl>
+            </section>
+            <section class="patient-profile-card">
+              <h2>Coordonnées</h2>
+              <dl class="review-list">
+                <div><dt>Téléphone</dt><dd data-profil="Telephone"></dd></div>
+                <div><dt>Province</dt><dd data-profil="Province"></dd></div>
+                <div><dt>Ville</dt><dd data-profil="Ville"></dd></div>
+                <div><dt>Commune</dt><dd data-profil="Commune"></dd></div>
+              </dl>
+            </section>
+        </div>
+        <a class="button button-secondary" href="rendez-vous.html?vue=mes-rendez-vous">Mes rendez-vous</a>
+      </section>
+      <section class="container booking-container patient-appointments" id="mes-rendez-vous" aria-labelledby="mes-rdv-titre" hidden>
+        <div class="booking-heading">
+          <p class="eyebrow">Mon espace patient</p>
+          <h1 id="mes-rdv-titre">Mes rendez-vous</h1>
+          <p>Horaires de Kinshasa</p>
+        </div>
+        <p id="mes-rdv-message" role="status">Chargement de vos rendez-vous…</p>
+        <button class="button button-secondary" id="mes-rdv-reessayer" type="button" hidden>Réessayer</button>
+        <div id="mes-rdv-groupes"></div>
+        <a class="button button-primary" href="rendez-vous.html">Prendre rendez-vous</a>
+      </section>
       <div id="service" class="booking-step">
         <!--
           Conteneur centré : limite la largeur de lecture tout en gardant des marges adaptées aux
@@ -825,6 +866,7 @@
               </dl>
             </section>
             <div class="booking-actions">
+              <a class="button button-secondary" href="rendez-vous.html?vue=mes-rendez-vous">Mes rendez-vous</a>
               <a class="button button-secondary" href="rendez-vous.html">Nouveau rendez-vous</a>
               <button class="button button-primary" type="button" id="rdv-reessayer" hidden>Relancer la vérification</button>
               <a class="button button-primary" href="index.html">Retour à l’accueil</a>

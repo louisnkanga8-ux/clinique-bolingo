@@ -32,6 +32,32 @@ function recu(PDO $pdo, string $patient, string $reference): ?array
     return $lire->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
+/**
+ * Classer comme en gestion, selon l’heure de Kinshasa. Un rendez-vous en cours
+ * reste dans la première liste jusqu’à sa fin. L’identité provient de la session.
+ */
+function rendezVousPatient(PDO $pdo, string $patient): array
+{
+    $maintenant = new DateTimeImmutable('now', new DateTimeZone('Africa/Kinshasa'));
+    $lire = $pdo->prepare("SELECT r.ID_RDV AS reference, r.Date AS jour,
+        TIME_FORMAT(r.Heure_Debut, '%H:%i') AS heure, r.Statut AS statut,
+        CONCAT_WS(' ', m.Prenom, m.Nom, m.Postnom) AS medecin, m.Specialite AS service,
+        CASE WHEN r.Statut IN ('Confirmé', 'En attente', 'Reporté')
+            AND TIMESTAMP(r.Date, COALESCE(r.Heure_Fin, r.Heure_Debut, '23:59:59')) > ?
+            THEN TIMESTAMP(r.Date, COALESCE(r.Heure_Debut, '00:00:00')) END AS prochain
+        FROM rendezvous r JOIN medecins m ON m.ID_Medecin = r.Medecin
+        WHERE r.Patient = ?
+        ORDER BY prochain IS NULL, prochain, r.Date DESC, r.Heure_Debut DESC, r.ID_RDV DESC");
+    $lire->execute([$maintenant->format('Y-m-d H:i:s'), $patient]);
+    $liste = ['aVenir' => [], 'historique' => []];
+    while ($rdv = $lire->fetch(PDO::FETCH_ASSOC)) {
+        $groupe = $rdv['prochain'] === null ? 'historique' : 'aVenir';
+        unset($rdv['prochain']);
+        $liste[$groupe][] = $rdv;
+    }
+    return $liste;
+}
+
 /** Contrôle le format de la sélection. La disponibilité réelle sera vérifiée par creneau(). */
 function verifierChoix(string $medecin, string $jour, string $heure): void
 {
@@ -52,9 +78,9 @@ function verrouillerJour(PDO $pdo, string $jour): void
 }
 
 /** Recalcule la journée avec les règles de planning.php et détermine la salle et l’heure de fin. */
-function creneau(PDO $pdo, string $patient, string $medecin, string $jour, string $heure, ?string $exclure = null): array
+function creneau(PDO $pdo, string $patient, string $medecin, string $jour, string $heure, ?string $exclure = null, ?int $duree = null): array
 {
-    $planning = calculerDisponibilites($pdo, null, $patient, $jour, $exclure);
+    $planning = calculerDisponibilites($pdo, null, $patient, $jour, $exclure, $duree);
     $salle = $planning['medecins'][$medecin]['jours'][$jour][$heure] ?? null;
     if ($salle === null) {
         throw new DomainException('Ce créneau n’est plus disponible pour vous. Choisissez une autre heure.');
@@ -72,7 +98,7 @@ function notifierRdv(PDO $pdo, string $patient, string $reference, string $type)
 }
 
 /** Étape 1. Enregistrer la demande en attente et renvoyer son reçu. */
-function reserver(PDO $pdo, string $patient, string $medecin, string $jour, string $heure, string $envoi): array
+function reserver(PDO $pdo, string $patient, string $medecin, string $jour, string $heure, string $envoi, ?int $dureeAffichee = null): array
 {
     verifierChoix($medecin, $jour, $heure);
     if (!preg_match('/^[a-f0-9]{32}$/D', $envoi)) {
@@ -89,6 +115,9 @@ function reserver(PDO $pdo, string $patient, string $medecin, string $jour, stri
         $reference = $lire->fetchColumn();
         if (!$reference) {
             [$salle, $fin, $minutes, $tranche] = creneau($pdo, $patient, $medecin, $jour, $heure);
+            if ($dureeAffichee !== null && $dureeAffichee !== $minutes) {
+                throw new DomainException('La durée a changé. Actualisez les horaires avant de confirmer.');
+            }
             $pdo->prepare('INSERT INTO reservations_web (Cle_Envoi) VALUES (?)')->execute([$cle]);
             // Le numéro généré par MariaDB sert à construire la référence WEB suivie de sept chiffres.
             $numero = (int) $pdo->lastInsertId();
@@ -135,7 +164,7 @@ function verifierDemande(PDO $pdo, string $patient, string $reference): array
     try {
         // Verrouiller la journée puis relire la ligne. Entre les deux étapes, la réception a pu annuler la demande.
         verrouillerJour($pdo, $demande['jour']);
-        $lire = $pdo->prepare("SELECT r.Medecin, r.Date, r.Statut, TIME_FORMAT(r.Heure_Debut, '%H:%i') AS heure FROM rendezvous r
+        $lire = $pdo->prepare("SELECT r.Medecin, r.Date, r.Statut, r.Duree_Minutes, TIME_FORMAT(r.Heure_Debut, '%H:%i') AS heure FROM rendezvous r
             JOIN reservations_web w ON w.ID_RDV = r.ID_RDV
             WHERE r.ID_RDV = ? AND r.Patient = ? FOR UPDATE");
         $lire->execute([$reference, $patient]);
@@ -146,7 +175,7 @@ function verifierDemande(PDO $pdo, string $patient, string $reference): array
         if ($ligne['Statut'] === 'En attente') {
             try {
                 [$salle, $fin, $minutes, $tranche] = creneau($pdo, $patient, $ligne['Medecin'],
-                    $ligne['Date'], $ligne['heure'], $reference);
+                    $ligne['Date'], $ligne['heure'], $reference, $ligne['Duree_Minutes']);
                 $pdo->prepare("UPDATE rendezvous SET Statut = 'Confirmé', Salle = ?, Heure_Fin = ?,
                     Duree_Minutes = ?, Tranche_Horaire = ? WHERE ID_RDV = ? AND Patient = ?")
                     ->execute([$salle, $fin, $minutes, $tranche, $reference, $patient]);

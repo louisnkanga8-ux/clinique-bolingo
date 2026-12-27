@@ -26,6 +26,9 @@ try {
     $pdo = Bolingo\connexion();
     // GET sans référence fournit le calendrier du patient. Avec une référence, il renvoie le reçu correspondant.
     if ($methode === 'GET') {
+        if (($_GET['vue'] ?? '') === 'mes-rendez-vous') {
+            repondre(200, Bolingo\rendezVousPatient($pdo, $patient));
+        }
         if (!isset($_GET['reference'])) {
             repondre(200, Bolingo\planning($pdo, null, $patient));
         }
@@ -45,7 +48,8 @@ try {
         }
         // Pour une nouvelle demande, enregistrer d’abord la réservation puis vérifier son statut.
         ignore_user_abort(true);
-        $rdv = Bolingo\reserver($pdo, $patient, $_POST['medecin'], $_POST['jour'], $_POST['heure'], $_POST['envoi']);
+        $rdv = Bolingo\reserver($pdo, $patient, $_POST['medecin'], $_POST['jour'], $_POST['heure'], $_POST['envoi'],
+            isset($_POST['minutes']) ? (int) filter_var($_POST['minutes'], FILTER_VALIDATE_INT) : null);
         // Le serveur poursuit le contrôle même si le navigateur se ferme après l'envoi.
         if ($rdv['statut'] === 'En attente') {
             try {

@@ -27,6 +27,14 @@ Les neuf tables possèdent une clé primaire. Le contrôle des lignes a trouvé 
 
 Le planning contient toutefois des réservations qui se recouvrent. En comptant les **paires** sur une même date parmi les statuts « Confirmé » et « En attente », on trouve 2 paires pour un même médecin, 34 pour une même salle et 6 pour un même patient. Ces décomptes peuvent se recouper. Deux intervalles qui se touchent seulement à l’heure de fin sont compatibles. La clinique devra arbitrer ces cas avant d’utiliser ce planning en service.
 
+### Contrôler le planning avant le raccordement
+
+Dans phpMyAdmin, sélectionner la base de préparation contenant une copie autorisée des données, puis exécuter [controle-conflits-planning.sql](controle-conflits-planning.sql). Ce contrôle en lecture seule reprend les trois statuts qui occupent un créneau dans le backend, y compris « Reporté ». La première ligne donne le total des paires distinctes et le nombre de conflits par motif. Chaque ligne de détail contient la date, les deux références et leurs horaires. La valeur 1 signale le médecin, la salle ou le patient en commun.
+
+Sur les 10 000 rendez-vous du fichier d’Anna, cette règle donne **114 paires distinctes concernant 226 rendez-vous**. On compte 10 paires pour un médecin, 86 pour une salle et 19 pour un patient. Une paire cumule deux motifs. Le bilan précédent de 2, 34 et 6 porte sur les seuls statuts « Confirmé » et « En attente ».
+
+Pour chaque paire, la clinique vérifie les deux références et décide si le statut, la salle ou l’horaire doit changer. Après les corrections approuvées, relancer le contrôle sur la base de préparation. Conserver le rapport détaillé avec les données de travail privées de la clinique.
+
 ## Lancer et vérifier l’inscription
 
 Définir les variables d’environnement côté serveur. `BOLINGO_DB_USER` et `BOLINGO_DB_PASSWORD` fournissent les accès d’un compte applicatif. `BOLINGO_DB_HOST`, `BOLINGO_DB_PORT` et `BOLINGO_DB_NAME` prennent par défaut les valeurs `127.0.0.1`, `3306` et `gestion_de_rendezvous_medicaux`. Le compte utilisé pour importer le schéma peut être distinct du compte applicatif.
@@ -50,7 +58,18 @@ Un rafraîchissement restaure la confirmation via la session PHP. Une nouvelle t
 
 Le serveur PHP intégré, lancé sur 127.0.0.1, autorise la connexion avec le seul ID web dans les bases de test `bolingo_local` et `bolingo_validation` hébergées sur le poste. Configurer `BOLINGO_DB_NAME` en conséquence. Réserver ces bases aux dossiers fictifs. Le mode ID seul suppose que toute personne connaissant l’ID peut ouvrir le profil de test. Pour les dossiers réels, prévoir une vérification d’identité indépendante.
 
-Le compte applicatif doit pouvoir lire les colonnes ID_Patient, Nom, Postnom et Prenom de patients, lire inscriptions_web et notifications_patient, et modifier Lu_Le dans notifications_patient, en complément des droits d’inscription. Le serveur limite la lecture et la mise à jour au patient en session. Le bouton de déconnexion détruit la session. Les appels à l’API vérifient le délai d’inactivité de 30 minutes.
+Après le script 08, appliquer [09-connexion-patient.sql](09-connexion-patient.sql) sur chaque base de démonstration puis donner au compte PHP les droits suivants. Remplacer `bolingo_local` par `bolingo_validation` pour les tests.
+
+```sql
+GRANT SELECT, UPDATE (Echecs, Echeance)
+    ON bolingo_local.limite_connexion_patient TO 'bolingo_web'@'127.0.0.1';
+```
+
+Sur une même base, tous les navigateurs du poste partagent un compteur. Cinq ID de bon format mais inconnus dans une période de cinq minutes déclenchent une pause de cinq minutes à partir du dernier échec. Une connexion réussie remet le compteur à zéro. Pendant la pause, le serveur renvoie le statut HTTP 429 et le nombre de secondes restantes dans `Retry-After`. Les nouveaux essais pendant la pause ne la prolongent pas. Le compteur ne stocke aucun ID patient.
+
+Le compte applicatif doit pouvoir lire les colonnes ID_Patient, Nom, Postnom et Prenom de patients, lire inscriptions_web et notifications_patient, et modifier Lu_Le dans notifications_patient, en complément des droits d’inscription. Le serveur limite la lecture et la mise à jour au patient en session. Le bouton de déconnexion détruit la session. Les sessions patient et personnel expirent après 30 minutes sans activité ou 8 heures après la connexion, même en cas d’activité régulière. Le serveur contrôle ces délais à la requête suivante. Les actualisations automatiques signalées par `X-Bolingo-Refresh` ne prolongent pas la session. Un changement de base ou la première installation de cette mise à jour impose de se reconnecter. Les deux durées se règlent dans [duree-session.php](../backend/duree-session.php).
+
+Pour rejouer les tests, lancer `php database/test-connexion.php` avec le pilote PDO MySQL et les variables de la base locale `bolingo_validation`. Utiliser un compte de test pouvant créer des tables temporaires et lire la structure du compteur. Conserver les droits restreints du compte web. Le script simule les échéances sur sa propre connexion sans attendre les délais réels.
 
 ## Étape 4 – Consulter les disponibilités
 
@@ -60,7 +79,7 @@ Le compte applicatif doit pouvoir lire les colonnes ID_Patient, Nom, Postnom et 
 
 ### Comment PHP calcule les horaires
 
-Le navigateur appelle `GET /api/planning.php`. Le point d’entrée ouvre la connexion PDO et appelle `planning()` dans `backend/planning.php`. Le code charge les plages sur 28 jours à l’heure de Kinshasa. La plus courte durée positive de la table de référence sert de durée commune, soit 30 minutes dans la base fournie.
+Le navigateur appelle `GET /api/planning.php`. Le point d’entrée ouvre la connexion PDO et appelle `planning()` dans `backend/planning.php`. Le code charge les plages sur 28 jours à l’heure de Kinshasa. Appliquer aussi la [migration 08 et ses droits](#paramètres-et-comptes-du-personnel). La durée du planning vient des paramètres de la clinique, initialement 30 minutes dans la base fournie.
 
 Pour chaque début de consultation futur, `libre()` vérifie les conflits de médecin et `salleLibre()` cherche une salle ouverte sur toute la durée. Les rendez-vous en attente, confirmés et reportés bloquent leur créneau actuel. Une absence sur plusieurs jours est interprétée comme un intervalle continu. Les salles sont supposées interchangeables en attendant les règles de matériel par spécialité.
 
@@ -162,3 +181,22 @@ GRANT SELECT, INSERT (Nom), UPDATE (Nom)
 ```
 
 La fiche médecin conserve une seule spécialité. En cas de renommage, PHP met à jour le catalogue et les médecins liés dans une transaction. Une erreur annule les deux changements. Le planning et les écrans de rendez-vous affichent la spécialité actuelle du praticien, y compris sur les anciens rendez-vous. Les champs vides de l’import ne créent pas de spécialité. Voir les [essais en gestion](../gestion/README.md#gestion-des-spécialités).
+
+
+## Paramètres et comptes du personnel
+
+Exécuter [08-parametres.sql](08-parametres.sql) après les migrations précédentes, avant de charger la gestion ou le planning public. Conserver au moins une durée positive dans `tranches_horaire`. Ce script MariaDB peut être rejoué. Il complète `personnel` avec `Revision` et `Doit_Changer`, puis crée la fiche de la clinique à partir des coordonnées de démonstration. Il conserve les identifiants existants. Les sessions ouvertes avant cette mise à jour nécessitent une nouvelle connexion.
+
+Ajouter ces droits au compte PHP en adaptant le nom de la base et du compte.
+
+```sql
+GRANT SELECT, INSERT (Nom, Email, Mot_De_Passe, Profil, ID_Medecin, Doit_Changer),
+    UPDATE (Nom, Email, Mot_De_Passe, Profil, ID_Medecin, Actif, Echecs, Bloque_Jusqua, Revision, Doit_Changer)
+    ON bolingo_local.personnel TO 'bolingo_web'@'127.0.0.1';
+GRANT SELECT, UPDATE (Nom, Telephone, Email, Adresse, Ouverture, Fermeture, Duree, Alerte_Attente, Revision)
+    ON bolingo_local.parametres_clinique TO 'bolingo_web'@'127.0.0.1';
+```
+
+Seuls le nom, les coordonnées et les heures d’accueil de semaine sont renvoyés par `GET /api/clinique.php`. La durée des nouvelles consultations est choisie dans `tranches_horaire`. La vérification d’une demande existante et le report utilisent sa durée enregistrée.
+
+Les opérations d’administration nécessitent une session administrateur, le jeton CSRF et la confirmation du mot de passe actuel de l’administrateur. Les changements du compte incrémentent sa révision. À la requête suivante, une session ancienne est refusée même si un compte a été réactivé entre-temps. Voir les [essais de gestion](../gestion/README.md#paramètres-et-accès-du-personnel).

@@ -1,5 +1,6 @@
 <?php
 $titres = [
+    'compte' => 'Mon mot de passe',
     'accueil' => 'Tableau de bord de la clinique',
     'medecins' => 'Médecins',
     'parametres' => 'Paramètres',
@@ -26,6 +27,9 @@ $titres = [
     <link rel="stylesheet" href="gestion.css" />
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/cascade.js" defer></script>
+    <?php if ($page === 'parametres'): ?>
+    <script src="parametres.js" defer></script>
+    <?php endif; ?>
     <?php if ($page === 'rapports'): ?>
     <script src="rapports.js" defer></script>
     <?php endif; ?>
@@ -93,9 +97,9 @@ $titres = [
           <?php require $vues . 'menu.php'; ?>
         </nav>
         </details>
-        <?php if ($page !== 'planning'): ?>
+        <?php if (in_array('rendez-vous', $autorisees, true)): ?>
         <form method="get" class="global-search" role="search">
-          <input type="hidden" name="page" value="<?= in_array($page, ['medecins', 'salles', 'specialites', 'rendez-vous'], true) ? $page : 'patients' ?>">
+          <input type="hidden" name="page" value="<?= in_array($page, ['medecins', 'salles', 'specialites', 'rendez-vous', 'parametres'], true) ? $page : 'patients' ?>">
           <svg
             class="ui-icon"
             viewBox="0 0 24 24"
@@ -118,6 +122,7 @@ $titres = [
               'rendez-vous' => 'Rechercher un patient, un rendez-vous…',
               'medecins' => 'Rechercher un médecin ou une spécialité…',
               'salles' => 'Rechercher une salle ou un équipement…',
+              'parametres' => 'Rechercher un membre du personnel…',
               'specialites' => 'Rechercher une spécialité…',
               default => 'Rechercher un patient par nom ou ID…',
             } ?>"
@@ -126,7 +131,7 @@ $titres = [
         </form>
         <?php endif; ?>
         <div class="topbar-end">
-          <?php if ($page !== 'planning'): ?>
+          <?php if (in_array('rendez-vous', $autorisees, true)): ?>
           <a
             class="icon-btn notification-btn"
             href="?page=rendez-vous&amp;statut=En%20attente"
@@ -167,6 +172,7 @@ $titres = [
               </svg>
             </summary>
             <div class="profile-popover">
+              <a href="?page=compte">Mon mot de passe</a>
               <form action="?page=deconnexion" method="post">
                 <input type="hidden" name="csrf" value="<?= echapper($csrf) ?>">
                 <button type="submit">Se déconnecter</button>
@@ -182,7 +188,11 @@ $titres = [
           <?= echapper($retourRdv[1]) ?>
         </div>
       <?php endif; ?>
-      <?php require $vues . (in_array($page, ['salles', 'medecins'], true) ? 'ressources' : $page) . '.php'; ?>
+      <?php require $vues . (match ($page) {
+          'salles', 'medecins' => 'ressources',
+          'compte' => 'parametres',
+          default => $page,
+      }) . '.php'; ?>
       <footer class="management-footer">
         <span>BOLINGO · Espace de gestion</span><span>Kinshasa, RDC</span>
       </footer>

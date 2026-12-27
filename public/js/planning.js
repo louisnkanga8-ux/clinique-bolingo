@@ -131,7 +131,7 @@
       message.textContent = 'Demande en attente. Vérification du médecin, de la salle et de vos horaires…';
       try {
         envoi ??= crypto.randomUUID().replaceAll('-', '');
-        const rdv = await window.BolingoReservation.demander({medecin: doctor.id, jour: date, heure: hour, envoi});
+        const rdv = await window.BolingoReservation.demander({medecin: doctor.id, jour: date, heure: hour, minutes: data.minutes, envoi});
         location.replace('rendez-vous.html?rdv=' + encodeURIComponent(rdv.reference) + '#confirmation');
       } catch (error) {
         sending = false;
@@ -308,7 +308,7 @@
     $('#rdv-reference').textContent = 'Référence ' + rdv.reference;
     const values = {
       service: rdv.service, medecin: 'Dr ' + rdv.medecin,
-      date: format(rdv.jour), heure: rdv.heure + ' – ' + rdv.fin,
+      date: format(rdv.jour), heure: [rdv.heure, rdv.fin].filter(Boolean).join(' – ') || 'Heure à préciser',
       salle: confirmed ? rdv.salle : '—'
     };
     all('[data-recu]').forEach(dd => { dd.textContent = values[dd.dataset.recu] || '—'; });
@@ -328,10 +328,124 @@
     };
   }
 
+  // Les vues du compte partagent le document de réservation et son lien d’évitement.
+  function ouvrirVuePatient(id, titre) {
+    const zone = document.getElementById(id);
+    all('.booking-step, .booking-skip:not([href="#service"])').forEach(element => element.remove());
+    const saut = $('.booking-skip');
+    saut.href = '#' + id;
+    saut.classList.remove('booking-skip');
+    zone.hidden = false;
+    document.title = titre + ' · Bolingo';
+    document.querySelector('.header-account-menu a[href$="?vue=' + id + '"]')?.setAttribute('aria-current', 'page');
+  }
+
+  function afficherMonProfil() {
+    ouvrirVuePatient('mon-profil', 'Mon profil');
+    const message = $('#profil-message');
+    const reessayer = $('#profil-reessayer');
+    async function charger() {
+      reessayer.hidden = true;
+      message.textContent = 'Chargement de votre profil…';
+      try {
+        const reponse = await fetch('../api/patient.php?vue=mon-profil', {
+          cache: 'no-store', signal: AbortSignal.timeout(15000)
+        });
+        if (reponse.status === 401) {
+          location.replace('connexion.html?vue=mon-profil');
+          return;
+        }
+        if (!reponse.ok) throw new Error();
+        const {profil} = await reponse.json();
+        const sexes = {M: 'Masculin', F: 'Féminin'};
+        for (const champ of all('#profil-fiche [data-profil]')) {
+          const valeur = profil[champ.dataset.profil];
+          champ.textContent = (champ.dataset.profil === 'Sexe' ? sexes[valeur] : valeur) || 'Non renseigné';
+        }
+        $('#profil-fiche').hidden = false;
+        message.textContent = '';
+      } catch {
+        message.textContent = 'Impossible de charger votre profil pour le moment.';
+        reessayer.hidden = false;
+      }
+    }
+    reessayer.onclick = charger;
+    charger();
+  }
+
+  function afficherMesRendezVous() {
+    ouvrirVuePatient('mes-rendez-vous', 'Mes rendez-vous');
+    const groupes = $('#mes-rdv-groupes');
+    const message = $('#mes-rdv-message');
+    const reessayer = $('#mes-rdv-reessayer');
+
+    function rubrique(titre, rendezVous, vide) {
+      const section = document.createElement('section');
+      section.append(text('h2', titre));
+      if (!rendezVous.length) {
+        section.append(text('p', vide));
+        return section;
+      }
+      const liste = document.createElement('ul');
+      for (const rdv of rendezVous) {
+        const ligne = document.createElement('li');
+        const description = document.createElement('div');
+        const horaire = rdv.heure || 'Heure à préciser';
+        description.append(text('strong', format(rdv.jour) + ' · ' + horaire),
+          text('p', ['Dr ' + rdv.medecin, rdv.service].filter(Boolean).join(' · ')),
+          text('small', 'Réf. ' + rdv.reference));
+        const lien = text('a', 'Voir le détail', 'planning-link');
+        lien.href = 'rendez-vous.html?rdv=' + encodeURIComponent(rdv.reference) + '#confirmation';
+        lien.setAttribute('aria-label', 'Voir le détail du rendez-vous ' + rdv.reference);
+        ligne.append(description, text('span', rdv.statut, 'patient-rdv-status'), lien);
+        liste.append(ligne);
+      }
+      section.append(liste);
+      return section;
+    }
+
+    let enCours;
+    async function actualiser() {
+      enCours?.abort();
+      const requete = new AbortController();
+      enCours = requete;
+      reessayer.hidden = true;
+      try {
+        const reponse = await fetch('../api/rendez-vous.php?vue=mes-rendez-vous', {
+          cache: 'no-store', signal: AbortSignal.any([requete.signal, AbortSignal.timeout(15000)])
+        });
+        if (reponse.status === 401) {
+          location.replace('connexion.html?vue=mes-rendez-vous');
+          return;
+        }
+        if (!reponse.ok) throw new Error();
+        const donnees = await reponse.json();
+        groupes.replaceChildren(
+          rubrique('À venir', donnees.aVenir, 'Aucun rendez-vous à venir.'),
+          rubrique('Historique', donnees.historique, 'Aucun rendez-vous dans votre historique.')
+        );
+        message.textContent = '';
+      } catch {
+        if (requete.signal.aborted) return;
+        groupes.replaceChildren();
+        message.textContent = 'Impossible de charger vos rendez-vous pour le moment.';
+        reessayer.hidden = false;
+      }
+    }
+    reessayer.onclick = actualiser;
+    window.addEventListener('bolingo-rdv', actualiser);
+    actualiser();
+  }
+
   async function start() {
     const directoryPage = !!$('#recherche-medecin');
     const ref = new URLSearchParams(location.search).get('rdv');
     if (!directoryPage && !(await window.BolingoReservation.ready)) return;
+    if (!directoryPage && !ref) {
+      const vue = new URLSearchParams(location.search).get('vue');
+      if (vue === 'mon-profil') return afficherMonProfil();
+      if (vue === 'mes-rendez-vous') return afficherMesRendezVous();
+    }
     if (!directoryPage && ref) {
       if (location.hash !== '#confirmation') location.replace('#confirmation');
       window.addEventListener('hashchange', () => {

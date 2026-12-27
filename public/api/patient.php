@@ -7,6 +7,7 @@ declare(strict_types=1);
  */
 
 require_once dirname(__DIR__, 2) . '/backend/connexion.php';
+require_once dirname(__DIR__, 2) . '/backend/connexion-patient.php';
 require_once dirname(__DIR__, 2) . '/backend/session.php';
 
 /** Charge le profil associé à une inscription web et les messages de sa cloche. */
@@ -46,6 +47,19 @@ if ($methode === 'POST' && !hash_equals($_SESSION['csrf_patient'], $_SERVER['HTT
 }
 
 try {
+    // La fiche détaillée est chargée uniquement à l’ouverture de « Mon profil ».
+    if ($methode === 'GET' && ($_GET['vue'] ?? '') === 'mon-profil') {
+        $id = $_SESSION['patient'] ?? null;
+        if (!$id) {
+            repondre(401, ['erreur' => 'Reconnectez-vous pour consulter votre profil.']);
+        }
+        session_write_close();
+        require_once dirname(__DIR__, 2) . '/backend/patients.php';
+        $fiche = Bolingo\Gestion\lirePatient(Bolingo\connexion(), $id);
+        // Exposer uniquement les rubriques de l’inscription, même si la fiche de gestion évolue.
+        $champs = ['ID_Patient', 'Nom', 'Postnom', 'Prenom', 'Sexe', 'Telephone', 'Province', 'Ville', 'Commune'];
+        repondre(200, ['profil' => array_intersect_key($fiche, array_flip($champs))]);
+    }
     if ($action === 'deconnexion') {
         $_SESSION = [];
         session_destroy();
@@ -55,10 +69,7 @@ try {
 
     $patient = null;
     if ($action === 'connexion') {
-        // Un identifiant seul est réservé aux essais sur les bases fictives du poste.
-        if (PHP_SAPI !== 'cli-server' || ($_SERVER['REMOTE_ADDR'] ?? '') !== '127.0.0.1'
-            || !in_array(getenv('BOLINGO_DB_HOST') ?: '127.0.0.1', ['127.0.0.1', 'localhost'], true)
-            || !in_array(getenv('BOLINGO_DB_NAME'), ['bolingo_local', 'bolingo_validation'], true)) {
+        if (!Bolingo\connexionLocaleAutorisee()) {
             repondre(403, ['erreur' => 'La connexion par ID seul est réservée à la version locale de test.']);
         }
         $id = $_POST['ID_Patient'] ?? '';
@@ -66,7 +77,16 @@ try {
         if (!preg_match('/^PAT[0-9]{7}$/D', $id)) {
             repondre(422, ['erreur' => 'Saisissez PAT suivi des sept chiffres de votre ID patient.']);
         }
-        $patient = etatPatient(Bolingo\connexion(), $id);
+        $pdo = Bolingo\connexion();
+        $resultat = Bolingo\verifierIdLocal($pdo, $id);
+        if ($resultat['attente'] > 0) {
+            header('Retry-After: ' . $resultat['attente']);
+            repondre(429, ['erreur' => 'Trop de tentatives sur ce poste. Réessayez dans quelques minutes.']);
+        }
+        if (!$resultat['id']) {
+            repondre(401, ['erreur' => 'Connexion impossible. Vérifiez votre ID patient.']);
+        }
+        $patient = etatPatient($pdo, $resultat['id']);
         ouvrirSessionPatient($patient['id']);
     } elseif ($action === 'lecture') {
         $numero = filter_var($_POST['numero'] ?? null, FILTER_VALIDATE_INT);

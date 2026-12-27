@@ -73,12 +73,16 @@ function calculerDisponibilites(PDO $pdo, ?DateTimeImmutable $maintenant, ?strin
         $du = $au = $dateCible;
         $jour = new DateTimeImmutable($du, $zone);
     }
-    // 2. Choisir la plus courte durée positive par défaut. Pour un report, conserver la durée initiale.
+    // 2. Une nouvelle consultation suit le réglage de la clinique. Un report ou une
+    // demande en attente conserve la durée initiale, même après une modification.
+    if ($dureeDemandee === null) {
+        $dureeDemandee = (int) $pdo->query('SELECT Duree FROM parametres_clinique WHERE Id = 1')->fetchColumn();
+    }
     $requeteDuree = $pdo->prepare('SELECT Tranche, Minutes FROM tranches_horaire
-        WHERE Minutes > 0 AND (? IS NULL OR Minutes = ?) ORDER BY Minutes, Id LIMIT 1');
-    $requeteDuree->execute([$dureeDemandee, $dureeDemandee]);
+        WHERE Minutes > 0 AND Minutes = ? ORDER BY Id LIMIT 1');
+    $requeteDuree->execute([$dureeDemandee]);
     $tranche = $requeteDuree->fetch(PDO::FETCH_ASSOC);
-    if (!$tranche && $dureeDemandee !== null) {
+    if (!$tranche) {
         throw new \DomainException('La durée initiale ne figure pas dans les durées de la clinique.');
     }
     $duree = (int) ($tranche['Minutes'] ?? 0);

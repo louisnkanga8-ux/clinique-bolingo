@@ -1,118 +1,108 @@
-<main id="contenu" tabindex="-1">
-        <div class="management-heading">
-          <div>
-            <p class="section-label">PARAMÈTRES</p>
-            <h1>Paramètres de la clinique</h1>
-            <p class="heading-description">
-              Gérez les informations générales de la clinique.
-            </p>
-          </div>
-          <p class="breadcrumb">
-            <a href="?page=accueil">Accueil</a
-            ><span aria-hidden="true">›</span>Paramètres
-          </p>
-        </div>
-        <div id="page-content">
-          <!-- Champs préparés pour un futur formulaire POST, volontairement hors form : aucun envoi possible. -->
-          <section
-            class="panel settings-panel"
-            aria-labelledby="clinic-settings-title"
-          >
-            <h2 class="section-title" id="clinic-settings-title">
-              Informations générales de la clinique
-            </h2>
+<?php
+use const Bolingo\Personnel\PROFILS;
 
-            <fieldset class="static-fields">
-              <legend class="sr-only">Paramètres de la clinique</legend>
-              <div class="form-grid">
-                <label class="field full-width" for="clinic-name"
-                  >Nom de la clinique *<input
-                    id="clinic-name"
-                    name="nom"
-                    value="BOLINGO — Clinique Médicale"
-                    required
-                    maxlength="120"
-                    autocomplete="organization"
-                /></label>
-                <label class="field" for="clinic-phone"
-                  >Téléphone *<input
-                    id="clinic-phone"
-                    name="telephone"
-                    type="tel"
-                    value="+243 000 000 000"
-                    required
-                    maxlength="30"
-                    autocomplete="tel"
-                /></label>
-                <label class="field" for="clinic-email"
-                  >Adresse e-mail *<input
-                    id="clinic-email"
-                    name="email"
-                    type="email"
-                    value="clinique@example.com"
-                    required
-                    maxlength="254"
-                    autocomplete="email"
-                /></label>
-                <label class="field full-width" for="clinic-address"
-                  >Adresse *<textarea
-                    id="clinic-address"
-                    name="adresse"
-                    required
-                    maxlength="300"
-                    rows="2"
-                    autocomplete="street-address"
-                  >
-Kinshasa, République démocratique du Congo</textarea
-                  >
-                </label>
-                <label class="field" for="clinic-opening"
-                  >Heure d’ouverture *<input
-                    id="clinic-opening"
-                    name="ouverture"
-                    type="time"
-                    value="08:00"
-                    required
-                /></label>
-                <label class="field" for="clinic-closing"
-                  >Heure de fermeture *<input
-                    id="clinic-closing"
-                    name="fermeture"
-                    type="time"
-                    value="18:00"
-                    required
-                /></label>
-                <label class="field" for="clinic-duration"
-                  >Durée d’une consultation (minutes) *<input
-                    id="clinic-duration"
-                    name="duree_consultation"
-                    type="number"
-                    min="5"
-                    max="240"
-                    step="5"
-                    value="30"
-                    required
-                /></label>
-                <div class="field settings-preference">
-                  <label class="checkbox-label" for="clinic-notifications"
-                    ><input
-                      id="clinic-notifications"
-                      name="notifications"
-                      type="checkbox"
-                      checked
-                    />Afficher les rendez-vous en attente</label
-                  >
-                </div>
-              </div>
-              <div class="form-actions">
-                <a href="?page=parametres" class="btn btn-outline"
-                  >Rétablir les valeurs</a
-                ><button type="button" class="btn btn-primary" disabled>
-                  Enregistrer les modifications
-                </button>
-              </div>
-              <p class="form-help">Les champs marqués * sont obligatoires.</p>
-            </fieldset>
-          </section>
-        </div>
-      </main>
+$titre = match ($modeCompte) {
+    'liste'=>'Comptes du personnel', 'clinique'=>'Informations de la clinique',
+    'ajouter'=>'Ajouter un compte', 'modifier'=>'Modifier le compte',
+    'activer'=>'Réactiver le compte', 'desactiver'=>'Désactiver le compte',
+    'mot'=>'Mon mot de passe', 'reinitialiser'=>'Réinitialiser le mot de passe',
+};
+$lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode=' . $mode . '&amp;id=' . $id;
+?>
+<main id="contenu" class="med-gestion reglages" tabindex="-1">
+  <div class="management-heading">
+    <div>
+      <p class="section-label"><?= $personnel ? 'Mon compte' : 'Paramètres' ?></p>
+      <h1><?= $titre ?></h1>
+      <p class="heading-description"><?= match ($modeCompte) {
+          'liste'=>'Gérez les accès à l’espace de gestion et les rôles de votre équipe.',
+          'clinique'=>'Coordonnées publiques, accueil et préférences de rendez-vous.',
+          'ajouter'=>'Choisissez le rôle et les accès du nouveau membre de l’équipe.',
+          default=>echapper($ficheCompte['Nom'] . ' · ' . $ficheCompte['Email']),
+      } ?></p>
+    </div>
+    <?php if ($modeCompte === 'liste'): ?>
+      <a class="btn btn-primary" href="?page=parametres&amp;mode=ajouter">Ajouter un compte</a>
+    <?php elseif (!$personnel && $modeCompte !== 'clinique'): ?>
+      <a class="btn btn-outline" href="?page=parametres">← Liste des comptes</a>
+    <?php endif; ?>
+  </div>
+  <div id="page-content">
+    <?php if ($modeCompte === 'liste' || $modeCompte === 'clinique'): ?>
+      <nav aria-label="Paramètres" class="onglets-reglages">
+        <a href="?page=parametres"<?= $modeCompte === 'liste' ? ' aria-current="page"' : '' ?>>Personnel</a>
+        <a href="?page=parametres&amp;mode=clinique"<?= $modeCompte === 'clinique' ? ' aria-current="page"' : '' ?>>Clinique</a>
+      </nav>
+    <?php endif; ?>
+    <?php if ($message): ?><p class="retour-rdv retour-erreur" role="alert"><?= echapper($message) ?></p><?php endif; ?>
+    <?php if ($infoReglages): ?><p class="retour-rdv retour-succes" role="status"><?= echapper($infoReglages) ?></p><?php endif; ?>
+    <?php if ($modeCompte === 'liste'): ?>
+      <form method="get" class="panel filters rdv-filtres" aria-label="Filtres du personnel">
+        <input type="hidden" name="page" value="parametres">
+        <label class="field">Rechercher
+          <input type="search" name="recherche" maxlength="160" placeholder="Nom, e-mail ou médecin" value="<?= echapper($annuaire['recherche']) ?>">
+        </label>
+        <label class="field">Rôle
+          <select name="profil">
+            <option value="">Tous les rôles</option>
+            <?php foreach (PROFILS as $cle=>$nom): ?><option value="<?= $cle ?>"<?= $annuaire['profil'] === $cle ? ' selected' : '' ?>><?= $nom ?></option><?php endforeach; ?>
+          </select>
+        </label>
+        <label class="field">État
+          <select name="etat">
+            <option value="">Tous les comptes</option>
+            <option value="1"<?= $annuaire['etat'] === '1' ? ' selected' : '' ?>>Actifs</option>
+            <option value="0"<?= $annuaire['etat'] === '0' ? ' selected' : '' ?>>Désactivés</option>
+          </select>
+        </label>
+        <button class="btn btn-primary">Rechercher</button>
+        <a class="btn btn-outline" href="?page=parametres">Réinitialiser</a>
+      </form>
+      <section class="panel rdv-panel" id="comptes">
+        <div class="panel-heading"><h2>Personnel (<?= $annuaire['total'] ?>)</h2></div>
+        <?php if (!$annuaire['lignes']): ?>
+          <p class="rdv-vide">Aucun compte trouvé.</p>
+        <?php else: ?>
+          <div class="table-wrap" role="region" tabindex="0" aria-label="Comptes du personnel">
+            <table class="data-table rdv-table">
+              <thead><tr><th>Compte</th><th>Rôle</th><th>Fiche médecin</th><th>État</th><th>Actions</th></tr></thead>
+              <tbody>
+              <?php foreach ($annuaire['lignes'] as $ligne): ?>
+                <tr>
+                  <td data-label="Compte"><strong><?= echapper($ligne['Nom']) ?></strong><?= $ligne['ID_Personnel'] === $agent['ID_Personnel'] ? ' (vous)' : '' ?>
+                    <small class="cell-note"><?= echapper($ligne['Email']) ?></small>
+                  </td>
+                  <td data-label="Rôle"><?= PROFILS[$ligne['Profil']] ?></td>
+                  <td data-label="Fiche médecin">
+                    <?php if ($ligne['ID_Medecin'] !== null): ?>
+                      <a href="?page=medecins&amp;medecin=<?= rawurlencode($ligne['ID_Medecin']) ?>">Dr <?= echapper($ligne['praticien']) ?></a>
+                    <?php else: ?>—<?php endif; ?>
+                  </td>
+                  <td data-label="État">
+                    <span class="badge badge-<?= $ligne['Actif'] ? 'green' : 'red' ?>"><?= $ligne['Actif'] ? 'Actif' : 'Désactivé' ?></span>
+                    <?php if ($ligne['Doit_Changer']): ?><small class="cell-note">Mot de passe temporaire</small><?php endif; ?>
+                  </td>
+                  <td data-label="Actions"><a href="<?= $lien('modifier', $ligne['ID_Personnel']) ?>" aria-label="Gérer le compte de <?= echapper($ligne['Nom']) ?>">Gérer</a></td>
+                </tr>
+              <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+          <?php if ($annuaire['pages'] > 1):
+              $url = static fn(int $n): string => '?' . echapper(http_build_query(['page'=>'parametres','numero'=>$n]
+                  + array_intersect_key($annuaire, array_flip(['recherche','profil','etat'])))); ?>
+            <nav class="table-footer" aria-label="Pages des comptes">
+              <?php if ($annuaire['numero'] > 1): ?><a href="<?= $url($annuaire['numero']-1) ?>">← Précédente</a><?php endif; ?>
+              <span>Page <?= $annuaire['numero'] ?> sur <?= $annuaire['pages'] ?></span>
+              <?php if ($annuaire['numero'] < $annuaire['pages']): ?><a href="<?= $url($annuaire['numero']+1) ?>">Suivante →</a><?php endif; ?>
+            </nav>
+          <?php endif; ?>
+        <?php endif; ?>
+      </section>
+    <?php elseif (http_response_code() === 409): ?>
+      <a class="btn btn-outline" href="?page=<?= $page ?>">Revenir à mon espace</a>
+    <?php else: ?>
+      <?php require $vues . 'formulaire-parametres.php'; ?>
+    <?php endif; ?>
+  </div>
+</main>

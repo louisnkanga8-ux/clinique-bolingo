@@ -19,7 +19,7 @@ Set-Location "$env:USERPROFILE\Documents\Codex\Bolingo-local"
 
 ## Installation sur une autre base de démonstration
 
-Importer `database/05-personnel.sql` après le schéma initial. Le compte PHP a besoin de SELECT sur `personnel` et de UPDATE pour les seules colonnes `Echecs` et `Bloque_Jusqua`, en plus des droits de consultation du planning.
+Importer `database/05-personnel.sql` après le schéma initial et compléter les migrations jusqu’à [08-parametres.sql et ses droits](../database/README.md#paramètres-et-comptes-du-personnel).
 
 Le script CLI `php database/creer-personnel-demo.php` requiert une base locale fictive nommée `bolingo_local` ou `bolingo_validation` et le médecin de démonstration DEMO01. Utiliser les variables BOLINGO_DB_* avec l’hôte 127.0.0.1 et un compte autorisé à créer les lignes de personnel. Définir dans le processus les trois secrets distincts BOLINGO_TEST_ADMIN, BOLINGO_TEST_ACCUEIL et BOLINGO_TEST_MEDECIN de 16 à 72 octets. Seuls les hachages sont enregistrés dans MariaDB. Le script conserve les comptes existants.
 
@@ -132,3 +132,18 @@ Ouvrir [Rapports](http://127.0.0.1:8877/gestion/?page=rapports) avec le compte a
 5. Vérifier que la réception et les médecins ne peuvent pas ouvrir directement cette rubrique.
 
 Le calcul se trouve dans `backend/rapports.php`, la présentation dans `gestion/vues/rapports.php` et le bouton d’impression dans `public/gestion/rapports.js`.
+
+
+## Paramètres et accès du personnel
+
+Appliquer [la migration 08 et les droits](../database/README.md#paramètres-et-comptes-du-personnel). Utiliser uniquement des comptes fictifs pour les essais. Les accès de démonstration fournis par le script local ne sont pas synchronisés avec les changements effectués dans le site. Conserver un compte administrateur fonctionnel.
+
+1. Avec le compte administrateur, ouvrir [Paramètres → Personnel](http://127.0.0.1:8877/gestion/?page=parametres). Choisir **Ajouter un compte** et le rôle **Médecin**. Choisir une fiche libre. Chaque compte médecin a une seule fiche et chaque fiche un seul compte.
+2. Saisir un mot de passe temporaire distinct, le confirmer puis renseigner son propre mot de passe administrateur. Minimum de 15 caractères et maximum de 72 octets pour les nouveaux mots de passe. Transmettre le mot de passe temporaire en privé. Aucun e-mail automatique n’est envoyé.
+3. Ouvrir une fenêtre privée et se connecter avec le compte créé. Remplacer le mot de passe temporaire. Vérifier que seul le planning du médecin associé est accessible. Pour changer son propre mot de passe ensuite, ouvrir **Profil → Mon mot de passe**.
+4. Dans la première fenêtre, choisir **Gérer** puis tester une réaffectation, un changement de rôle, une réinitialisation et une désactivation. Après chaque modification, actualiser la fenêtre privée pour vérifier la révocation de l’ancienne session. Un changement vers un rôle non médical libère la fiche. La désactivation conserve le rattachement, les consultations et les horaires. Pour retirer les disponibilités, utiliser **Médecins**.
+5. Vérifier que l’administrateur ne peut pas se désactiver ou se retirer son propre rôle. La réception et les médecins ne doivent pas accéder aux paramètres. Les permissions suivent les rôles définis dans `backend/personnel.php`.
+6. Dans [Paramètres → Clinique](http://127.0.0.1:8877/gestion/?page=parametres&mode=clinique), tester les coordonnées et les heures d’accueil du lundi au vendredi. Actualiser la page Contact et le pied de page. Les horaires du week-end restent ceux du site. Les plannings des médecins et des salles déterminent les créneaux réservables.
+7. Tester une autre durée sur le planning patient puis rétablir la valeur initiale. Les réservations existantes gardent leur durée. La préférence pour les demandes en attente agit uniquement sur le témoin de la cloche de gestion.
+
+Le traitement est réparti entre `backend/personnel.php` pour la connexion, `backend/parametres.php` pour les comptes et `backend/clinique.php` pour les coordonnées. Le contrôleur commun se trouve dans `gestion/controleur-parametres.php`.

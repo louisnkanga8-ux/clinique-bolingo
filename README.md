@@ -2,13 +2,22 @@
 
 L’inscription en trois étapes utilise PHP et MariaDB. Le [guide de démarrage](database/README.md) décrit l’installation du schéma, les accès à la base et la vérification du dossier créé.
 
+## Tester sur son poste
+
+1. Installer PHP 8.1 ou supérieur avec le pilote `pdo_mysql`, ainsi que MariaDB. Dans phpMyAdmin, créer et sélectionner une base vide `bolingo_local` en `utf8mb4_general_ci`.
+2. Depuis `database/`, importer les neuf fichiers SQL numérotés de `01-schema.sql` à `09-connexion-patient.sql` dans l’ordre. Le script 03 fournit les médecins, les salles et les créneaux de démonstration.
+3. Configurer le compte applicatif et ses droits selon le [guide MariaDB](database/README.md). Définir dans le terminal `BOLINGO_DB_HOST=127.0.0.1`, `BOLINGO_DB_NAME=bolingo_local`, `BOLINGO_DB_USER` et `BOLINGO_DB_PASSWORD`. Si MariaDB utilise un autre port que 3306, définir aussi `BOLINGO_DB_PORT`. Pour tester la gestion, suivre la [création des comptes fictifs du personnel](gestion/README.md) avec des mots de passe propres au poste.
+4. Depuis la racine du projet et dans ce même terminal, lancer `php -S 127.0.0.1:8877 -t public`. Ouvrir le [site public](http://127.0.0.1:8877/html/index.html) ou la [gestion](http://127.0.0.1:8877/gestion/).
+
+Pour un premier essai, inscrire un patient fictif, réserver un créneau, puis ouvrir **Mon profil** et **Mes rendez-vous** depuis l’icône de compte. Dans la gestion, retrouver le rendez-vous avec sa référence.
+
 ## Inscription patient
 
 Avec la base configurée, servir le dossier `public` via PHP et ouvrir `/html/inscription.html`. La confirmation envoie les huit champs au contrôleur `public/api/inscription.php`. Le service PHP attribue un ID unique et enregistre une notification dans la même transaction. Le patient retrouve cet ID sur la confirmation et dans la cloche de l’onglet. La connexion locale est disponible pour les essais avec des patients fictifs.
 
 ## Prise de rendez-vous
 
-Le patient connecté choisit un créneau sur `/html/rendez-vous.html`. PHP enregistre sa demande en attente, vérifie les disponibilités et actualise le statut. La cloche donne accès au reçu et à la référence du rendez-vous. Pour utiliser cette version, appliquer les scripts 04, 05 et 06 après les scripts 01 et 02 et configurer les droits décrits dans le [guide de démarrage](database/README.md).
+Le patient connecté choisit un créneau sur `/html/rendez-vous.html`. PHP enregistre sa demande en attente, vérifie les disponibilités et actualise le statut. La cloche donne accès au reçu et à la référence du rendez-vous. Pour une nouvelle installation, suivre les étapes ci-dessus.
 
 ## Animation Cascade douce
 
@@ -89,7 +98,7 @@ Le parcours de rendez-vous tient dans `public/html/rendez-vous.html` : chaque é
 
 La connexion du personnel et ses droits fonctionnent avec PHP. La liste des rendez-vous, les compteurs et le planning médecin lisent MariaDB. Excel sert uniquement à définir les champs et les relations décrits dans [DONNEES.md](gestion/DONNEES.md). Ses données individuelles ne sont pas copiées dans les pages.
 
-L’administration et la réception peuvent reporter, annuler et clôturer les réservations de la clinique. Le médecin peut clôturer ses propres consultations à partir de leur heure de début. Chaque médecin voit uniquement ses consultations et ses créneaux libres dans son planning. La [rubrique Patients](gestion/README.md#gestion-des-patients) permet à l’administration et à la réception de chercher un dossier, de consulter ses rendez-vous, d’inscrire un patient et de mettre à jour ses coordonnées. Configurer les [droits sur les patients](database/README.md#annuaire-des-patients). La [rubrique Médecins](gestion/README.md#gestion-des-médecins) partage ses horaires et ses absences avec le calendrier public. Appliquer les [droits SQL des médecins](database/README.md#gestion-des-médecins) sur une installation existante. La [rubrique Salles](gestion/README.md#gestion-des-salles) gère les équipements, les ouvertures et les fermetures du calendrier public. Appliquer les [droits SQL des salles](database/README.md#gestion-des-salles). La [rubrique Spécialités](gestion/README.md#gestion-des-spécialités) synchronise les fiches médecins et le site public. Pour le planning et l’annuaire, appliquer la [migration 07 et ses droits](database/README.md#gestion-des-spécialités). La [rubrique Rapports](gestion/README.md#rapports-et-statistiques), réservée à l’administration, calcule les indicateurs et les taux d’occupation à partir des données du planning.
+L’administration et la réception peuvent reporter, annuler et clôturer les réservations de la clinique. Le médecin peut clôturer ses propres consultations à partir de leur heure de début. Chaque médecin voit uniquement ses consultations et ses créneaux libres dans son planning. La [rubrique Patients](gestion/README.md#gestion-des-patients) permet à l’administration et à la réception de chercher un dossier, de consulter ses rendez-vous, d’inscrire un patient et de mettre à jour ses coordonnées. Configurer les [droits sur les patients](database/README.md#annuaire-des-patients). La [rubrique Médecins](gestion/README.md#gestion-des-médecins) partage ses horaires et ses absences avec le calendrier public. Appliquer les [droits SQL des médecins](database/README.md#gestion-des-médecins) sur une installation existante. La [rubrique Salles](gestion/README.md#gestion-des-salles) gère les équipements, les ouvertures et les fermetures du calendrier public. Appliquer les [droits SQL des salles](database/README.md#gestion-des-salles). La [rubrique Spécialités](gestion/README.md#gestion-des-spécialités) synchronise les fiches médecins et le site public. Pour le planning et l’annuaire, appliquer la [migration 07 et ses droits](database/README.md#gestion-des-spécialités). Les [paramètres du personnel et de la clinique](gestion/README.md#paramètres-et-accès-du-personnel) nécessitent la [migration 08 et ses droits SQL](database/README.md#paramètres-et-comptes-du-personnel), également nécessaires pour le planning public. La [rubrique Rapports](gestion/README.md#rapports-et-statistiques), réservée à l’administration, calcule les indicateurs et les taux d’occupation à partir des données du planning.
 
 L’ajout d’un patient, l’actualisation de la liste et la génération d’un PDF à jour seront réalisés avec PHP/MySQL. Le bouton PDF est désactivé dans la maquette. Le registre complet et le PDF figé de la précédente version ont été retirés. Le classeur source n’a pas été modifié.
 
@@ -121,18 +130,9 @@ Le passage de la connexion à l’inscription ouvre désormais un document dédi
 
 La page `connexion.html` accepte l’ID des patients inscrits sur le poste de test. Le contrôleur `public/api/patient.php` vérifie le dossier et ouvre une session PHP. L’inscription ouvre aussi une session après validation. Le parcours de réservation dirige les visiteurs sans session vers la connexion. L’avatar permet de se déconnecter.
 
-Le mode ID seul est limité aux bases locales de développement. La vérification de l’identité pour de vrais dossiers reste à définir. Les notifications de confirmation sont chargées depuis MariaDB pour le patient en session. Le patient retrouve les changements de rendez-vous dans la cloche et sur son reçu.
+Le mode ID seul est limité aux bases locales de développement et nécessite la [migration 09 et ses droits SQL](database/README.md#connexion-locale-de-démonstration). La vérification de l’identité pour de vrais dossiers reste à définir. Les notifications de confirmation sont chargées depuis MariaDB pour le patient en session. Le patient retrouve les changements de rendez-vous dans la cloche et sur son reçu.
 
 Dans l’annuaire, la recherche conserve « Nom ou spécialité » et le sélecteur permet de choisir une spécialité. Deux groupes de pastilles complètent ces champs : **Disponibilité** (Toutes les dates, Aujourd’hui, Cette semaine) et **Horaire** (Indifférent, Matin, Après-midi). Ils restent visibles sur mobile et ne classent pas les médecins selon leur qualité. Les filtres sont activés après réception du [planning PHP](database/README.md). La période et l’horaire doivent correspondre au même créneau. La semaine se termine le dimanche et l’après-midi commence à midi, heure de Kinshasa.
-
-Le backend sera développé séparément avec l’équipe. Il reste à définir et raccorder les traitements PHP, MySQL et PDO :
-
-- Recherches, filtres et pagination par formulaires `GET` et paramètres validés.
-- Vrais formulaires avec `action` et `method="post"` pour les créations et modifications ; validation serveur et retours d’erreur accessibles.
-- Étendre les contrôles de rôle de la gestion à chaque nouvelle opération métier.
-- Requêtes PDO préparées, protection CSRF et contrôle des données reçues.
-- Préparer l’import initial et contrôler les conflits de planning.
-- Ajout patient par `POST`, validation serveur, `INSERT` PDO puis redirection `GET` vers la liste ; génération du PDF côté PHP après un enregistrement validé.
 
 Les points d’entrée PHP publics sont dans le dossier `public/api/`.
 

@@ -69,13 +69,16 @@ try {
             rediriger('connexion');
         }
         // Vérifier les droits côté serveur avant de modifier une fiche, même si le menu masque la rubrique.
-        if (in_array($page, ['patients', 'medecins', 'salles', 'specialites', 'accueil', 'rendez-vous', 'planning'], true)) {
+        if (in_array($page, ['parametres', 'compte', 'patients', 'medecins', 'salles', 'specialites', 'accueil', 'rendez-vous', 'planning'], true)) {
             $pdo = connexion();
             $agent = isset($_SESSION['agent']) ? agentConnecte($pdo) : null;
             if (!$agent) rediriger('connexion');
+            if ($agent['Doit_Changer'] && $page !== 'compte') rediriger('compte');
             if (!in_array($page, PAGES[$agent['Profil']], true)) erreur(403, 'Accès refusé.');
         }
-        if ($page === 'specialites') {
+        if ($page === 'parametres' || $page === 'compte') {
+            require $racine . '/gestion/controleur-parametres.php';
+        } elseif ($page === 'specialites') {
             require $racine . '/gestion/controleur-specialites.php';
         } elseif (in_array($page, ['medecins', 'salles'], true)) {
             require $racine . '/gestion/controleur-ressources.php';
@@ -130,6 +133,8 @@ try {
     $pdo = isset($_SESSION['agent']) ? connexion() : null;
     $agent = $pdo ? agentConnecte($pdo) : null;
     $csrf = $_SESSION['csrf'];
+    $infoReglages = $_SESSION['info_reglages'] ?? null;
+    if ($page === 'parametres' || $page === 'compte') unset($_SESSION['info_reglages']);
     $infoFiche = $_SESSION['info_fiche'][$page] ?? null;
     if (in_array($page, ['medecins', 'salles', 'specialites'], true)) unset($_SESSION['info_fiche'][$page]);
     $retourRdv = $_SESSION['retour_rdv'] ?? null;
@@ -146,7 +151,9 @@ try {
 
     // La première page autorisée devient l’accueil du profil. Un accès direct à une autre rubrique reste contrôlé.
     $profil = PROFILS[$agent['Profil']];
-    $autorisees = PAGES[$agent['Profil']];
+    // Un mot de passe temporaire ne donne accès à aucune donnée de la clinique.
+    if ($agent['Doit_Changer'] && $page !== 'compte') rediriger('compte');
+    $autorisees = $agent['Doit_Changer'] ? ['compte'] : PAGES[$agent['Profil']];
     $accueil = $autorisees[0];
     if ($page === '' || $page === 'connexion') rediriger($accueil);
     if (!in_array($page, $autorisees, true)) erreur(403, 'Votre profil ne permet pas d’ouvrir cette rubrique.');
@@ -170,6 +177,9 @@ try {
     }
     // 5. Charger les données nécessaires à la vue choisie.
     $liste = null;
+    if (($page === 'parametres' || $page === 'compte') && $methode === 'GET') {
+        require $racine . '/gestion/controleur-parametres.php';
+    }
     if ($page === 'rapports') {
         // PAGES réserve ce rapport en lecture seule à l’administration.
         require_once $racine . '/backend/rapports.php';
@@ -221,8 +231,9 @@ try {
         }
     }
     // La cloche de gestion signale la présence de demandes encore en attente.
-    $attente = $page !== 'planning' && (bool) $pdo->query(
-        "SELECT EXISTS(SELECT 1 FROM rendezvous WHERE Statut = 'En attente')"
+    $attente = in_array('rendez-vous', $autorisees, true) && (bool) $pdo->query(
+        "SELECT Alerte_Attente AND EXISTS(SELECT 1 FROM rendezvous WHERE Statut = 'En attente')
+         FROM parametres_clinique WHERE Id=1"
     )->fetchColumn();
     if ($page === 'planning') {
         require_once $racine . '/backend/planning.php';

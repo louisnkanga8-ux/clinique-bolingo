@@ -23,3 +23,7 @@ __pycache__/
 
 # Export privé transmis par la clinique.
 gestion_de_rendezvous_medicaux.sql
+*.protected
+01-original-professeur.sql
+02-bolingo-integration.sql
+preparation-anna-*/
