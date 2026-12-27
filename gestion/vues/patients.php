@@ -8,7 +8,7 @@ $lienPatients = static fn(array $params = []): string => '?' . echapper(http_bui
 $titre = match ($mode) {
     'ajouter' => 'Ajouter un patient',
     'modifier' => 'Modifier les coordonnées',
-    default => $patient ? 'Fiche patient' : 'Gestion des patients',
+    default => $patient ? 'Fiche patient' : 'Registre des patients',
 };
 ?>
 <main id="contenu" tabindex="-1" class="gestion-patients">
@@ -17,8 +17,8 @@ $titre = match ($mode) {
       <p class="section-label">Patients</p>
       <h1><?= $titre ?></h1>
       <p class="heading-description"><?= $patient
-          ? echapper(nomPatient($patient) . ' · ' . $patient['ID_Patient'])
-          : ($mode ? 'Un ID patient sera attribué à la confirmation.' : 'Consultez et gérez les informations des patients.') ?></p>
+          ? ($mode ? echapper(nomPatient($patient) . ' · ' . $patient['ID_Patient']) : 'Coordonnées et rendez-vous · Horaires de Kinshasa')
+          : ($mode ? 'Un ID patient sera attribué à la confirmation.' : 'Ouvrez un dossier pour consulter les coordonnées et les rendez-vous du patient.') ?></p>
     </div>
     <?php if ($mode || $patient): ?>
       <a class="btn btn-outline" href="<?= $lienPatients() ?>">← Liste des patients</a>
@@ -39,7 +39,7 @@ $titre = match ($mode) {
         ] as [$cle, $libelle, $icone, $ton]): ?>
           <article class="stat-card">
             <span class="stat-icon tone-<?= $ton ?>"><img class="ui-icon" src="../assets/icons/<?= $icone ?>.svg" width="24" height="24" alt=""></span>
-            <div><strong><?= $patients['stats'][$cle] ?></strong><p><?= $libelle ?></p></div>
+            <div><strong><?= number_format((int) $patients['stats'][$cle], 0, ',', ' ') ?></strong><p><?= $libelle ?></p></div>
           </article>
         <?php endforeach; ?>
       </div>
@@ -68,35 +68,39 @@ $titre = match ($mode) {
       </form>
       <section class="panel rdv-panel" id="liste-patients" aria-labelledby="titre-liste">
         <div class="panel-heading"><h2 id="titre-liste">Liste des patients</h2>
-          <span class="rdv-total"><?= $patients['stats']['total'] ?> résultat<?= $patients['stats']['total'] > 1 ? 's' : '' ?></span>
+          <span class="rdv-total"><?= number_format((int) $patients['stats']['total'], 0, ',', ' ') ?> résultat<?= $patients['stats']['total'] > 1 ? 's' : '' ?></span>
         </div>
         <?php if (!$patients['lignes']): ?>
           <p class="rdv-vide">Aucun patient trouvé.</p>
         <?php else: ?>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Patients">
             <table class="data-table rdv-table">
-              <thead><tr><th>Patient</th><th>Téléphone</th><th>Sexe</th><th>Ville</th><th>Commune</th><th>Détails</th></tr></thead>
+              <thead><tr><th>Patient</th><th>Téléphone</th><th>Sexe</th><th>Lieu de résidence</th></tr></thead>
               <tbody>
                 <?php foreach ($patients['lignes'] as $ligne):
                     $lien = $lienPatients(['patient' => $ligne['ID_Patient']]); ?>
                   <tr>
                     <td data-label="Patient"><a href="<?= $lien ?>"><strong><?= echapper(nomPatient($ligne)) ?></strong></a>
-                      <small class="cell-note"><?= echapper($ligne['ID_Patient']) ?></small></td>
-                    <?php foreach (['Telephone' => 'Téléphone', 'Sexe' => 'Sexe', 'Ville' => 'Ville', 'Commune' => 'Commune'] as $champ => $libelle): ?>
+                      <small class="cell-note">ID patient · <?= echapper($ligne['ID_Patient']) ?></small></td>
+                    <?php foreach (['Telephone' => 'Téléphone', 'Sexe' => 'Sexe'] as $champ => $libelle): ?>
                       <td data-label="<?= $libelle ?>"><?= echapper($ligne[$champ] ?: '—') ?></td>
                     <?php endforeach; ?>
-                    <td data-label="Détails"><a href="<?= $lien ?>" aria-label="Fiche de <?= echapper(nomPatient($ligne)) ?>">Fiche</a></td>
+                    <td data-label="Lieu de résidence">
+                      <?= echapper($ligne['Ville'] ?: 'Ville à préciser') ?>
+                      <?php if ($ligne['Commune']): ?><small class="cell-note">Commune · <?= echapper($ligne['Commune']) ?></small><?php endif; ?>
+                    </td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>
             </table>
           </div>
           <?php if ($patients['pages'] > 1): ?>
-            <nav class="table-footer" aria-label="Pages des patients">
-              <?php if ($patients['numero'] > 1): ?><a href="<?= $lienPatients(['numero' => $patients['numero'] - 1]) ?>#liste-patients">← Précédente</a><?php endif; ?>
-              <span>Page <?= $patients['numero'] ?> sur <?= $patients['pages'] ?></span>
-              <?php if ($patients['numero'] < $patients['pages']): ?><a href="<?= $lienPatients(['numero' => $patients['numero'] + 1]) ?>#liste-patients">Suivante →</a><?php endif; ?>
-            </nav>
+            <?php
+                $pagination = $patients;
+                $libellePagination = 'Pages des patients';
+                $lienPageHtml = static fn(int $n): string => $lienPatients(['numero' => $n]) . '#liste-patients';
+                require $vues . 'pagination.php';
+            ?>
           <?php endif; ?>
         <?php endif; ?>
       </section>

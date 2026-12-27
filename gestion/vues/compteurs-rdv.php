@@ -12,7 +12,7 @@ $chiffres = [
       <span class="stat-icon tone-<?= $couleur ?>">
         <img class="ui-icon" src="../assets/icons/<?= $icone ?>.svg" width="24" height="24" alt="">
       </span>
-      <div><strong><?= (int) $nombre ?></strong><p><?= $libelle ?></p></div>
+      <div><strong><?= number_format((int) $nombre, 0, ',', ' ') ?></strong><p><?= $libelle ?></p></div>
     </article>
   <?php endforeach; ?>
 </div>

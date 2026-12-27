@@ -2,7 +2,7 @@
         <?php foreach ([['total','Salles','building'], ['sansHoraire','Sans horaire en cours ou à venir','calendar']] as [$cle,$libelle,$icone]): ?>
           <article class="stat-card">
             <span class="stat-icon tone-blue"><img class="ui-icon" src="../assets/icons/<?= $icone ?>.svg" width="24" height="24" alt=""></span>
-            <div><strong><?= (int) $annuaire[$cle] ?></strong><p><?= $libelle ?></p></div>
+            <div><strong><?= number_format((int) $annuaire[$cle], 0, ',', ' ') ?></strong><p><?= $libelle ?></p></div>
           </article>
         <?php endforeach; ?>
       </section>
@@ -28,27 +28,30 @@
         <?php else: ?>
           <div class="table-wrap" tabindex="0" role="region" aria-label="Salles">
             <table class="data-table rdv-table">
-              <thead><tr><th>Salle</th><th>Identifiant</th><th>Équipement</th><th>Horaires</th><th>Détails</th></tr></thead>
+              <thead><tr><th>Salle</th><th>Équipement</th><th>Horaires</th></tr></thead>
               <tbody>
                 <?php foreach ($annuaire['lignes'] as $ligne):
                     $url = $lienFiche(['salle'=>$ligne['ID_Salle']]); ?>
                   <tr>
-                    <td data-label="Salle"><a href="<?= $url ?>"><strong><?= echapper($ligne['Salle']) ?></strong></a></td>
-                    <td data-label="Identifiant"><?= echapper($ligne['ID_Salle']) ?></td>
+                    <td data-label="Salle"><a href="<?= $url ?>"><strong><?= echapper($ligne['Salle']) ?></strong></a>
+                      <small class="cell-note">ID salle · <?= echapper($ligne['ID_Salle']) ?></small>
+                    </td>
                     <td data-label="Équipement"><?= echapper($ligne['Equipement'] ?: '—') ?></td>
-                    <td data-label="Horaires"><?= (int) $ligne['horaires'] ?></td>
-                    <td data-label="Détails"><a href="<?= $url ?>" aria-label="Fiche de <?= echapper($ligne['Salle']) ?>">Fiche</a></td>
+                    <td data-label="Horaires"><?= match ((int) $ligne['horaires']) {
+                        0 => 'Aucun horaire', 1 => '1 horaire', default => (int) $ligne['horaires'] . ' horaires'
+                    } ?></td>
                   </tr>
                 <?php endforeach; ?>
               </tbody>
             </table>
           </div>
           <?php if ($annuaire['pages'] > 1): ?>
-            <nav class="table-footer" aria-label="Pages des salles">
-              <?php if ($annuaire['numero'] > 1): ?><a href="<?= $lienFiche(['numero'=>$annuaire['numero']-1]) ?>#liste-salles">← Précédente</a><?php endif; ?>
-              <span>Page <?= $annuaire['numero'] ?> sur <?= $annuaire['pages'] ?></span>
-              <?php if ($annuaire['numero'] < $annuaire['pages']): ?><a href="<?= $lienFiche(['numero'=>$annuaire['numero']+1]) ?>#liste-salles">Suivante →</a><?php endif; ?>
-            </nav>
+            <?php
+                $pagination = $annuaire;
+                $libellePagination = 'Pages des salles';
+                $lienPageHtml = static fn(int $n): string => $lienFiche(['numero' => $n]) . '#liste-salles';
+                require $vues . 'pagination.php';
+            ?>
           <?php endif; ?>
         <?php endif; ?>
       </section>

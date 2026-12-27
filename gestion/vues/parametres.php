@@ -15,7 +15,7 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
       <p class="section-label"><?= $personnel ? 'Mon compte' : 'Paramètres' ?></p>
       <h1><?= $titre ?></h1>
       <p class="heading-description"><?= match ($modeCompte) {
-          'liste'=>'Gérez les accès à l’espace de gestion et les rôles de votre équipe.',
+          'liste'=>'Retrouvez un compte par nom, adresse e-mail ou médecin associé.',
           'clinique'=>'Coordonnées publiques, accueil et préférences de rendez-vous.',
           'ajouter'=>'Choisissez le rôle et les accès du nouveau membre de l’équipe.',
           default=>echapper($ficheCompte['Nom'] . ' · ' . $ficheCompte['Email']),
@@ -39,7 +39,7 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
     <?php if ($modeCompte === 'liste'): ?>
       <form method="get" class="panel filters rdv-filtres" aria-label="Filtres du personnel">
         <input type="hidden" name="page" value="parametres">
-        <label class="field">Rechercher
+        <label class="field">Rechercher un compte
           <input type="search" name="recherche" maxlength="160" placeholder="Nom, e-mail ou médecin" value="<?= echapper($annuaire['recherche']) ?>">
         </label>
         <label class="field">Rôle
@@ -59,13 +59,15 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
         <a class="btn btn-outline" href="?page=parametres">Réinitialiser</a>
       </form>
       <section class="panel rdv-panel" id="comptes">
-        <div class="panel-heading"><h2>Personnel (<?= $annuaire['total'] ?>)</h2></div>
+        <div class="panel-heading"><h2>Liste des comptes</h2>
+          <span class="rdv-total"><?= number_format((int) $annuaire['total'], 0, ',', ' ') ?> compte<?= $annuaire['total'] > 1 ? 's' : '' ?></span>
+        </div>
         <?php if (!$annuaire['lignes']): ?>
           <p class="rdv-vide">Aucun compte trouvé.</p>
         <?php else: ?>
           <div class="table-wrap" role="region" tabindex="0" aria-label="Comptes du personnel">
             <table class="data-table rdv-table">
-              <thead><tr><th>Compte</th><th>Rôle</th><th>Fiche médecin</th><th>État</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Compte</th><th>Rôle</th><th>Médecin associé</th><th>État</th><th>Actions</th></tr></thead>
               <tbody>
               <?php foreach ($annuaire['lignes'] as $ligne): ?>
                 <tr>
@@ -73,7 +75,7 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
                     <small class="cell-note"><?= echapper($ligne['Email']) ?></small>
                   </td>
                   <td data-label="Rôle"><?= PROFILS[$ligne['Profil']] ?></td>
-                  <td data-label="Fiche médecin">
+                  <td data-label="Médecin associé">
                     <?php if ($ligne['ID_Medecin'] !== null): ?>
                       <a href="?page=medecins&amp;medecin=<?= rawurlencode($ligne['ID_Medecin']) ?>">Dr <?= echapper($ligne['praticien']) ?></a>
                     <?php else: ?>—<?php endif; ?>
@@ -82,7 +84,7 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
                     <span class="badge badge-<?= $ligne['Actif'] ? 'green' : 'red' ?>"><?= $ligne['Actif'] ? 'Actif' : 'Désactivé' ?></span>
                     <?php if ($ligne['Doit_Changer']): ?><small class="cell-note">Mot de passe temporaire</small><?php endif; ?>
                   </td>
-                  <td data-label="Actions"><a href="<?= $lien('modifier', $ligne['ID_Personnel']) ?>" aria-label="Gérer le compte de <?= echapper($ligne['Nom']) ?>">Gérer</a></td>
+                  <td data-label="Actions"><a href="<?= $lien('modifier', $ligne['ID_Personnel']) ?>" aria-label="Gérer le compte de <?= echapper($ligne['Nom']) ?>">Gérer le compte</a></td>
                 </tr>
               <?php endforeach; ?>
               </tbody>
@@ -91,11 +93,12 @@ $lien = static fn(string $mode, int $id): string => '?page=parametres&amp;mode='
           <?php if ($annuaire['pages'] > 1):
               $url = static fn(int $n): string => '?' . echapper(http_build_query(['page'=>'parametres','numero'=>$n]
                   + array_intersect_key($annuaire, array_flip(['recherche','profil','etat'])))); ?>
-            <nav class="table-footer" aria-label="Pages des comptes">
-              <?php if ($annuaire['numero'] > 1): ?><a href="<?= $url($annuaire['numero']-1) ?>">← Précédente</a><?php endif; ?>
-              <span>Page <?= $annuaire['numero'] ?> sur <?= $annuaire['pages'] ?></span>
-              <?php if ($annuaire['numero'] < $annuaire['pages']): ?><a href="<?= $url($annuaire['numero']+1) ?>">Suivante →</a><?php endif; ?>
-            </nav>
+            <?php
+                $pagination = $annuaire;
+                $libellePagination = 'Pages des comptes';
+                $lienPageHtml = $url;
+                require $vues . 'pagination.php';
+            ?>
           <?php endif; ?>
         <?php endif; ?>
       </section>

@@ -8,7 +8,7 @@ $titre = match ($modeSpec) {
     'ajouter' => 'Ajouter une spécialité',
     'modifier' => 'Modifier la spécialité',
     'associer' => 'Associer un médecin',
-    default => $spec['Nom'] ?? 'Gestion des spécialités',
+    default => $spec['Nom'] ?? 'Catalogue des spécialités',
 };
 ?>
 <main id="contenu" class="med-gestion" tabindex="-1">
@@ -72,7 +72,7 @@ $titre = match ($modeSpec) {
             <?php foreach (['total'=>['Spécialités','stethoscope'], 'effectif'=>['Médecins associés','users']] as $cle=>[$nom,$icone]): ?>
               <article class="stat-card">
                 <span class="stat-icon tone-blue"><img class="ui-icon" src="../assets/icons/<?= $icone ?>.svg" width="24" height="24" alt=""></span>
-                <div><strong><?= (int) $catalogue[$cle] ?></strong><p><?= $nom ?></p></div>
+                <div><strong><?= number_format((int) $catalogue[$cle], 0, ',', ' ') ?></strong><p><?= $nom ?></p></div>
               </article>
             <?php endforeach; ?>
           </section>
@@ -106,9 +106,8 @@ $titre = match ($modeSpec) {
           <div class="table-wrap" role="region" tabindex="0" aria-label="<?= $spec ? 'Médecins' : 'Spécialités' ?>">
             <table class="data-table rdv-table">
               <thead><tr>
-                <?php if ($spec): ?><th>Médecin</th><th>Identifiant</th>
+                <?php if ($spec): ?><th>Médecin</th>
                 <?php else: ?><th>Spécialité</th><th>Médecins associés</th><th>Site public</th><?php endif; ?>
-                <th>Détails</th>
               </tr></thead>
               <tbody>
               <?php foreach ($resultats['lignes'] as $ligne):
@@ -116,28 +115,28 @@ $titre = match ($modeSpec) {
                   $url = $spec ? '?page=medecins&amp;medecin=' . rawurlencode($ligne['ID_Medecin'])
                       : $lienSpec(['id'=>$ligne['ID_Specialite']]); ?>
                 <tr>
-                  <td data-label="<?= $spec ? 'Médecin' : 'Spécialité' ?>"><a href="<?= $url ?>"><strong><?= echapper($nom) ?></strong></a></td>
-                  <?php if ($spec): ?>
-                    <td data-label="Identifiant"><?= echapper($ligne['ID_Medecin']) ?></td>
-                  <?php else: ?>
-                    <td data-label="Médecins"><?= (int) $ligne['nombre'] ?></td>
+                  <td data-label="<?= $spec ? 'Médecin' : 'Spécialité' ?>"><a href="<?= $url ?>"><strong><?= echapper($nom) ?></strong></a>
+                    <?php if ($spec): ?><small class="cell-note">ID médecin · <?= echapper($ligne['ID_Medecin']) ?></small><?php endif; ?>
+                  </td>
+                  <?php if (!$spec): ?>
+                    <td data-label="Médecins associés"><?= (int) $ligne['nombre'] ?></td>
                     <td data-label="Site public">
                       <?php if ($ligne['nombre']): ?><a href="../html/medecins.html?specialite=<?= rawurlencode($nom) ?>">Voir dans l’annuaire →</a>
                       <?php else: ?><span class="badge badge-orange">Non publiée</span><?php endif; ?>
                     </td>
                   <?php endif; ?>
-                  <td data-label="Détails"><a href="<?= $url ?>" aria-label="Fiche de <?= echapper($nom) ?>">Fiche</a></td>
                 </tr>
               <?php endforeach; ?>
               </tbody>
             </table>
           </div>
           <?php if ($resultats['pages'] > 1): ?>
-            <nav class="table-footer" aria-label="Pages des résultats">
-              <?php if ($resultats['numero'] > 1): ?><a href="<?= $lienSpec($ref + [$clePage=>$resultats['numero']-1]) ?>#resultats">← Précédente</a><?php endif; ?>
-              <span>Page <?= $resultats['numero'] ?> sur <?= $resultats['pages'] ?></span>
-              <?php if ($resultats['numero'] < $resultats['pages']): ?><a href="<?= $lienSpec($ref + [$clePage=>$resultats['numero']+1]) ?>#resultats">Suivante →</a><?php endif; ?>
-            </nav>
+            <?php
+                $pagination = $resultats;
+                $libellePagination = 'Pages des résultats';
+                $lienPageHtml = static fn(int $n): string => $lienSpec($ref + [$clePage => $n]) . '#resultats';
+                require $vues . 'pagination.php';
+            ?>
           <?php endif; ?>
         <?php endif; ?>
       </section>

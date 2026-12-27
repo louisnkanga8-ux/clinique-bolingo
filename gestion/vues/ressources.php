@@ -10,13 +10,13 @@ $titreFiche = $estSalle ? match ($modeFiche) {
     'modifier' => 'Modifier la salle',
     'horaire' => $idPeriode ? 'Modifier un horaire' : 'Ajouter un horaire',
     'absence' => $idPeriode ? 'Modifier une fermeture' : 'Planifier une fermeture',
-    default => $fiche ? $fiche['Salle'] : 'Gestion des salles',
+    default => $fiche ? 'Fiche de la salle' : 'Répertoire des salles',
 } : match ($modeFiche) {
     'ajouter' => 'Ajouter un médecin',
     'modifier' => 'Modifier la fiche',
     'horaire' => $idPeriode ? 'Modifier un horaire' : 'Ajouter un horaire',
     'absence' => $idPeriode ? 'Modifier une absence' : 'Déclarer une absence',
-    default => $fiche ? nomMedecin($fiche) : 'Gestion des médecins',
+    default => $fiche ? 'Fiche du médecin' : 'Annuaire des médecins',
 };
 ?>
 <main id="contenu" class="med-gestion" tabindex="-1">
@@ -25,12 +25,12 @@ $titreFiche = $estSalle ? match ($modeFiche) {
       <p class="section-label"><?= $estSalle ? 'Salles' : 'Médecins' ?></p>
       <h1><?= echapper($titreFiche) ?></h1>
       <p class="heading-description"><?php if ($estSalle): ?>
-        <?= $fiche ? echapper(($modeFiche ? $fiche['Salle'] . ' · ' : '') . $fiche['ID_Salle'] . ' · Heure de Kinshasa')
-            : ($modeFiche ? 'Indiquez le nom de la salle et son équipement.' : 'Consultez les équipements, les horaires et les fermetures.') ?>
+        <?= $fiche ? ($modeFiche ? echapper($fiche['Salle'] . ' · ' . $fiche['ID_Salle'] . ' · Heure de Kinshasa') : 'Horaires, fermetures et rendez-vous · Heure de Kinshasa')
+            : ($modeFiche ? 'Indiquez le nom de la salle et son équipement.' : 'Sélectionnez une salle pour consulter ses horaires et ses fermetures.') ?>
       <?php else: ?>
         <?= $fiche
-          ? echapper(($modeFiche ? nomMedecin($fiche) : ($fiche['Specialite'] ?: 'Spécialité à préciser')) . ' · ' . $fiche['ID_Medecin'])
-          : ($modeFiche ? 'La fiche sera visible dans l’annuaire public.' : 'Consultez les médecins, leurs horaires et leurs absences.') ?>
+          ? ($modeFiche ? echapper(nomMedecin($fiche) . ' · ' . $fiche['ID_Medecin']) : 'Horaires, absences et rendez-vous · Heure de Kinshasa')
+          : ($modeFiche ? 'La fiche sera visible dans l’annuaire public.' : 'Sélectionnez un médecin pour consulter son planning et ses absences.') ?>
       <?php endif; ?></p>
     </div>
     <?php if ($modeFiche || $fiche): ?>

@@ -1,4 +1,5 @@
 <?php
+use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 
 $dates = $rapport['periode'] ?? [];
@@ -15,12 +16,20 @@ $heures = static function (int $secondes): string {
     $minutes = (int) round($secondes / 60);
     return sprintf('%d h %02d', intdiv($minutes, 60), $minutes % 60);
 };
+$nombreFr = static fn(int $n): string => number_format($n, 0, ',', "\u{00A0}");
+// Les attributs SVG remplacent les styles en ligne, interdits par la politique de sécurité.
+$jauge = static function (float $part, string $couleur): void { ?>
+  <svg class="jauge" width="100%" height="8" aria-hidden="true">
+    <rect width="100%" height="8" rx="4" fill="<?= $couleur ?>" fill-opacity=".18"/>
+    <?php if ($part > 0): ?><rect width="<?= round(100 * $part, 2) ?>%" height="8" rx="4" fill="<?= $couleur ?>"/><?php endif; ?>
+  </svg>
+<?php };
 ?>
 <main id="contenu" class="rapports" tabindex="-1">
   <div class="management-heading">
     <div>
       <p class="section-label">Rapports</p>
-      <h1>Rapports et statistiques</h1>
+      <h1>Rapport d’activité</h1>
       <?php if ($rapport): ?>
         <p class="heading-description"><?= $dates['du'] === $dates['au'] ? 'Le ' . dateFrancaise($dates['du'])
           : 'Du ' . dateFrancaise($dates['du']) . ' au ' . dateFrancaise($dates['au']) ?> · Heure de Kinshasa</p>
@@ -32,142 +41,149 @@ $heures = static function (int $secondes): string {
   </div>
   <div id="page-content">
     <?php if ($message): ?><p class="retour-rdv retour-erreur" role="alert"><?= echapper($message) ?></p><?php endif; ?>
-    <form class="panel filters report-period" method="get" aria-label="Période du rapport">
-      <input type="hidden" name="page" value="rapports">
-      <label class="field">Du<input type="date" name="du" min="1000-01-01" max="9999-12-31" required value="<?= $champDate('du') ?>"></label>
-      <label class="field">Au<input type="date" name="au" min="1000-01-01" max="9999-12-31" required value="<?= $champDate('au') ?>"></label>
-      <button class="btn btn-primary">Appliquer</button>
+    <div class="rapport-periode report-screen-only">
       <nav class="periodes" aria-label="Périodes rapides">
         <?php foreach (['jour'=>'Aujourd’hui','mois'=>'Ce mois','annee'=>'Cette année','tout'=>'Toutes les dates'] as $cle=>$libelle): ?>
           <a href="?page=rapports&amp;periode=<?= $cle ?>"<?= ($dates['periode'] ?? '') === $cle ? ' aria-current="page"' : '' ?>><?= $libelle ?></a>
         <?php endforeach; ?>
       </nav>
-    </form>
+      <form method="get" aria-label="Période du rapport">
+        <input type="hidden" name="page" value="rapports">
+        <label class="field">Du<input type="date" name="du" min="1000-01-01" max="9999-12-31" required value="<?= $champDate('du') ?>"></label>
+        <label class="field">Au<input type="date" name="au" min="1000-01-01" max="9999-12-31" required value="<?= $champDate('au') ?>"></label>
+        <button class="btn btn-primary">Afficher</button>
+      </form>
+    </div>
     <?php if ($rapport):
         $total = $rapport['total'];
-        $statuts = $rapport['statuts'];
-        $couleurs = ['Confirmé'=>'#0864ff','En attente'=>'#f58c12','Terminé'=>'#009977',
-            'Annulé'=>'#e93657','Reporté'=>'#8459cd','Autre'=>'#627795']; ?>
-      <div class="stats-grid">
-        <?php foreach ([
-            ['Rendez-vous',$total,'calendar','blue'],
-            ['Confirmés',$statuts['Confirmé'],'calendar','blue'],
-            ['Terminés',$statuts['Terminé'],'check','green'],
-            ['En attente',$statuts['En attente'],'clock','orange'],
-        ] as [$libelle,$nombre,$icone,$ton]): ?>
-          <article class="stat-card">
-            <span class="stat-icon tone-<?= $ton ?>"><img class="ui-icon" src="../assets/icons/<?= $icone ?>.svg" width="24" height="24" alt=""></span>
-            <div><strong><?= $nombre ?></strong><p><?= $libelle ?></p></div>
-          </article>
-        <?php endforeach; ?>
-      </div>
-      <?php if (!$total): ?>
-        <section class="panel rapport-vide">
-          <h2 class="section-title">Aucun rendez-vous sur cette période</h2>
-          <p>Choisissez d’autres dates ou consultez le rapport sur <a href="?page=rapports&amp;periode=tout">toutes les dates</a>.</p>
-        </section>
-      <?php else: ?>
-      <div class="report-grid">
-        <section class="panel report-specialties">
-          <h2 class="section-title">Rendez-vous par spécialité</h2>
-          <ul class="report-bars" tabindex="0" aria-label="Répartition par spécialité">
-            <?php foreach ($rapport['specialites'] as $nom=>$nombre): ?>
-              <li>
-                <span class="report-specialty-name"><?= echapper((string) $nom) ?></span>
-                <svg class="barre-part" height="9" width="100%" aria-hidden="true">
-                  <rect width="100%" height="9" rx="4.5" fill="#eaf1fc"/>
-                  <rect width="<?= round(100 * $nombre / $total, 4) ?>%" height="9" rx="4.5" fill="#0864ff"/>
+        $serie = $rapport['serie'];
+        $unite = $rapport['unite'];
+        $parUnite = ' par ' . ($unite === 'année' ? 'an' : $unite);
+        $colonnes = count($serie);
+        $avecGraphique = $total && $colonnes > 1;
+        $nomDate = static fn(string $cle): string => match ($unite) {
+            'jour' => dateFrancaise($cle),
+            // « 1 décembre 2026 » devient « décembre 2026 ».
+            'mois' => preg_replace('/^\S+\s+/u', '', dateFrancaise($cle . '-01')),
+            default => $cle,
+        };
+        $maximum = max($serie);
+        $pics = array_keys($serie, $maximum, true); ?>
+      <section class="panel activite" aria-labelledby="titre-activite">
+        <div class="activite-entete">
+          <h2 id="titre-activite">Rendez-vous<?= $avecGraphique ? $parUnite : '' ?></h2>
+          <?php if ($avecGraphique): ?>
+            <span class="activite-pic"><?= count($pics) === 1
+              ? ['jour'=>'Jour le plus chargé','mois'=>'Mois le plus chargé'][$unite] ?? 'Année la plus chargée'
+              : 'Maximum' ?> · <?= count($pics) === 1 ? $nomDate((string) $pics[0]) : $nombreFr($maximum) . $parUnite ?></span>
+          <?php endif; ?>
+        </div>
+        <?php if (!$total): ?>
+          <p class="activite-vide">Aucun rendez-vous sur cette période. Choisissez d’autres dates ou consultez le rapport sur <a href="?page=rapports&amp;periode=tout">toutes les dates</a>.</p>
+        <?php else: ?>
+          <p class="activite-total"><strong><?= $nombreFr($total) ?></strong> rendez-vous sur la période</p>
+        <?php endif; ?>
+        <?php if ($avecGraphique):
+            $cles = array_map('strval', array_keys($serie));
+            $memeMois = substr($cles[0], 0, 7) === substr(end($cles), 0, 7);
+            $memeAnnee = substr($cles[0], 0, 4) === substr(end($cles), 0, 4);
+            $moisCourts = ['janv','févr','mars','avr','mai','juin','juil','août','sept','oct','nov','déc'];
+            // Au-delà de douze colonnes, n’écrire qu’une date sur quelques-unes pour rester lisible sur mobile.
+            $pas = $colonnes <= ($unite === 'jour' && !$memeMois ? 7 : 12) ? 1 : (int) ceil($colonnes / 7); ?>
+          <div class="activite-barres" aria-hidden="true">
+            <?php foreach ($cles as $i=>$cle):
+                $nombre = (int) $serie[$cle];
+                $date = explode('-', $cle);
+                $sommet = round(100 - 86 * $nombre / $maximum, 2); ?>
+              <div class="colonne<?= $nombre === $maximum ? ' pic' : '' ?>">
+                <svg width="100%" height="100%">
+                  <?php if ($nombre): ?><svg width="100%" height="100%"><rect y="<?= min(98.5, $sommet) ?>%" width="100%" height="100%" rx="4"/></svg><?php endif; ?>
+                  <text x="50%" y="<?= min(98.5, $sommet) ?>%" dy="-6" text-anchor="middle"><?= $nombreFr($nombre) ?></text>
                 </svg>
-                <strong><?= $nombre ?></strong><span><?= $pourcent($nombre / $total) ?></span>
-              </li>
+                <span><?php if ($i % $pas === 0) echo match ($unite) {
+                    'jour' => $memeMois ? (int) $date[2] : $date[2] . '/' . $date[1],
+                    'mois' => $memeAnnee ? $moisCourts[$date[1] - 1] : $date[1] . '/' . substr($date[0], 2),
+                    default => $cle,
+                }; ?></span>
+              </div>
             <?php endforeach; ?>
-          </ul>
-        </section>
-        <section class="panel">
-          <h2 class="section-title">Rendez-vous par statut</h2>
-          <div class="report-status-content">
-            <div class="report-donut" aria-hidden="true">
-              <svg viewBox="0 0 120 120">
-                <?php $cumul = 0; foreach ($statuts as $nom=>$nombre):
-                    if (!$nombre) continue;
-                    $longueur = round(100 * $nombre / $total, 5); ?>
-                  <circle cx="60" cy="60" r="49" fill="none" stroke="<?= $couleurs[$nom] ?>"
-                    stroke-width="19" pathLength="100" stroke-dasharray="<?= $longueur ?> 100"
-                    stroke-dashoffset="<?= -round(100 * $cumul / $total, 5) ?>" transform="rotate(-90 60 60)"/>
-                <?php $cumul += $nombre; endforeach; ?>
-              </svg>
-              <span><strong><?= $total ?></strong><small>rendez-vous</small></span>
-            </div>
-            <ul class="report-legend">
-              <?php foreach ($statuts as $nom=>$nombre): ?>
-                <li>
-                  <svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="<?= $couleurs[$nom] ?>"/></svg>
-                  <span><?= $nom ?></span><strong><?= $nombre ?></strong><span><?= $pourcent($nombre / $total) ?></span>
-                </li>
-              <?php endforeach; ?>
-            </ul>
           </div>
-        </section>
-      </div>
-      <section class="panel activite">
-        <h2 class="section-title">Rendez-vous par <?= $rapport['unite'] ?></h2>
-        <div class="histogramme<?= $rapport['unite'] === 'jour' ? ' jours' : '' ?>" role="list" aria-label="Évolution du nombre de rendez-vous" tabindex="0">
-          <?php $maximum = max($rapport['serie']);
-          foreach ($rapport['serie'] as $cle=>$nombre):
-              $date = explode('-', (string) $cle);
-              $libelle = match ($rapport['unite']) {
-                  'jour' => $date[2] . '/' . $date[1],
-                  'mois' => $date[1] . '/' . $date[0],
-                  default => (string) $cle,
-              };
-              $hauteur = $nombre ? max(2, round(80 * $nombre / $maximum, 2)) : 0; ?>
-            <div role="listitem" class="colonne<?= $nombre ? ' actif' : '' ?>">
-              <strong><?= $nombre ?></strong>
-              <svg width="100%" height="80" viewBox="0 0 36 80" preserveAspectRatio="none" aria-hidden="true">
-                <rect y="<?= 80 - $hauteur ?>" width="100%" height="<?= $hauteur ?>" rx="3" fill="#0864ff"/>
-              </svg>
-              <span><?= $libelle ?></span>
-            </div>
+          <details class="activite-chiffres report-screen-only">
+            <summary>Voir tous les chiffres</summary>
+            <ul>
+              <?php foreach ($cles as $cle): ?><li><span><?= $nomDate($cle) ?></span> <strong><?= $nombreFr((int) $serie[$cle]) ?></strong></li><?php endforeach; ?>
+            </ul>
+          </details>
+        <?php endif; ?>
+      </section>
+      <?php if ($total):
+          $couleurs = ['Confirmé'=>'#0864ff','En attente'=>'#f58c12','Terminé'=>'#009977',
+              'Annulé'=>'#e93657','Reporté'=>'#8459cd','Autre'=>'#627795']; ?>
+        <h2 class="sr-only">Rendez-vous par statut</h2>
+        <ul class="etat-statuts rapport-statuts">
+          <?php foreach ($rapport['statuts'] as $nom=>$nombre): ?>
+            <li><div class="statut-<?= STATUTS[$nom] ?? 'autre' ?>">
+              <svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="<?= $couleurs[$nom] ?>"/></svg>
+              <span><?= $nom . ($nombre > 1 && $nom !== 'En attente' ? 's' : '') ?></span><strong><?= $nombreFr((int) $nombre) ?></strong>
+              <?php $jauge($nombre / $total, $couleurs[$nom]); ?>
+              <small><?= $pourcent($nombre / $total) ?></small>
+            </div></li>
+          <?php endforeach; ?>
+        </ul>
+      <?php endif; ?>
+      <div class="rapport-colonnes">
+        <?php if ($total): ?>
+          <section class="panel rapport-specialites" aria-labelledby="titre-specialites">
+            <h2 id="titre-specialites">Spécialités</h2>
+            <ol>
+              <?php foreach ($rapport['specialites'] as $nom=>$nombre): ?>
+                <li><span><?= echapper((string) $nom) ?></span><strong><?= $nombreFr((int) $nombre) ?></strong><small><?= $pourcent($nombre / $total) ?></small></li>
+              <?php endforeach; ?>
+            </ol>
+          </section>
+        <?php endif; ?>
+        <div class="rapport-ressources">
+          <?php foreach ($rapport['charges'] as $type=>$lignes):
+              $param = $type === 'salles' ? 'salle' : 'medecin';
+              $homonymes = array_count_values(array_column($lignes, 'libelle'));
+              // Les plus occupés restent visibles, les autres s’ouvrent à la demande.
+              $groupes = count($lignes) > 7 ? [array_slice($lignes, 0, 6), array_slice($lignes, 6)] : [$lignes]; ?>
+            <section class="anneaux-<?= $type ?>" aria-labelledby="titre-<?= $type ?>">
+              <h2 id="titre-<?= $type ?>"><?= $type === 'salles' ? 'Occupation des salles' : 'Charge des médecins' ?></h2>
+              <?php if (!$lignes): ?><p class="report-method">Aucune fiche enregistrée.</p><?php endif; ?>
+              <?php foreach ($groupes as $rang=>$groupe): if (!$groupe) continue; ?>
+                <?php if ($rang): ?><details class="anneaux-suite"><summary>Voir les <?= count($groupe) ?> autres</summary><?php endif; ?>
+                <ul class="anneaux">
+                  <?php foreach ($groupe as $ligne): ?>
+                    <li>
+                      <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
+                        <circle class="anneau-fond" cx="42" cy="42" r="36"/>
+                        <?php if ($ligne['taux'] > 0): ?><circle class="anneau-part" cx="42" cy="42" r="36" pathLength="100" stroke-dasharray="<?= round(100 * $ligne['taux'], 2) ?> 100" transform="rotate(-90 42 42)"/><?php endif; ?>
+                        <text x="42" y="47" text-anchor="middle"><?= $ligne['taux'] === null ? '—' : $pourcent($ligne['taux']) ?></text>
+                      </svg>
+                      <div>
+                        <a href="?page=<?= $type ?>&amp;<?= $param ?>=<?= rawurlencode((string) $ligne['id']) ?>"><?= echapper($ligne['libelle']) ?></a>
+                        <span class="sr-only"><?= $ligne['taux'] === null ? 'Taux non calculable' : 'Taux : ' . $pourcent($ligne['taux']) ?></span>
+                        <?php if ($homonymes[$ligne['libelle']] > 1): ?><small>ID <?= $param === 'salle' ? 'salle' : 'médecin' ?> · <?= echapper((string) $ligne['id']) ?></small><?php endif; ?>
+                        <small><?= $heures($ligne['duree']) ?> réservées</small>
+                        <small><?= $ligne['capacite'] ? 'sur ' . $heures($ligne['capacite']) . ' d’ouverture' : 'aucune heure d’ouverture' ?></small>
+                        <?php if ($ligne['horsPlage'] && $ligne['capacite']): ?><small class="hors-plage">dont <?= $heures($ligne['horsPlage']) ?> hors plage</small><?php endif; ?>
+                      </div>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+                <?php if ($rang): ?></details><?php endif; ?>
+              <?php endforeach; ?>
+            </section>
           <?php endforeach; ?>
         </div>
-        <p class="report-method">Chaque rendez-vous est compté à sa date actuelle, annulations comprises. La spécialité est celle de la fiche actuelle du médecin.</p>
-      </section>
-      <?php endif; ?>
-      <div class="report-capacity-grid">
-        <?php foreach ($rapport['charges'] as $type=>$lignes):
-            $titre = $type === 'salles' ? 'Occupation des salles' : 'Charge des médecins';
-            $param = $type === 'salles' ? 'salle' : 'medecin'; ?>
-          <section class="panel">
-            <h2 class="section-title"><?= $titre ?></h2>
-            <div class="table-wrap" role="region" tabindex="0" aria-label="<?= $titre ?>">
-              <table class="data-table">
-                <thead><tr><th scope="col"><?= $param === 'salle' ? 'Salle' : 'Médecin' ?></th><th scope="col">Réservé</th><th scope="col">Ouvert</th><th scope="col">Taux</th></tr></thead>
-                <tbody>
-                <?php foreach ($lignes as $ligne): ?>
-                  <tr>
-                    <th scope="row"><a href="?page=<?= $type ?>&amp;<?= $param ?>=<?= rawurlencode((string) $ligne['id']) ?>"><?= echapper($ligne['libelle']) ?></a>
-                      <small class="cell-note"><?= echapper((string) $ligne['id']) ?></small>
-                    </th>
-                    <td><?= $heures($ligne['duree']) ?>
-                      <?php if ($ligne['horsPlage']): ?><small class="hors-plage">dont <?= $heures($ligne['horsPlage']) ?> hors plage</small><?php endif; ?>
-                    </td>
-                    <td><?= $heures($ligne['capacite']) ?></td>
-                    <td><?= $ligne['taux'] === null ? '—' : $pourcent($ligne['taux']) ?></td>
-                  </tr>
-                <?php endforeach; ?>
-                <?php if (!$lignes): ?><tr><td colspan="4">Aucune fiche enregistrée.</td></tr><?php endif; ?>
-                </tbody>
-              </table>
-            </div>
-          </section>
-        <?php endforeach; ?>
       </div>
       <div class="report-method">
+        <?php if ($total): ?><p>Chaque rendez-vous est compté à sa date actuelle, annulations comprises. La spécialité est celle de la fiche actuelle du médecin.</p><?php endif; ?>
         <p>Le taux mesure la part des heures d’ouverture réservée, après déduction des absences et fermetures. Sans ouverture, le taux est indiqué par un tiret.</p>
         <p>Les durées incluent les rendez-vous en attente, confirmés, reportés et terminés. Les chevauchements comptent une seule fois. Les heures hors plage sont exclues du taux.</p>
         <?php if ($rapport['incomplets']): ?><p>Rendez-vous sans horaire exploitable, exclus des durées et des taux (<?= $rapport['incomplets'] ?>).</p><?php endif; ?>
       </div>
-      <a class="btn btn-outline report-screen-only" href="?page=patients">Consulter la liste des patients →</a>
     <?php endif; ?>
   </div>
 </main>

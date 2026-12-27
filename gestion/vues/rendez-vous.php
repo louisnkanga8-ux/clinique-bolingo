@@ -1,9 +1,8 @@
 <main id="contenu" tabindex="-1">
   <div class="management-heading">
     <div>
-      <p class="section-label">Rendez-vous</p>
-      <h1>Gestion des rendez-vous</h1>
-      <p class="heading-description">Les prochaines consultations apparaissent en premier. Horaires de Kinshasa.</p>
+      <h1>Rendez-vous de la clinique</h1>
+      <p class="heading-description">Prochaines consultations en premier · Horaires de Kinshasa</p>
     </div>
     <p class="breadcrumb"><a href="?page=accueil">Accueil</a><span aria-hidden="true">›</span>Rendez-vous</p>
   </div>
@@ -22,7 +21,7 @@
           <?php endforeach; ?>
         </select>
       </label>
-      <label class="field" for="filtre-rdv-Patient">Rechercher
+      <label class="field" for="filtre-rdv-Patient">Rechercher un rendez-vous
         <input id="filtre-rdv-Patient" name="recherche" type="search" maxlength="80" autocomplete="off"
           placeholder="Référence, patient, médecin…" value="<?= echapper($liste['filtre']['recherche']) ?>">
       </label>

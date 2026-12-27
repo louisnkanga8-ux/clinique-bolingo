@@ -27,6 +27,7 @@ $titres = [
     <link rel="stylesheet" href="gestion.css" />
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/cascade.js" defer></script>
+    <script src="appui.js" defer></script>
     <?php if ($page === 'parametres'): ?>
     <script src="parametres.js" defer></script>
     <?php endif; ?>

@@ -26,6 +26,11 @@
         if (zone.matches(':focus-within') || zone.querySelector('.record-detail:target')) continue;
         const position = zone.querySelector('.table-wrap')?.scrollLeft;
         versions.set(zone, source.textContent);
+        // Rouvrir les consultations dépliées qui figurent encore dans le fil après actualisation.
+        const ouverts = new Set([...zone.querySelectorAll('[data-agenda-rdv][open]')].map(volet => volet.dataset.agendaRdv));
+        if (ouverts.size) {
+          source.querySelectorAll('[data-agenda-rdv]').forEach(volet => { volet.open = ouverts.has(volet.dataset.agendaRdv); });
+        }
         zone.replaceChildren(...source.childNodes);
         const table = zone.querySelector('.table-wrap');
         if (table && position) table.scrollLeft = position;

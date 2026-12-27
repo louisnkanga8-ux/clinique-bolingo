@@ -2,16 +2,15 @@
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 
-// Regrouper l’aperçu par jour. Les rendez-vous clos ou passés forment un dernier groupe.
+// Le fil reprend l’ordre du planning. L’historique garde la date sur chaque ligne.
 $groupes = [];
 foreach ($liste['lignes'] as $rdv) {
     $groupes[$rdv['prochain'] ? $rdv['Date'] : 'passes'][] = $rdv;
 }
-$moisCourts = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 ?>
 <section class="panel rdv-panel agenda" id="liste-rendez-vous" aria-labelledby="titre-liste">
   <div class="panel-heading">
-    <h2 id="titre-liste">Aperçu des rendez-vous</h2>
+    <h2 id="titre-liste">Agenda des consultations</h2>
     <a href="?page=rendez-vous">Voir tous les rendez-vous</a>
   </div>
   <?php if (!$groupes): ?>
@@ -19,27 +18,30 @@ $moisCourts = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août
   <?php endif; ?>
   <?php foreach ($groupes as $date => $rendezVous): ?>
     <div class="agenda-jour">
-      <h3 class="agenda-date<?= $date === 'passes' ? ' agenda-passes' : '' ?>">
-        <?php if ($date === 'passes'): ?>
-          Passés ou clos
-        <?php else: [$annee, $mois, $numero] = explode('-', $date); ?>
-          <strong><?= (int) $numero ?></strong>
-          <span><?= $moisCourts[(int) $mois - 1] ?><?= $annee !== substr($liste['jour'], 0, 4) ? ' ' . echapper($annee) : '' ?></span>
-          <small><?= echapper($nomJour($date)) ?></small>
-        <?php endif; ?>
-      </h3>
-      <ul>
+      <div class="agenda-entete">
+        <h3><?= $date === 'passes' ? 'Historique' : echapper($nomJour($date) . ' · ' . dateFrancaise($date)) ?></h3>
+        <span><?= count($rendezVous) ?> rendez-vous</span>
+      </div>
+      <ul class="agenda-fil">
         <?php foreach ($rendezVous as $rdv): ?>
           <li>
-            <p class="agenda-heure">
-              <strong><?= echapper($rdv['debut'] ?? 'À préciser') ?></strong>
-              <small><?= $date === 'passes' ? echapper(dateFrancaise($rdv['Date'])) : ($rdv['fin'] ? 'jusqu’à ' . echapper($rdv['fin']) : '') ?></small>
-            </p>
-            <p class="agenda-patient"><strong><?= echapper($rdv['patient_nom']) ?></strong><small><?= echapper($rdv['ID_RDV']) ?></small></p>
-            <p class="agenda-medecin">Dr <?= echapper($rdv['medecin_nom']) ?><small><?= echapper($rdv['Specialite'] ?: 'Spécialité non renseignée') ?></small></p>
-            <p class="agenda-salle"><?= echapper($rdv['salle_nom']) ?></p>
-            <span class="badge badge-<?= STATUTS[$rdv['Statut']] ?? 'purple' ?>"><?= echapper($rdv['Statut']) ?></span>
-            <a href="#rdv-<?= rawurlencode($rdv['ID_RDV']) ?>" aria-label="Fiche du rendez-vous <?= echapper($rdv['ID_RDV']) ?>">Fiche</a>
+            <details data-agenda-rdv="<?= echapper($rdv['ID_RDV']) ?>">
+              <summary>
+                <span class="agenda-heure"><strong><?= echapper($rdv['debut'] ?? 'À préciser') ?></strong>
+                  <?php if ($rdv['fin']): ?><small><?= echapper($rdv['fin']) ?></small><?php endif; ?>
+                  <?php if ($date === 'passes'): ?><small><?= echapper(dateFrancaise($rdv['Date'])) ?></small><?php endif; ?>
+                </span>
+                <span class="agenda-patient"><strong><?= echapper($rdv['patient_nom']) ?></strong>
+                  <small>Dr <?= echapper($rdv['medecin_nom']) ?> · <?= echapper($rdv['Specialite'] ?: 'Spécialité à préciser') ?> · <?= echapper($rdv['salle_nom']) ?></small>
+                </span>
+                <span class="badge badge-<?= STATUTS[$rdv['Statut']] ?? 'purple' ?>"><?= echapper($rdv['Statut']) ?></span>
+                <span class="agenda-chevron" aria-hidden="true"></span>
+              </summary>
+              <div class="agenda-detail">
+                <span>Réf. <?= echapper($rdv['ID_RDV']) ?> · ID patient <?= echapper($rdv['Patient']) ?></span>
+                <a href="#rdv-<?= rawurlencode($rdv['ID_RDV']) ?>" aria-label="Ouvrir la fiche du rendez-vous <?= echapper($rdv['ID_RDV']) ?>">Ouvrir la fiche</a>
+              </div>
+            </details>
           </li>
         <?php endforeach; ?>
       </ul>

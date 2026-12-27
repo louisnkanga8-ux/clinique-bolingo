@@ -43,11 +43,11 @@ L’accueil de la gestion affiche le prochain rendez-vous, le nombre de rendez-v
 
 Ouvrir chaque profil successivement. Vérifier que la réception ne peut pas ouvrir `/gestion/?page=rapports`, même directement. Vérifier que le médecin ne voit que son planning. Après déconnexion, une page protégée doit ramener au formulaire.
 
-Comparer la référence du reçu patient avec la ligne de la rubrique Rendez-vous, puis ouvrir Fiche. Tester le filtre par date, le statut et la recherche par référence ou ID patient. Le médecin affecté au rendez-vous doit le voir dans son planning. Les autres médecins ne doivent pas le voir.
+Comparer la référence du reçu patient avec la ligne de la rubrique Rendez-vous, puis choisir **Ouvrir la fiche**. Tester le filtre par date, le statut et la recherche par référence ou ID patient. Le médecin affecté au rendez-vous doit le voir dans son planning. Les autres médecins ne doivent pas le voir.
 
 ## Modifier une consultation
 
-Installer [le journal et les droits nécessaires](../database/README.md#suivi-des-rendez-vous). Ouvrir **Rendez-vous → Fiche**, puis choisir une action et confirmer. Le médecin ouvre la fiche depuis son planning.
+Installer [le journal et les droits nécessaires](../database/README.md#suivi-des-rendez-vous). Ouvrir **Rendez-vous → Ouvrir la fiche**, puis choisir une action et confirmer. Le médecin ouvre la fiche depuis son planning.
 
 | Action | Profils autorisés | Conditions |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Pour tester, utiliser une réservation fictive. Ouvrir deux fois la fiche, effec
 L’administration et la réception ouvrent **Patients** ou suivent le lien du patient sur la fiche d’un rendez-vous. Le profil médecin conserve uniquement son planning.
 
 - Rechercher un nom, un prénom, un postnom ou un ID. Les filtres de sexe et de province se combinent avec le texte. Les compteurs suivent les résultats.
-- Ouvrir **Fiche** pour retrouver les coordonnées et les consultations reliées à l’ID exact du patient. La liste des patients et celle des consultations proposent dix lignes par page.
+- Cliquer sur le nom du patient pour retrouver les coordonnées et les consultations reliées à l’ID exact du patient. La liste des patients et celle des consultations proposent dix lignes par page.
 - Avant une inscription, rechercher le patient pour éviter de créer un second dossier. **Ajouter un patient** attribue un ID et enregistre une notification dans l’espace patient. Sur la base de démonstration, tester cet ID dans une fenêtre privée sur le site public.
 - **Modifier les coordonnées** permet de corriger le téléphone, la province, la ville et la commune. L’identité, l’ID et les consultations restent inchangés. Tester dans deux onglets pour vérifier qu’une ancienne fiche ne peut pas écraser une correction plus récente.
 
@@ -118,15 +118,16 @@ Ouvrir [Rapports](http://127.0.0.1:8877/gestion/?page=rapports) avec le compte a
 
 - Le rapport s’ouvre sur le mois en cours à Kinshasa. Les deux dates sont incluses. **Toutes les dates** couvre la période entre le premier et le dernier rendez-vous. Si la base est vide, la période par défaut est le mois courant.
 - Le rapport utilise le statut et la date actuels de chaque rendez-vous ainsi que la spécialité actuelle du médecin. Une consultation reportée est comptée à sa nouvelle date. Une annulation compte dans les graphiques, sans réserver de temps.
-- L’évolution est quotidienne jusqu’à 42 jours, mensuelle jusqu’à 731 jours, puis annuelle. Les périodes intermédiaires vides restent affichées.
-- **Réservé** cumule les heures des rendez-vous en attente, confirmés, reportés et terminés. Les horaires qui se chevauchent sont fusionnés. Un horaire incomplet est exclu si la durée ou la tranche horaire ne permet pas de déduire l’heure de fin.
-- **Ouvert** représente les horaires hebdomadaires actuellement enregistrés, sur leurs dates de validité, déduction faite des fermetures ou absences. Il s’agit d’une estimation pour les périodes passées si les horaires ont été modifiés depuis.
+- L’évolution est quotidienne jusqu’à 42 jours, mensuelle jusqu’à 731 jours, puis annuelle. Les périodes intermédiaires vides restent affichées. Sur une seule journée, seul le total est affiché. **Voir tous les chiffres** donne le détail du graphique.
+- Chaque anneau montre le taux d’occupation d’une salle ou d’un médecin. À partir de huit fiches, les six qui ont le plus d’heures réservées sont visibles et les autres s’ouvrent avec **Voir les autres**. L’impression les montre toutes.
+- **Réservées** cumule les heures des rendez-vous en attente, confirmés, reportés et terminés. Les horaires qui se chevauchent sont fusionnés. Un horaire incomplet est exclu si la durée ou la tranche horaire ne permet pas de déduire l’heure de fin.
+- **Ouverture** représente les horaires hebdomadaires actuellement enregistrés, sur leurs dates de validité, déduction faite des fermetures ou absences. Il s’agit d’une estimation pour les périodes passées si les horaires ont été modifiés depuis.
 - **Taux** divise les secondes réservées pendant les heures ouvertes par les secondes d’ouverture. Un tiret signale l’absence d’ouverture. Les durées affichées sont arrondies à la minute.
 
 ### Vérifications sur une base de démonstration
 
 1. Sélectionner **Toutes les dates**. Comparer le total du tableau de bord avec la somme des statuts, des spécialités et des colonnes de l’évolution.
-2. Choisir la même date de début et de fin puis **Appliquer**. Comparer avec la rubrique **Rendez-vous** filtrée sur cette journée. Une journée vide doit afficher zéro, une période inversée doit afficher une erreur.
+2. Choisir la même date de début et de fin puis **Afficher**. Comparer avec la rubrique **Rendez-vous** filtrée sur cette journée. Une journée vide doit afficher zéro, une période inversée doit afficher une erreur.
 3. Vérifier une ressource ouverte de 8 h à 12 h et fermée de 10 h à 11 h. Avec un rendez-vous de 9 h à 9 h 30, le taux attendu est de 16,7 % (30 minutes sur 180).
 4. Choisir **Imprimer / PDF** puis la destination **Enregistrer au format PDF**. Vérifier que la période, les graphiques et toutes les lignes sont présents. Les menus et les noms de patients sont absents.
 5. Vérifier que la réception et les médecins ne peuvent pas ouvrir directement cette rubrique.
