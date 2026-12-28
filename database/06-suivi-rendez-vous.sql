@@ -1,4 +1,6 @@
 -- Journal des changements du personnel. Une ligne par notification correspondante.
+-- Il indique qui a fait le changement, avec le statut et l’horaire avant et après.
+-- À appliquer après les fichiers 02, 04 et 05.
 CREATE TABLE IF NOT EXISTS suivi_rendezvous (
     ID_Notification BIGINT UNSIGNED NOT NULL PRIMARY KEY,
     ID_Personnel INT UNSIGNED NOT NULL,

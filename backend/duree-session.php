@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Règles de durée communes aux deux sessions : celle du patient (backend/session.php)
+ * et celle du personnel (backend/personnel.php).
+ */
+
 namespace Bolingo;
 
 // Les deux espaces suivent les mêmes durées. Seule une nouvelle connexion relance les huit heures.
@@ -22,10 +27,12 @@ function contexteSession(): string
 function sessionExpiree(array $session, string $contexte, int $maintenant): bool
 {
     if (!$session) return false;
+    // Refuser une session venue d’une autre base ou restée trente minutes sans activité.
     if (($session['contexte'] ?? null) !== $contexte
         || !isset($session['activite']) || $maintenant - $session['activite'] >= INACTIVITE_MAX) {
         return true;
     }
+    // La limite de huit heures commence à la connexion. Un simple visiteur n’est pas concerné.
     $identifie = isset($session['patient']) || isset($session['agent']);
     return $identifie && (!isset($session['connexion']) || $maintenant - $session['connexion'] >= DUREE_MAX);
 }

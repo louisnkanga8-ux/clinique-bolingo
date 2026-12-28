@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Calculs de la rubrique Rapports, en lecture seule. Commencer par rapportActivite().
+ * Une plage est un couple [début, fin] exprimé en secondes.
+ */
+
 namespace Bolingo\Gestion;
 
 use DateTimeImmutable;
@@ -77,6 +82,7 @@ function retirerPlages(array $horaires, array $blocages): array
     return $reste;
 }
 
+/** Additionne la durée des plages. */
 function secondesPlages(array $plages): int
 {
     $total = 0;
@@ -126,11 +132,13 @@ function chargeRapport(PDO $pdo, bool $salle, string $du, string $au, array $res
                 $plages[] = [$j * 86400 + max(0, $p['h1']), $j * 86400 + min(86400, $p['h2'])];
             }
         }
+        // Temps ouvert : les horaires de la semaine, moins les absences ou les fermetures.
         $ouvert = retirerPlages(fusionnerPlages($plages), fusionnerPlages($fermetures[$id] ?? []));
         $pris = fusionnerPlages($reservations[$id] ?? []);
         $capacite = secondesPlages($ouvert);
         $duree = secondesPlages($pris);
         $horsPlage = secondesPlages(retirerPlages($pris, $ouvert));
+        // Taux d’occupation : temps réservé pendant les heures ouvertes, divisé par le temps ouvert.
         $taux = $capacite ? ($duree - $horsPlage) / $capacite : null;
         $lignes[] = compact('id', 'libelle', 'duree', 'capacite', 'taux', 'horsPlage');
     }
@@ -145,6 +153,7 @@ function axeRapport(string $du, string $au): array
     $debut = new DateTimeImmutable($du);
     $fin = new DateTimeImmutable($au);
     $jours = $debut->diff($fin)->days + 1;
+    // Un point par jour jusqu’à six semaines, par mois jusqu’à deux ans, puis par année.
     if ($jours <= 42) {
         $unite = 'jour';
         $format = 'Y-m-d';
@@ -165,6 +174,7 @@ function axeRapport(string $du, string $au): array
     return [$unite, $serie];
 }
 
+/** Rassemble les compteurs, le graphique et l’occupation des médecins et des salles. */
 function rapportActivite(PDO $pdo, array $entree): array
 {
     // Un seul instantané de la base pour les compteurs, les graphiques et les ressources.
@@ -194,7 +204,9 @@ function rapportActivite(PDO $pdo, array $entree): array
             $statuts[$statut] = ($statuts[$statut] ?? 0) + 1;
             $specialites[$r['specialite']] = ($specialites[$r['specialite']] ?? 0) + 1;
             $serie[substr($r['Date'], 0, $longueur)]++;
+            // Un rendez-vous annulé compte dans l’activité, mais pas dans l’occupation.
             if ($statut === 'Annulé' || $statut === 'Autre') continue;
+            // Sans heures cohérentes, la consultation est comptée à part.
             if ($r['debut'] === null || $r['debut'] < 0 || $r['fin'] === null
                 || $r['fin'] <= $r['debut'] || $r['fin'] > 86400) {
                 $incomplets++;

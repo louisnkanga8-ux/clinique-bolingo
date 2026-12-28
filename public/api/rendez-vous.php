@@ -63,6 +63,7 @@ try {
     }
     repondre(200, ['rdv' => $rdv]);
 } catch (InvalidArgumentException $e) {
+    // 422 : saisie à corriger. Plus bas, 409 : créneau indisponible, et 503 : panne du serveur.
     repondre(422, ['erreur' => $e->getMessage()]);
 } catch (DomainException $e) {
     repondre(409, ['erreur' => $e->getMessage()]);

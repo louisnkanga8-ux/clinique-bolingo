@@ -1,8 +1,16 @@
+/*
+ * RENDEZ-VOUS de la gestion. Première partie : actualiser les listes toutes les 15 secondes.
+ * Deuxième partie : charger les créneaux du report et gérer les volets d'action.
+ */
 // Les filtres, la position de lecture et les fiches ouvertes restent en place.
 (() => {
   const zones = [...document.querySelectorAll('[data-rdv-zone]')];
   const versions = new Map(zones.map(zone => [zone, zone.textContent]));
   let enCours = false;
+  /*
+   * Recharger la page en arrière-plan et remplacer uniquement les zones dont le texte a changé.
+   * Une zone en cours d'utilisation (champ actif ou fiche ouverte) attend le passage suivant.
+   */
   async function actualiser() {
     if (enCours || document.hidden) return;
     enCours = true;
@@ -12,6 +20,7 @@
         cache: 'no-store',
         signal: AbortSignal.timeout(12000)
       });
+      // Session expirée ou droit retiré : revenir à l'entrée de la gestion.
       if ([401, 403].includes(reponse.status) || reponse.redirected) {
         location.replace('/gestion/');
         return;
@@ -51,6 +60,7 @@
   const dates = new Intl.DateTimeFormat('fr-FR', {
     weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'
   });
+  // Ouvrir « Reporter » demande au serveur les créneaux encore libres pour ce rendez-vous.
   document.addEventListener('toggle', async event => {
     const panel = event.target;
     if (!panel.matches('.rdv-actions [data-action="reporter"]') || !panel.open) return;
@@ -89,6 +99,7 @@
       note.textContent = 'Chargement impossible. Fermez ce volet et rouvrez-le pour réessayer.';
     }
   }, true);
+  // Le bouton « Retour » referme le volet et rend le focus au bouton qui l'a ouvert.
   document.addEventListener('click', event => {
     const retour = event.target.closest('.rdv-actions [data-fermer]');
     if (!retour) return;
@@ -96,6 +107,7 @@
     volet.open = false;
     volet.querySelector('summary').focus();
   });
+  // Un seul envoi par formulaire, même en cas de double clic.
   document.addEventListener('submit', event => {
     if (event.target.matches('.rdv-actions form')) event.target.querySelector('[type="submit"]').disabled = true;
   });

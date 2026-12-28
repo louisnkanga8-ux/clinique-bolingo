@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Catalogue des spécialités. Les écritures sont appelées par gestion/controleur-specialites.php.
+ * Le nom figure aussi dans la table medecins : un renommage met à jour les deux tables.
+ */
+
 namespace Bolingo\Gestion;
 
 use PDO;
@@ -33,6 +38,7 @@ function catalogueSpecialites(PDO $pdo, array $entree): array
     return compact('recherche','filtre','total','effectif','pages','numero','lignes');
 }
 
+/** Lit une spécialité. $verrou bloque la ligne jusqu’à la fin de la transaction. */
 function lireSpecialite(PDO $pdo, int $id, bool $verrou = false): array
 {
     $req = $pdo->prepare('SELECT ID_Specialite, Nom FROM specialites WHERE ID_Specialite = ?'
@@ -55,6 +61,7 @@ function verifierSpecialite(PDO $pdo, string $nom): string
     return $nom;
 }
 
+/** Ajoute ou renomme une spécialité, ou lui associe un médecin, dans une seule transaction. */
 function enregistrerSpecialite(PDO $pdo, array $agent, int $id, string $mode, array $saisie): int
 {
     if ($agent['Profil'] !== 'administrateur') throw new DomainException('Accès refusé.');
@@ -71,6 +78,7 @@ function enregistrerSpecialite(PDO $pdo, array $agent, int $id, string $mode, ar
         }
         if ($mode === 'associer') {
             // La base d’origine prévoit une seule spécialité par médecin.
+            // Le formulaire réunit l’empreinte et l’ID du médecin dans un seul champ, séparés par « : ».
             [$version, $medecin] = array_pad(explode(':', champFiche($saisie, 'medecin', 80), 2), 2, '');
             $actuel = dossierMedecin($pdo, $medecin, true, true);
             if (!hash_equals(versionAffectation($actuel), $version)) {
@@ -97,6 +105,7 @@ function enregistrerSpecialite(PDO $pdo, array $agent, int $id, string $mode, ar
         return $id;
     } catch (\Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
+        // MariaDB renvoie le code 1062 quand une valeur unique existe déjà.
         if ($e instanceof \PDOException && ($e->errorInfo[1] ?? null) === 1062) {
             throw new InvalidArgumentException('Cette spécialité existe déjà dans le catalogue.');
         }
@@ -104,6 +113,7 @@ function enregistrerSpecialite(PDO $pdo, array $agent, int $id, string $mode, ar
     }
 }
 
+/** Empreinte de la fiche du médecin sans son planning, pour détecter un changement de spécialité. */
 function versionAffectation(array $medecin): string
 {
     return versionFiche([$medecin['ID_Medecin'], $medecin['Nom'], $medecin['Postnom'],

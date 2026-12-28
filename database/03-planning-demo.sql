@@ -2,10 +2,12 @@
 -- Ces profils correspondent aux illustrations du site. Aucun dossier patient.
 SET NAMES utf8mb4;
 START TRANSACTION;
+-- @vide vaut 1 si les trois tables sont vides. Sinon, chaque ajout ci-dessous est ignoré.
 SET @vide = NOT EXISTS (SELECT 1 FROM medecins)
         AND NOT EXISTS (SELECT 1 FROM salles)
         AND NOT EXISTS (SELECT 1 FROM rendezvous);
 
+-- Huit médecins fictifs, un par spécialité.
 INSERT INTO medecins (ID_Medecin, Prenom, Nom, Specialite)
 SELECT * FROM (
     SELECT 'DEMO01' AS id, 'Jean' AS prenom, 'Mputu' AS nom, 'Médecine générale' AS specialite
@@ -22,8 +24,10 @@ INSERT INTO salles (ID_Salle, Salle)
 SELECT 'DEMOA', 'Consultation A' WHERE @vide
 UNION ALL SELECT 'DEMOB', 'Consultation B' WHERE @vide;
 
+-- Table provisoire des jours ouvrés. CROSS JOIN crée ensuite une ligne par médecin et par jour.
 CREATE TEMPORARY TABLE jours_demo (n INT, jour VARCHAR(15));
 INSERT INTO jours_demo VALUES (1,'Lundi'), (2,'Mardi'), (3,'Mercredi'), (4,'Jeudi'), (5,'Vendredi');
+-- Horaires valables un an à partir d’aujourd’hui, à l’heure de Kinshasa (UTC + 1).
 SET @debut = DATE(UTC_TIMESTAMP() + INTERVAL 1 HOUR);
 SET @fin = @debut + INTERVAL 1 YEAR;
 

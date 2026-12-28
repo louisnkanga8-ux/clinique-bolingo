@@ -1,4 +1,7 @@
 <?php
+/*
+ * Bas du tableau de bord : les consultations groupées par jour, chacune dépliable avec details/summary.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 

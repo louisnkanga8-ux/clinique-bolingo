@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Comptes du personnel et réglages de la clinique.
+ * Commencer par enregistrerParametres(), appelée par gestion/controleur-parametres.php.
+ */
+
 namespace Bolingo\Personnel;
 
 use DomainException;
@@ -10,6 +15,7 @@ use PDO;
 require_once __DIR__ . '/personnel.php';
 require_once __DIR__ . '/clinique.php';
 
+/** Lit un champ obligatoire, retire les espaces en trop et contrôle sa longueur. */
 function texteParametre(array $saisie, string $cle, int $taille): string
 {
     $valeur = $saisie[$cle] ?? null;
@@ -20,6 +26,7 @@ function texteParametre(array $saisie, string $cle, int $taille): string
     return trim($valeur);
 }
 
+/** Lit une adresse e-mail et contrôle son format. */
 function emailParametre(array $saisie): string
 {
     $email = texteParametre($saisie, 'email', 254);
@@ -77,6 +84,7 @@ function listePersonnel(PDO $pdo, array $entree): array
     return compact('recherche','profil','etat','total','pages','numero','lignes');
 }
 
+/** Lit un compte sans son mot de passe. */
 function fichePersonnel(PDO $pdo, int $id): array
 {
     $lecture = $pdo->prepare('SELECT ID_Personnel, Nom, Email, Profil, Actif, ID_Medecin, Revision, Doit_Changer
@@ -85,6 +93,7 @@ function fichePersonnel(PDO $pdo, int $id): array
     return $lecture->fetch(PDO::FETCH_ASSOC) ?: throw new DomainException('Compte introuvable.');
 }
 
+/** Médecins sans compte, avec celui déjà lié au compte modifié. */
 function medecinsDisponibles(PDO $pdo, int $id): array
 {
     // Une fiche reste rattachée à son compte même si celui-ci est désactivé.
@@ -95,6 +104,7 @@ function medecinsDisponibles(PDO $pdo, int $id): array
     return $req->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/** La révision augmente à chaque modification. Une valeur différente signale une fiche périmée. */
 function verifierRevision(array $saisie, array $fiche): void
 {
     if (($saisie['revision'] ?? null) !== (string) $fiche['Revision']) {
@@ -102,6 +112,7 @@ function verifierRevision(array $saisie, array $fiche): void
     }
 }
 
+/** Applique l’action choisie. Appelée dans la transaction ouverte par enregistrerParametres(). */
 function ecrirePersonnel(PDO $pdo, string $mode, int $id, array $saisie, ?array $cible, bool $moi): void
 {
     if ($mode === 'activer' || $mode === 'desactiver') {
@@ -115,6 +126,7 @@ function ecrirePersonnel(PDO $pdo, string $mode, int $id, array $saisie, ?array 
     if ($mode === 'mot' || $mode === 'reinitialiser') {
         if (($mode === 'mot') !== $moi) throw new DomainException('Action interdite.');
         $hash = hacherMot($saisie, $cible['Mot_De_Passe']);
+        // Un mot de passe donné par l’administrateur est temporaire. Doit_Changer impose son remplacement.
         $pdo->prepare('UPDATE personnel SET Mot_De_Passe = ?, Doit_Changer = ?, Revision = Revision + 1,
             Echecs = 0, Bloque_Jusqua = NULL WHERE ID_Personnel = ?')->execute([$hash, (int) !$moi, $id]);
         return;
@@ -155,6 +167,7 @@ function enregistrerParametres(PDO $pdo, array $agent, string $mode, int $id, ar
         || ($mode === 'mot' ? !$moi : ($agent['Profil'] !== 'administrateur' || $agent['Doit_Changer']))) {
         throw new DomainException('Action interdite.');
     }
+    // Chaque enregistrement demande à l’agent de retaper son propre mot de passe.
     $mot = $saisie['actuel'] ?? '';
     $preuve = is_string($mot) ? verifierIdentifiants($pdo, $agent['Email'], $mot) : null;
     if (!$preuve || (int) $preuve['ID_Personnel'] !== $auteur) {
@@ -167,6 +180,7 @@ function enregistrerParametres(PDO $pdo, array $agent, string $mode, int $id, ar
         $req->execute([$auteur, $id]);
         $comptes = $req->fetchAll(PDO::FETCH_UNIQUE | PDO::FETCH_ASSOC);
         $courant = $comptes[$auteur] ?? null;
+        // Le compte de l’auteur a pu être modifié ou désactivé pendant la saisie.
         if (!$courant || !$courant['Actif'] || $courant['Revision'] !== $agent['Revision']
             || $courant['Profil'] !== $agent['Profil'] || $courant['Revision'] !== $preuve['Revision']) {
             throw new DomainException('Votre accès a changé. Reconnectez-vous.');
@@ -186,6 +200,7 @@ function enregistrerParametres(PDO $pdo, array $agent, string $mode, int $id, ar
         $pdo->commit();
     } catch (\Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
+        // MariaDB renvoie le code 1062 quand une valeur unique existe déjà.
         if ($e instanceof \PDOException && ($e->errorInfo[1] ?? null) === 1062) {
             throw new InvalidArgumentException('Cette adresse e-mail ou cette fiche médecin est déjà utilisée.');
         }

@@ -15,6 +15,7 @@ if (!$personnel && !in_array($modeCompte, ['liste','ajouter','modifier','activer
 }
 $moi = $idCompte === (int) $agent['ID_Personnel'];
 if ($moi && !$personnel && $modeCompte !== 'modifier') erreur(403, 'Utilisez votre menu personnel.');
+// Formulaire envoyé : enregistrer, puis rediriger pour qu’une actualisation ne le renvoie pas.
 if ($methode === 'POST') {
     if ($modeCompte === 'liste' || ($_POST['mode'] ?? null) !== $modeCompte
         || ($_POST['id'] ?? null) !== (string) $idCompte) erreur(400, 'Formulaire invalide.');
@@ -34,9 +35,11 @@ if ($methode === 'POST') {
         exit;
     } catch (DomainException | InvalidArgumentException $e) {
         $message = $e->getMessage();
+        // 409 signale un conflit avec l’état actuel, 422 une saisie à corriger.
         http_response_code($e instanceof DomainException ? 409 : 422);
     }
 }
+// Charger les données que la vue parametres.php affichera.
 try {
     if ($modeCompte === 'liste') {
         $annuaire = listePersonnel($pdo, $_GET);

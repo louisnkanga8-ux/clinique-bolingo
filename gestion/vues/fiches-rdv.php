@@ -1,4 +1,8 @@
 <?php
+/*
+ * FICHES des rendez-vous. Elles sont déjà dans la page, mais masquées. Le lien #rdv-RÉFÉRENCE affiche la
+ * fiche correspondante grâce à :target dans gestion.css, sans recharger la page.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 

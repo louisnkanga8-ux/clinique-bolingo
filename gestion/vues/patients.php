@@ -1,7 +1,11 @@
 <?php
+/*
+ * PATIENTS. La même page montre l'annuaire, une fiche ou un formulaire selon $mode et $patient.
+ */
 use const Bolingo\PROVINCES;
 use function Bolingo\Gestion\nomPatient;
 
+// Construire un lien qui garde la recherche en cours.
 $lienPatients = static fn(array $params = []): string => '?' . echapper(http_build_query(
     array_filter(['page' => 'patients'] + $params + $filtres, static fn($v) => $v !== '')
 ));

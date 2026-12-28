@@ -1,4 +1,8 @@
 <?php
+/*
+ * SPÉCIALITÉS : catalogue, médecins associés et formulaires. Une spécialité sans médecin reste
+ * invisible sur le site public.
+ */
 use function Bolingo\Gestion\{nomMedecin, versionFiche, versionAffectation};
 
 $lienSpec = static fn(array $choix = []): string =>

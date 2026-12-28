@@ -1,4 +1,8 @@
 <?php
+/*
+ * Formulaires d'un médecin ou d'une salle. $modeFiche choisit les champs : ajouter ou modifier la fiche,
+ * horaire de la semaine, absence du médecin ou fermeture de la salle.
+ */
 use function Bolingo\Gestion\versionFiche;
 use const Bolingo\JOURS;
 

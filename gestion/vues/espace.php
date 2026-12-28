@@ -1,4 +1,9 @@
 <?php
+/*
+ * CADRE COMMUN de la gestion : menu à gauche, barre du haut, puis la vue de la rubrique ouverte.
+ * public/gestion/index.php prépare les variables ($page, $agent, $liste…) et appelle ce fichier en dernier.
+ * echapper() protège chaque valeur affichée : un nom saisi par un patient reste du texte.
+ */
 $titres = [
     'compte' => 'Mon mot de passe',
     'accueil' => 'Tableau de bord de la clinique',
@@ -28,6 +33,7 @@ $titres = [
     <link rel="stylesheet" href="../css/cascade.css">
     <script src="../js/cascade.js" defer></script>
     <script src="appui.js" defer></script>
+    <?php // Charger seulement les scripts utiles à la rubrique ouverte. ?>
     <?php if ($page === 'parametres'): ?>
     <script src="parametres.js" defer></script>
     <?php endif; ?>
@@ -41,6 +47,7 @@ $titres = [
   <body class="management">
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     
+    <?php // Menu fixe des grands écrans. Le même menu.php sert dans la version mobile plus bas. ?>
     <aside class="sidebar" aria-label="Navigation de gestion">
       <a class="management-brand" href="?page=<?= echapper($accueil) ?>"
         ><img
@@ -98,6 +105,7 @@ $titres = [
           <?php require $vues . 'menu.php'; ?>
         </nav>
         </details>
+        <?php // La recherche interroge la rubrique ouverte, ou les patients par défaut. ?>
         <?php if (in_array('rendez-vous', $autorisees, true)): ?>
         <form method="get" class="global-search" role="search">
           <input type="hidden" name="page" value="<?= in_array($page, ['medecins', 'salles', 'specialites', 'rendez-vous', 'parametres'], true) ? $page : 'patients' ?>">
@@ -184,11 +192,13 @@ $titres = [
         </div>
       </header>
 
+      <?php // Résultat de la dernière action (report, annulation…), affiché une seule fois. ?>
       <?php if ($retourRdv): ?>
         <div id="retour-rdv" class="retour-rdv retour-<?= echapper($retourRdv[0]) ?>" role="status" tabindex="-1">
           <?= echapper($retourRdv[1]) ?>
         </div>
       <?php endif; ?>
+      <?php // Insérer la vue. Salles et médecins partagent ressources.php, « Mon mot de passe » utilise parametres.php. ?>
       <?php require $vues . (match ($page) {
           'salles', 'medecins' => 'ressources',
           'compte' => 'parametres',

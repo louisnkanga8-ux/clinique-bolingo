@@ -36,6 +36,7 @@ function rediriger(string $page): never
     exit;
 }
 
+/** Affiche une page d’erreur simple et arrête la requête. */
 function erreur(int $code, string $texte): never
 {
     http_response_code($code);

@@ -1,3 +1,7 @@
+/*
+ * SPÉCIALITÉS de l'accueil et de la page Services. Comparer les cartes écrites dans le HTML avec les
+ * spécialités de la base : garder les cartes connues, retirer les absentes, ajouter les nouvelles.
+ */
 // Conserver les illustrations des services connus. Les autres spécialités
 // renvoient vers leurs médecins sans réutiliser la description d’un autre service.
 (async () => {
@@ -24,6 +28,7 @@
     }
     if (!document.querySelector('.home-doctor')) document.querySelector('[aria-labelledby="equipe-titre"]').hidden = true;
   }
+  // remaining contient les spécialités de la base qui n'ont pas encore trouvé leur carte.
   const remaining = new Map(data.services.map(s => [normalize(s.nom), s]));
   const existing = [...grid.querySelectorAll(home ? '.compact-service' : '.service-card')];
   const limit = home ? existing.length : Infinity;

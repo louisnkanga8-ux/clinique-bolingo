@@ -1,3 +1,8 @@
+<?php
+/*
+ * Liste des médecins : compteurs, recherche par nom ou spécialité et accès aux fiches.
+ */
+?>
 <?php use function Bolingo\Gestion\nomMedecin; ?>
       <section class="stats-grid med-stats" aria-label="Résultats de la recherche">
         <?php foreach ([['total','Médecins','users'], ['nombreSpecialites','Spécialités distinctes','user']] as [$cle,$libelle,$icone]): ?>

@@ -1,3 +1,7 @@
+/*
+ * COORDONNÉES DE LA CLINIQUE. Remplacer l'adresse, le téléphone, l'e-mail et les horaires écrits dans le
+ * HTML par ceux que l'administration a enregistrés dans Paramètres. Chargé par l'accueil, À propos, Services, Médecins et Contact.
+ */
 // Les pages statiques gardent leurs coordonnées de démonstration en l’absence de PHP.
 (async () => {
   const find = selector => document.querySelector(selector);
@@ -9,6 +13,7 @@
   } catch { return; }
 
   const adresse = fiche.Adresse.replace(/\n+/g, ', ');
+  // Pied de page : téléphone, e-mail et adresse, dans cet ordre.
   const contact = document.querySelectorAll('.footer-contact span');
   for (const [i, valeur] of [fiche.Telephone, fiche.Email, adresse].entries()) {
     const ligne = contact[i];
@@ -16,6 +21,7 @@
   }
   const copyright = find('.footer-bottom span');
   if (copyright) copyright.textContent = '© ' + new Date().getFullYear() + ' ' + fiche.Nom;
+  // La suite concerne uniquement la page Contact. Les autres pages s'arrêtent ici.
   const telephone = find('.contact-card-value[href^="tel:"]');
   if (!telephone) return;
   telephone.textContent = fiche.Telephone;

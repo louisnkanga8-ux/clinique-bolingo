@@ -1,12 +1,18 @@
 <?php
+/*
+ * RAPPORTS, réservés à l'administration : période, graphique, statuts, spécialités et occupation.
+ * Les calculs sont faits dans backend/rapports.php. Cette vue dessine les chiffres reçus dans $rapport.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 
 $dates = $rapport['periode'] ?? [];
+// Remettre dans les champs les dates demandées, seulement si elles ont la forme AAAA-MM-JJ.
 $champDate = static function (string $nom) use ($dates): string {
     $valeur = $dates[$nom] ?? $_GET[$nom] ?? '';
     return is_string($valeur) && preg_match('/^\d{4}-\d{2}-\d{2}$/D', $valeur) ? $valeur : '';
 };
+// Écrire « < 0,1 % » ou « > 99,9 % » au lieu d'un 0 % ou d'un 100 % trompeur.
 $pourcent = static function (float $part): string {
     if ($part > 0 && $part < 0.0005) return '&lt; 0,1 %';
     if ($part < 1 && $part > 0.9995) return '&gt; 99,9 %';
@@ -94,6 +100,7 @@ $jauge = static function (float $part, string $couleur): void { ?>
             <?php foreach ($cles as $i=>$cle):
                 $nombre = (int) $serie[$cle];
                 $date = explode('-', $cle);
+                // Hauteur de la barre : la plus grande valeur occupe 86 % du cadre, le reste est réservé au chiffre.
                 $sommet = round(100 - 86 * $nombre / $maximum, 2); ?>
               <div class="colonne<?= $nombre === $maximum ? ' pic' : '' ?>">
                 <svg width="100%" height="100%">
@@ -156,6 +163,7 @@ $jauge = static function (float $part, string $couleur): void { ?>
                 <ul class="anneaux">
                   <?php foreach ($groupe as $ligne): ?>
                     <li>
+                      <?php // Anneau : pathLength="100" divise le cercle en 100 parts. Un taux de 32 % colorie 32 parts. ?>
                       <svg viewBox="0 0 84 84" width="84" height="84" aria-hidden="true">
                         <circle class="anneau-fond" cx="42" cy="42" r="36"/>
                         <?php if ($ligne['taux'] > 0): ?><circle class="anneau-part" cx="42" cy="42" r="36" pathLength="100" stroke-dasharray="<?= round(100 * $ligne['taux'], 2) ?> 100" transform="rotate(-90 42 42)"/><?php endif; ?>

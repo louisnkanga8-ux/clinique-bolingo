@@ -1,11 +1,17 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Fiche de la clinique : coordonnées, heures d’accueil et durée des consultations.
+ * Lue par public/api/clinique.php et modifiée dans la rubrique Paramètres de la gestion.
+ */
+
 namespace Bolingo\Personnel;
 
 use PDO;
 use InvalidArgumentException;
 
+/** Lit l’unique ligne de la fiche. Revision permet de détecter une modification entre-temps. */
 function lireClinique(PDO $pdo): array
 {
     $fiche = $pdo->query("SELECT Nom, Telephone, Email, Adresse, TIME_FORMAT(Ouverture,'%H:%i') AS Ouverture,
@@ -14,6 +20,7 @@ function lireClinique(PDO $pdo): array
     return $fiche ?: throw new \RuntimeException('Fiche clinique manquante.');
 }
 
+/** Durées de consultation proposées, en minutes, de la plus courte à la plus longue. */
 function dureesClinique(PDO $pdo): array
 {
     return array_map('intval', $pdo->query('SELECT DISTINCT Minutes FROM tranches_horaire
@@ -31,6 +38,7 @@ function enregistrerClinique(PDO $pdo, array $saisie): void
     }
     $adresse = $saisie['adresse'] ?? null;
     if (!is_string($adresse)) throw new InvalidArgumentException('Adresse invalide.');
+    // L’adresse est le seul champ qui accepte des retours à la ligne.
     $adresse = trim(str_replace(["\r\n", "\r"], "\n", $adresse));
     if (!preg_match('/^[^\x00-\x09\x0B-\x1F\x7F]{1,300}$/uD', $adresse)) {
         throw new InvalidArgumentException('Indiquez une adresse de 300 caractères maximum.');
@@ -45,6 +53,7 @@ function enregistrerClinique(PDO $pdo, array $saisie): void
     if (!in_array($duree, dureesClinique($pdo), true)) {
         throw new InvalidArgumentException('Choisissez une durée de consultation disponible.');
     }
+    // Verrouiller la fiche, puis comparer la révision reçue à celle de la base avant d’écrire.
     $revision = $pdo->query('SELECT Revision FROM parametres_clinique WHERE Id = 1 FOR UPDATE')->fetch(PDO::FETCH_ASSOC);
     verifierRevision($saisie, $revision);
     $pdo->prepare('UPDATE parametres_clinique SET Nom=?, Telephone=?, Email=?, Adresse=?,

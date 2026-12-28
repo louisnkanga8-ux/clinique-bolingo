@@ -17,6 +17,7 @@
     '.registration-guide-copy', '.registration-panel', '.stat-card', 'main .panel', '.login-brand-panel > *', '.login-card > *',
     '.footer-grid > *', '.footer-bottom', '.management-footer'
   ].join(',');
+  // Écarter les menus, fenêtres et éléments décoratifs, puis ne garder que le bloc le plus haut de chaque groupe.
   const candidates = [...document.querySelectorAll(selector)].filter(element =>
     !element.closest('dialog, [role="dialog"], .sr-only, details, nav, .hero-video') &&
     !element.matches('img[aria-hidden="true"]'));
@@ -54,6 +55,7 @@
     element.dataset.cascade = element.matches(':focus-within') ? 'visible' : 'pending';
   }
 
+  // Secours : tout afficher sans animation. Un contenu ne doit jamais rester invisible.
   function showAll() {
     entryObserver?.disconnect();
     exitObserver?.disconnect();
@@ -66,6 +68,7 @@
     return Math.max(0, number * (value.trim().endsWith('ms') ? 1 : 1000));
   }
 
+  // Jouer le fondu avec une légère remontée. Les réglages viennent des variables de cascade.css.
   function reveal(element, index) {
     if (element.dataset.cascade !== 'pending') return;
     if (element.matches(':focus-within') || motion.matches) { show(element); return; }
@@ -101,6 +104,7 @@
     revealHash();
   }
 
+  // Un lien vers une ancre montre tout de suite sa cible.
   function revealHash() {
     let target;
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
@@ -108,6 +112,7 @@
     if (target) elements.filter(element => element === target || element.contains(target)).forEach(show);
   }
 
+  // Deux observateurs : l'un lance l'effet à l'entrée dans l'écran, l'autre le réarme à la sortie.
   function start() {
     if (started || failed) return;
     started = true;

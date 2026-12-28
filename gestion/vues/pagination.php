@@ -1,3 +1,9 @@
+<?php
+/*
+ * Flèches « page précédente / page suivante », communes à toutes les listes de la gestion.
+ * La vue qui l'appelle fournit $pagination, $libellePagination et $lienPageHtml.
+ */
+?>
 <?php // Chaque vue fournit ses résultats et un lien déjà échappé qui conserve ses filtres. ?>
 <nav class="table-footer rdv-pagination" aria-label="<?= echapper($libellePagination) ?>">
   <span class="rdv-pagination-compteur">Page <?= $pagination['numero'] ?> sur <?= $pagination['pages'] ?></span>

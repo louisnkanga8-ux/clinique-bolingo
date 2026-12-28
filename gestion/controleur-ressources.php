@@ -19,6 +19,7 @@ if (!is_string($idFiche) || strlen($idFiche) > 40 || !is_string($idPeriode) || s
     erreur(400, 'Adresse de fiche invalide.');
 }
 if (!$adminFiche && ($modeFiche !== '' || $methode === 'POST')) erreur(403, 'Accès refusé.');
+// Formulaire envoyé : enregistrer, puis rediriger pour qu’une actualisation ne le renvoie pas.
 if ($methode === 'POST') {
     if ($modeFiche === '' || [$_POST[$paramId] ?? null, $_POST['periode'] ?? null, $_POST['mode'] ?? null]
         !== [$idFiche, $idPeriode, $modeFiche]) erreur(400, 'Formulaire invalide.');
@@ -37,6 +38,7 @@ if ($methode === 'POST') {
         exit;
     } catch (DomainException | InvalidArgumentException $e) {
         $message = $e->getMessage();
+        // 409 signale un conflit avec l’état actuel, 422 une saisie à corriger.
         http_response_code($e instanceof DomainException ? 409 : 422);
     }
 }

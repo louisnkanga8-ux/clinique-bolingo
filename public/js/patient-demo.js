@@ -1,3 +1,10 @@
+/*
+ * SESSION PATIENT : connexion, menu du compte, cloche de notifications et déconnexion.
+ * Chargé par toutes les pages publiques. Il met deux objets à disposition des autres scripts :
+ *   window.BolingoNotifications   recharger la cloche après une inscription ou une réservation
+ *   window.BolingoReservation     envoyer une demande de rendez-vous avec le jeton de sécurité
+ * L'identité du patient vient toujours du serveur (public/api/patient.php), jamais du navigateur.
+ */
 (() => {
   const bellSelector = '.header-notifications';
   const openPatientMenus = '.header-account[open], .header-notifications[open]';
@@ -14,15 +21,18 @@
     : doctor ? '?medecin=' + encodeURIComponent(doctor)
     : ['mes-rendez-vous', 'mon-profil'].includes(vue) ? '?vue=' + vue : '';
   const header = document.querySelector('.public-header');
+  // Prévenir les autres onglets d'une connexion ou d'une déconnexion pour qu'ils se mettent à jour.
   const tabs = typeof BroadcastChannel === 'function' ? new BroadcastChannel('bolingo-session') : null;
   tabs?.addEventListener('message', () => {
     // Conserver le brouillon des visiteurs qui remplissent encore le formulaire.
     const receipt = document.getElementById('registration-success');
     if (!receipt || !receipt.hidden) location.reload();
   });
+  // csrf : jeton donné par le serveur, à renvoyer avec chaque action. Il bloque les envois faits depuis un autre site.
   let csrf;
   let patient;
   let messages = [];
+  // Correspondance entre le type enregistré en base et le titre montré au patient.
   const sujets = {
     rdv_attente: 'Demande de rendez-vous reçue',
     rdv_confirme: 'Rendez-vous confirmé',
@@ -31,6 +41,7 @@
     rdv_termine: 'Consultation terminée'
   };
 
+  // Passage unique vers le serveur : GET pour lire le compte, POST avec le jeton pour agir.
   async function api(fields, automatique = false) {
     const options = {cache: 'no-store', signal: AbortSignal.timeout(15000)};
     if (automatique) options.headers = {'X-Bolingo-Refresh': '1'};
@@ -67,6 +78,7 @@
     }
   }
 
+  // Page de connexion : envoyer l'ID patient, puis ouvrir la réservation avec le médecin déjà choisi.
   if (login) {
     const submit = login.querySelector('button');
     const note = document.getElementById('connexion-auth-note');
@@ -91,6 +103,7 @@
     });
   }
 
+  // Remplacer « Connexion / Inscription » par la cloche et le menu du compte.
   function showAccount() {
     if (booking) {
       booking.querySelector('.patient-profile-copy strong').textContent = patient.nom;
@@ -137,6 +150,10 @@
     }
   }
 
+  /*
+   * Lire la session et orienter le visiteur : un patient déjà connecté quitte la page de connexion,
+   * un visiteur sans session quitte la réservation.
+   */
   async function refresh() {
     const result = await api();
     csrf = result.csrf;
@@ -155,6 +172,7 @@
     return !!patient;
   }
 
+  // Traduire les notifications de la base dans la forme utilisée par la cloche.
   function lireMessages(compte) {
     messages = (compte?.notifications || []).map(item => ({
       avant: item.avant, apres: item.apres,
@@ -162,6 +180,7 @@
     }));
   }
 
+  // Chercher les nouveautés au retour sur l'onglet et à l'ouverture de la cloche. Sans nouveauté, rien n'est redessiné.
   async function actualiserMessages(automatique = false) {
     if (!patient || document.hidden) return;
     const compte = (await api(null, automatique)).patient;
@@ -178,6 +197,7 @@
     }
   }
 
+  // Point rouge et texte pour lecteur d'écran selon le nombre de messages non lus.
   function updateBadge(bell) {
     const summary = bell.querySelector('summary');
     const count = messages.filter(message => !message.read).length;
@@ -200,6 +220,7 @@
     return full || date.toDateString() !== new Date().toDateString() ? dateFormat.format(date) + ' · ' + hour : hour;
   }
 
+  // Ouvrir un message et l'enregistrer comme lu. En cas d'échec, il redevient non lu.
   function showDetail(bell, message, index) {
     if (!message.read) {
       message.read = true;
@@ -246,6 +267,7 @@
     back.focus({preventScroll: true});
   }
 
+  // Dessiner la liste des notifications dans le panneau de la cloche.
   function showList(bell) {
     const panel = bell.querySelector('.header-notifications-menu');
     panel.setAttribute('aria-label', 'Notifications');
@@ -286,6 +308,7 @@
     document.querySelectorAll(bellSelector).forEach(showList);
   }
 
+  // Fermer les menus ouverts quand le visiteur clique, défile ou se déplace ailleurs.
   function dismissOutside(event) {
     document.querySelectorAll(openPatientMenus).forEach(menu => {
       if (!event.composedPath().includes(menu)) menu.open = false;
@@ -311,6 +334,7 @@
       details.querySelector('summary').focus({preventScroll: true});
     });
   });
+  // Fonctions offertes à inscription.js et planning.js.
   window.BolingoNotifications = {refresh, registered() {
     tabs?.postMessage('session');
   }};

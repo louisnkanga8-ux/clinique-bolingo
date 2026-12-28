@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Connexion du patient avec son ID seul, réservée aux tests en local.
+ * Appelée par public/api/patient.php. Cinq échecs en cinq minutes mettent le poste en pause.
+ */
+
 namespace Bolingo;
 
 use PDO;
@@ -43,6 +48,7 @@ function verifierIdLocal(PDO $pdo, string $id): array
             return ['id' => $patient, 'attente' => 0];
         }
 
+        // ID inconnu. Le premier échec ouvre la période de cinq minutes, le cinquième lance la pause.
         $echecs++;
         $maj = $pdo->prepare('UPDATE limite_connexion_patient SET Echecs = ?,
             Echeance = IF(? IN (1, 5), UTC_TIMESTAMP() + INTERVAL 5 MINUTE, Echeance)

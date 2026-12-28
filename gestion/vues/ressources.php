@@ -1,4 +1,8 @@
 <?php
+/*
+ * CADRE COMMUN des rubriques Médecins et Salles. Les deux ont le même fonctionnement : liste, fiche,
+ * horaires et absences. $estSalle indique laquelle est ouverte et adapte les textes.
+ */
 use function Bolingo\Gestion\nomMedecin;
 
 // Les liens conservent la recherche et la page de départ quand on revient à l'annuaire.

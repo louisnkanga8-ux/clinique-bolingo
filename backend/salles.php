@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Annuaire, fiche et enregistrement des salles.
+ * Les ouvertures et les fermetures passent par periodes.php et gestion-planning.php.
+ */
+
 namespace Bolingo\Gestion;
 
 use PDO;
@@ -45,6 +50,7 @@ function annuaireSalles(PDO $pdo, array $entree): array
     return compact('total', 'sansHoraire', 'pages', 'numero', 'lignes', 'recherche', 'filtre');
 }
 
+/** Fiche d’une salle avec ses ouvertures et ses fermetures. $verrou protège la ligne avant une modification. */
 function dossierSalle(PDO $pdo, string $id, bool $admin, bool $verrou = false): array
 {
     $lire = $pdo->prepare('SELECT ID_Salle, Salle, Equipement FROM salles WHERE ID_Salle = ?'
@@ -65,6 +71,7 @@ function ecrireSalle(PDO $pdo, string $id, array $saisie, string $version, strin
     if ($doublon->fetchColumn() !== false) {
         throw new InvalidArgumentException('Une salle porte déjà ce nom. Choisissez un nom distinct.');
     }
+    // L’ID d’une nouvelle salle est calculé à partir du formulaire. Un double envoi ne crée pas deux salles.
     if ($id === '') {
         $id = 'S' . strtoupper(substr(hash_hmac('sha256', $version, $csrf), 0, 9));
         $sql = 'INSERT INTO salles (Salle, Equipement, ID_Salle) VALUES (?, ?, ?)';

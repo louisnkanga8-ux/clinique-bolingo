@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Enregistrement des fiches des médecins et des salles, réservé à l’administrateur.
+ * Commencer par enregistrerFiche(), appelée par gestion/controleur-ressources.php.
+ */
+
 namespace Bolingo\Gestion;
 
 use DateTimeImmutable;
@@ -26,6 +31,7 @@ function couvreConsultation(array $p, array $rdv): bool
 /** Protéger les réservations en cours ou à venir, y compris celles issues d'un import. */
 function protegerConsultations(PDO $pdo, array $fiche, string $type, ?array $ancien, ?array $nouveau, string $instant): void
 {
+    // Ajouter un horaire ou annuler une absence ne gêne aucun rendez-vous existant.
     if (($type === 'horaire' && !$ancien) || ($type === 'absence' && !$nouveau)) return;
     $objet = isset($fiche['ID_Salle']) ? 'Salle' : 'Medecin';
     $lire = $pdo->prepare("SELECT r.ID_RDV, r.Date AS debut, r.Date AS fin,
@@ -43,6 +49,7 @@ function protegerConsultations(PDO $pdo, array $fiche, string $type, ?array $anc
         } else {
             if (!couvreConsultation($ancien, $rdv)) continue;
             if ($nouveau && couvreConsultation($nouveau, $rdv)) continue;
+            // Un autre horaire peut encore couvrir la consultation. continue 2 passe au rendez-vous suivant.
             foreach ($fiche['horaire'] as $autre) {
                 if ($autre['id'] !== $ancien['id'] && couvreConsultation($autre, $rdv)) continue 2;
             }
@@ -127,6 +134,7 @@ function enregistrerFiche(PDO $pdo, array $agent, string $id, string $mode, arra
                 throw new DomainException('La fiche a changé. Rouvrez-la avant de continuer.');
             }
         }
+        // Écrire selon la demande : une période du planning, une salle ou un médecin.
         if ($planning) {
             ecrirePeriode($pdo, $fiche, $mode, $saisie, $maintenant->format('Y-m-d H:i:s'));
         } elseif ($salle) {
@@ -147,6 +155,7 @@ function enregistrerFiche(PDO $pdo, array $agent, string $id, string $mode, arra
         return $id;
     } catch (\Throwable $e) {
         $pdo->rollBack();
+        // MariaDB renvoie le code 1062 quand une valeur unique existe déjà.
         if ($e instanceof \PDOException && ($e->errorInfo[1] ?? null) === 1062) {
             throw new DomainException('Cet identifiant existe déjà. Vérifiez la fiche avant de recommencer.');
         }

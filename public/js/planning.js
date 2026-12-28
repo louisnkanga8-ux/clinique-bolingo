@@ -1,23 +1,47 @@
+/*
+ * PLANNING : annuaire des médecins, prise de rendez-vous, reçu et espace patient.
+ * Chargé par medecins.html et rendez-vous.html.
+ *
+ * Pour lire ce fichier, commencer par start(), tout en bas. Elle choisit la vue selon l'adresse :
+ *   directory()               medecins.html : cartes, recherche et filtres
+ *   booking()                 rendez-vous.html : service, médecin, date, heure, confirmation
+ *   showReceipt()             rendez-vous.html?rdv=RÉFÉRENCE : reçu du rendez-vous
+ *   afficherMonProfil()       rendez-vous.html?vue=mon-profil
+ *   afficherMesRendezVous()   rendez-vous.html?vue=mes-rendez-vous
+ *
+ * Forme des données reçues (data) :
+ *   du, au      premier et dernier jour affichés, au format AAAA-MM-JJ
+ *   minutes     durée d'une consultation
+ *   medecins    liste de {id, nom, specialite, jours}, où jours associe une date à ses heures libres,
+ *               par exemple {"2027-01-04": ["09:00", "09:30"]}
+ */
 // Les dates de l'API sont déjà celles de Kinshasa. Les manipuler en UTC
 // évite que le navigateur ne décale le jour selon le pays du visiteur.
 (() => {
+  // Raccourcis : $ renvoie le premier élément trouvé, all renvoie tous les éléments dans un tableau.
   const $ = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
   const day = iso => new Date(iso + 'T00:00:00Z');
   const format = (iso, options = {day: 'numeric', month: 'long', year: 'numeric'}) =>
     day(iso).toLocaleDateString('fr-FR', {...options, timeZone: 'UTC'});
+  // Créer un élément avec textContent : une valeur venue de la base reste du texte, jamais du HTML.
   const text = (tag, value, className = '') => {
     const node = document.createElement(tag);
     node.className = className;
     node.textContent = value;
     return node;
   };
+  // Comparer sans accents ni majuscules : « Pédiatrie » et « pediatrie » deviennent identiques.
   const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
   const specialties = data => [...new Set(data.medecins.map(m => m.specialite))];
   const firstDay = m => Object.keys(m.jours)[0];
   const next = (date, time) => 'Prochain créneau le ' +
     format(date, {day: 'numeric', month: 'short'}) + ' à ' + time.replace(':', ' h ');
 
+  /*
+   * ANNUAIRE (medecins.html). Remplir la liste des spécialités, distribuer les cartes dans les deux
+   * groupes, puis recalculer l'affichage à chaque changement de filtre.
+   */
   function directory(data) {
     const search = $('#recherche-medecin');
     const select = $('#specialite');
@@ -25,6 +49,7 @@
     const note = $('#filtres-note');
     select.replaceChildren(new Option('Toutes les spécialités', ''));
     for (const s of specialties(data)) select.add(new Option(s, s));
+    // Un lien de la page Services peut arriver avec une spécialité déjà choisie (?specialite=…).
     const requested = new URLSearchParams(location.search).get('specialite');
     if (requested && specialties(data).includes(requested)) select.value = requested;
     [search, select, ...filters].forEach(control => { control.disabled = false; });
@@ -32,6 +57,7 @@
     const featured = $('#meilleurs-medecins .doctors-grid');
     const other = $('#autres-medecins .doctors-grid');
     const profiles = all('.doctor-card');
+    // Associer chaque médecin à sa carte et à la ligne qui affiche son prochain créneau.
     const cards = new Map();
     const seen = new Set();
     featured.replaceChildren();
@@ -54,14 +80,17 @@
       const slot = text('a', '', 'planning-link');
       card.querySelector('.doctor-card-body').append(slot);
       cards.set(m, {card, slot});
+      // Le premier médecin de chaque spécialité va dans « Nos meilleurs médecins », les suivants dans « Nos autres médecins ».
       (seen.has(m.specialite) ? other : featured).append(card);
       seen.add(m.specialite);
     }
     if (!other.children.length) other.append(text('p', 'Aucun autre médecin à afficher pour le moment.', 'doctors-empty'));
 
+    // « Cette semaine » se termine le dimanche qui suit le premier jour du planning.
     const sunday = day(data.du);
     sunday.setUTCDate(sunday.getUTCDate() + (7 - sunday.getUTCDay()) % 7);
     const end = sunday.toISOString().slice(0, 10);
+    // Masquer toutes les cartes, puis réafficher celles qui passent les quatre critères : spécialité, texte, jour, horaire.
     function filter() {
       const period = $('[name="disponibilite"][aria-pressed="true"]').value;
       const time = $('[name="horaire"][aria-pressed="true"]').value;
@@ -93,6 +122,7 @@
     }
     search.addEventListener('input', filter);
     select.addEventListener('change', filter);
+    // Dans un groupe de boutons, un seul reste enfoncé (aria-pressed), pour l'œil comme pour le lecteur d'écran.
     for (const button of filters) button.onclick = () => {
       for (const b of filters) if (b.name === button.name) b.setAttribute('aria-pressed', String(b === button));
       filter();
@@ -100,8 +130,14 @@
     filter();
   }
 
+  /*
+   * PRISE DE RENDEZ-VOUS (rendez-vous.html). Les choix s'enchaînent et chaque fonction prépare la suivante :
+   * service, doctors(), choose(), calendar(), times(), puis review() pour le récapitulatif.
+   * L'état tient dans quatre variables : doctor, date, hour et month.
+   */
   function booking(data) {
     const requested = new URLSearchParams(location.search).get('medecin');
+    // Seuls les médecins qui ont au moins un jour libre peuvent être réservés.
     const available = data.medecins.filter(firstDay);
     let doctor = available.find(m => m.id === requested) || available[0];
     let date, hour, month;
@@ -119,8 +155,10 @@
     const confirm = $('#rdv-confirmer');
     const message = $('#confirm-help');
     const instruction = message.textContent;
+    // envoi identifie la demande : si le réseau coupe, un nouvel essai retrouve la même demande au lieu d'en créer une deuxième.
     let envoi;
     let sending = false;
+    // Envoyer la demande. Le serveur vérifie à nouveau le créneau, car un autre patient a pu le prendre entre-temps.
     confirm.onclick = async () => {
       if (!doctor || !hour || sending) return;
       sending = true;
@@ -137,6 +175,7 @@
         sending = false;
         actions.inert = false;
         confirm.textContent = 'Confirmer le rendez-vous';
+        // 409 : créneau déjà pris. 401 ou 403 : session expirée. 422 : choix refusé. Chaque cas a son message.
         const conflict = error.status === 409;
         const expired = [401, 403].includes(error.status);
         if (conflict || expired) {
@@ -151,6 +190,7 @@
       }
     };
 
+    // Mettre à jour le récapitulatif et bloquer les liens « Continuer » tant que le choix de l'étape manque.
     function review() {
       confirm.disabled = sending || !hour;
       if (!sending) message.textContent = instruction;
@@ -172,6 +212,7 @@
       }
     }
 
+    // Afficher les heures libres du jour choisi. Changer de jour efface l'heure précédente.
     function times() {
       hour = null;
       envoi = null;
@@ -186,6 +227,7 @@
       review();
     }
 
+    // Dessiner le mois : les jours libres deviennent des boutons radio, les autres restent en gris.
     function calendar() {
       const body = $('.booking-calendar tbody');
       body.replaceChildren();
@@ -195,6 +237,7 @@
       previous.disabled = month <= data.du.slice(0, 7);
       following.disabled = month >= data.au.slice(0, 7);
       let row = body.insertRow();
+      // getUTCDay() commence au dimanche. Le décalage aligne la grille sur le lundi.
       for (let i = 0; i < (cursor.getUTCDay() + 6) % 7; i++) row.insertCell();
       while (cursor.toISOString().startsWith(month)) {
         const iso = cursor.toISOString().slice(0, 10);
@@ -226,6 +269,7 @@
     hours.onchange = event => { hour = event.target.value; review(); };
 
 
+    // Choisir un médecin ouvre directement son premier jour disponible.
     function choose(m) {
       doctor = m;
       date = firstDay(m);
@@ -233,6 +277,7 @@
       $('#date-heure .booking-heading p:last-child').textContent = 'Dr ' + m.nom + ' · ' + m.specialite;
       calendar();
     }
+    // Lister les médecins de la spécialité choisie.
     function doctors(selected) {
       $('#service-selection').textContent = selected.specialite;
       choices.replaceChildren();
@@ -278,6 +323,7 @@
     services.onchange = event => doctors(available.find(m => m.specialite === event.target.value));
     help.textContent = doctor ? 'Disponibilités sur 28 jours · heure de Kinshasa.' : 'Aucun créneau disponible sur les 28 prochains jours.';
     if (doctor) doctors(doctor);
+    // Empêcher d'ouvrir une étape par son adresse si les choix précédents manquent.
     function guard() {
       if (location.hash === '#confirmation') {
         location.replace(hour ? '#verification' : '#service');
@@ -293,6 +339,10 @@
     guard();
   }
 
+  /*
+   * REÇU (rendez-vous.html?rdv=RÉFÉRENCE#confirmation). Le titre, le message et le bouton
+   * « réessayer » dépendent du statut renvoyé par le serveur.
+   */
   function showReceipt(rdv) {
     const pending = rdv.statut === 'En attente';
     const confirmed = ['Confirmé', 'Reporté', 'Terminé'].includes(rdv.statut);
@@ -340,6 +390,7 @@
     document.querySelector('.header-account-menu a[href$="?vue=' + id + '"]')?.setAttribute('aria-current', 'page');
   }
 
+  // MON PROFIL : chaque champ data-profil de la page reçoit la valeur du même nom.
   function afficherMonProfil() {
     ouvrirVuePatient('mon-profil', 'Mon profil');
     const message = $('#profil-message');
@@ -373,6 +424,7 @@
     charger();
   }
 
+  // MES RENDEZ-VOUS : deux rubriques, « À venir » et « Historique », rechargées quand une notification arrive.
   function afficherMesRendezVous() {
     ouvrirVuePatient('mes-rendez-vous', 'Mes rendez-vous');
     const groupes = $('#mes-rdv-groupes');
@@ -406,6 +458,7 @@
 
     let enCours;
     async function actualiser() {
+      // Abandonner la lecture précédente si une nouvelle démarre, pour garder la réponse la plus récente.
       enCours?.abort();
       const requete = new AbortController();
       enCours = requete;
@@ -437,6 +490,10 @@
     actualiser();
   }
 
+  /*
+   * POINT DE DÉPART. Reconnaître la page grâce à ses éléments et à son adresse, vérifier la session du
+   * patient (sauf pour l'annuaire, qui est public), charger les données puis lancer la vue.
+   */
   async function start() {
     const directoryPage = !!$('#recherche-medecin');
     const ref = new URLSearchParams(location.search).get('rdv');
@@ -469,6 +526,7 @@
     else booking(data);
   }
 
+  // Si le serveur ne répond pas, la page garde sa structure et affiche un message.
   start().catch(() => {
     if ($('#rdv-statut') && new URLSearchParams(location.search).get('rdv')) {
       $('#rdv-statut').textContent = 'Rendez-vous indisponible';

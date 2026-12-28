@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Horaires de la semaine et absences, communs aux médecins et aux salles.
+ * Ce fichier lit et contrôle les périodes. gestion-planning.php les enregistre.
+ */
+
 namespace Bolingo\Gestion;
 
 use PDO;
@@ -40,11 +45,13 @@ function chargerPeriodes(PDO $pdo, array $fiche, bool $admin): array
     return $fiche;
 }
 
+/** Empreinte de la fiche. Si elle a changé entre l’ouverture et l’envoi, la modification est refusée. */
 function versionFiche(array $fiche): string
 {
     return hash('sha256', json_encode($fiche, JSON_THROW_ON_ERROR));
 }
 
+/** Lit un champ du formulaire, retire les espaces en trop et contrôle sa longueur. */
 function champFiche(array $saisie, string $nom, int $max, bool $obligatoire = true): string
 {
     $v = $saisie[$nom] ?? '';
@@ -74,6 +81,7 @@ function periodePlanning(array $saisie, string $type): array
         }
         $p[$champ] = $heure . ':00';
     }
+    // Une absence de plusieurs jours peut finir plus tôt dans la journée que l’heure de son début.
     if ($p['fin'] < $p['debut'] || (($type === 'horaire' || $p['debut'] === $p['fin']) && $p['h2'] <= $p['h1'])) {
         throw new InvalidArgumentException('La fin doit être postérieure au début.');
     }
@@ -96,6 +104,7 @@ function jourDansPeriode(string $debut, string $fin, string $jour): bool
     return $date->modify("+$ecart days")->format('Y-m-d') <= $fin;
 }
 
+/** Vrai si deux périodes se chevauchent. Deux horaires doivent aussi concerner le même jour de semaine. */
 function periodesCommunes(array $a, array $b, string $type): bool
 {
     if ($type === 'absence') {

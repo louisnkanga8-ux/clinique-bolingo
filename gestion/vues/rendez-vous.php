@@ -1,3 +1,9 @@
+<?php
+/*
+ * RENDEZ-VOUS : compteurs, filtres (date, statut, recherche) et liste.
+ * Les filtres passent par l'adresse (method="get") : la page filtrée peut être rechargée ou gardée en favori.
+ */
+?>
 <main id="contenu" tabindex="-1">
   <div class="management-heading">
     <div>

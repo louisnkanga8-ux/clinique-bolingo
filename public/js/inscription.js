@@ -1,3 +1,8 @@
+/*
+ * INSCRIPTION en trois étapes (inscription.html) : identité, coordonnées, vérification.
+ * Les étapes sont dans la même page. showStep() affiche l'une d'elles, validate() contrôle ses champs,
+ * puis l'envoi final transmet les huit champs à public/api/inscription.php.
+ */
 (() => {
   const form = document.getElementById('registration-form');
   if (!form) return;
@@ -13,6 +18,7 @@
   const descriptions = ['Ces informations permettront à la clinique de préparer votre dossier patient.', 'Indiquez votre téléphone et votre lieu de résidence pour faciliter le suivi.', 'Relisez vos informations avant de terminer votre inscription.', 'Votre dossier patient a bien été enregistré.'];
   let current = 0;
 
+  // Afficher une étape et désactiver les autres. La quatrième vue (index 3) est la confirmation.
   function showStep(index, focus = true) {
     current = index;
     steps.forEach((step, i) => { step.hidden = i !== index; step.disabled = i !== index; });
@@ -29,6 +35,7 @@
     back.hidden = index === 0;
     next.textContent = index === 2 ? 'Confirmer l’inscription' : 'Continuer →';
     error.hidden = true;
+    // À la vérification, recopier les réponses. Pour une liste, montrer son libellé et non sa valeur.
     if (index === 2) form.querySelectorAll('[data-review]').forEach(output => {
       const input = form.elements.namedItem(output.dataset.review);
       output.textContent = input.tagName === 'SELECT' ? input.selectedOptions[0].textContent : input.value.trim();
@@ -36,6 +43,7 @@
     if (focus) title.focus({preventScroll: false});
   }
 
+  // Contrôler une étape dans le navigateur pour aider le patient. Le serveur refait tous les contrôles.
   function validate(index) {
     const fields = [...steps[index].querySelectorAll('input, select')];
     // Les fieldsets masqués sont désactivés ; réactiver seulement pendant cette validation.
@@ -66,8 +74,10 @@
   }
 
   let busy = false;
+  // attempt contient le numéro de parcours et le jeton de sécurité donnés par le serveur.
   let attempt;
 
+  // Appeler l'API avec une limite de vingt secondes et transformer un refus en message lisible.
   async function request(options) {
     const response = await fetch(form.action, {cache: 'no-store', signal: AbortSignal.timeout(20000), ...options});
     if (!response.headers.get('Content-Type')?.includes('application/json')) {
@@ -84,6 +94,7 @@
     return result;
   }
 
+  // Afficher l'ID patient reçu, puis vider le formulaire.
   function displayReceipt(id) {
     if (!/^PAT[0-9]{7}$/.test(id)) throw new Error('Confirmation indisponible. Réessayez.');
     success.querySelector('.registration-id strong').textContent = id;
@@ -95,6 +106,7 @@
     });
   }
 
+  // Bloquer le formulaire pendant l'envoi pour empêcher un double clic.
   function setBusy(value) {
     busy = value;
     form.inert = value;
@@ -110,6 +122,7 @@
     error.hidden = false;
   }
 
+  // Demander un parcours au serveur. Gardé dans l'historique, il permet de retrouver l'ID après une actualisation.
   async function prepare() {
     const headers = {};
     if (history.state?.parcours) headers['X-Parcours'] = history.state.parcours;
@@ -118,6 +131,7 @@
     if (attempt.id) displayReceipt(attempt.id);
   }
 
+  // Le même bouton fait avancer aux étapes 1 et 2, puis enregistre le dossier à l'étape 3.
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (busy) return;
@@ -157,6 +171,7 @@
   });
   document.getElementById('registration-cancel').addEventListener('click', () => form.reset());
   showStep(0, false);
+  // Page actualisée après un envoi : demander au serveur si le dossier existe déjà.
   if (history.state?.parcours) {
     setBusy(true);
     prepare().catch(showError).finally(() => setBusy(false));

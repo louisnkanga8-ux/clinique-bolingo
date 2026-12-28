@@ -1,3 +1,9 @@
+<?php
+/*
+ * CONNEXION DU PERSONNEL : adresse e-mail et mot de passe. En cas d'échec, le message ne précise pas
+ * lequel des deux est faux, pour ne pas aider une personne qui essaie des comptes au hasard.
+ */
+?>
 <!doctype html>
 <html lang="fr">
   <head>

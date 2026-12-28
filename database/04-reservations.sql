@@ -2,10 +2,13 @@
 SET NAMES utf8mb4;
 
 -- L'écriture sur une même journée attend la fin de la transaction précédente.
+-- Voir verrouillerJour() dans backend/reservation.php. La table contient une ligne par jour réservé.
 CREATE TABLE IF NOT EXISTS verrous_planning (
   Jour DATE NOT NULL PRIMARY KEY
 ) ENGINE=InnoDB;
 
+-- Une ligne par demande faite sur le site. Numero sert à fabriquer la référence, par exemple WEB0000012.
+-- Cle_Envoi évite un second rendez-vous si le patient envoie deux fois la même demande.
 CREATE TABLE IF NOT EXISTS reservations_web (
   Numero INT UNSIGNED NOT NULL AUTO_INCREMENT,
   Cle_Envoi CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

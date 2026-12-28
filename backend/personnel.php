@@ -105,6 +105,7 @@ function verifierIdentifiants(PDO $pdo, string $email, string $mot): ?array
     }
 }
 
+/** Vérifie les identifiants et ouvre la session. Un échec renvoie false sans en préciser la raison. */
 function authentifier(PDO $pdo, string $email, string $mot): bool
 {
     $compte = verifierIdentifiants($pdo, $email, $mot);
@@ -123,6 +124,7 @@ function ouvrirSessionAgent(array $compte): void
     $_SESSION['empreinte'] = hash('sha256', $compte['Mot_De_Passe']);
 }
 
+/** Renvoie l’agent de la session, ou null si son compte a été désactivé ou modifié depuis. */
 function agentConnecte(PDO $pdo): ?array
 {
     // Relire le profil à chaque requête pour appliquer toute désactivation immédiatement.
@@ -130,12 +132,15 @@ function agentConnecte(PDO $pdo): ?array
         FROM personnel WHERE ID_Personnel = ? AND Actif = 1');
     $lire->execute([$_SESSION['agent']]);
     $agent = $lire->fetch(PDO::FETCH_ASSOC);
+    // Le compte doit être actif, avec un profil connu, la même révision et le même mot de passe
+    // qu’à l’ouverture de la session.
     if (!$agent || !isset(PAGES[$agent['Profil']])
         || (int) $agent['Revision'] !== ($_SESSION['revision'] ?? null)
         || !hash_equals(hash('sha256', $agent['Mot_De_Passe']), $_SESSION['empreinte'] ?? '')) {
         renouveler();
         return null;
     }
+    // Le mot de passe haché n’est pas transmis au reste de la page.
     unset($agent['Mot_De_Passe']);
     return $agent;
 }

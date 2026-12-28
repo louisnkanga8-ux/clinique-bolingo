@@ -90,6 +90,7 @@ function lirePatient(PDO $pdo, string $id, bool $verrou = false): array
     return $fiche;
 }
 
+/** Nom affiché : prénom, nom puis postnom, sans les champs vides. */
 function nomPatient(array $fiche): string
 {
     return implode(' ', array_filter([$fiche['Prenom'], $fiche['Nom'], $fiche['Postnom']], static fn($v) => $v !== null && $v !== ''));

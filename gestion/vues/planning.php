@@ -1,3 +1,8 @@
+<?php
+/*
+ * MON PLANNING, réservé au médecin connecté : ses rendez-vous, puis ses créneaux libres sur 28 jours.
+ */
+?>
 <main id="contenu" tabindex="-1">
   <div class="management-heading">
     <div>

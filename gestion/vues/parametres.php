@@ -1,4 +1,7 @@
 <?php
+/*
+ * PARAMÈTRES : comptes du personnel et informations de la clinique. Sert aussi à « Mon mot de passe ».
+ */
 use const Bolingo\Personnel\PROFILS;
 
 $titre = match ($modeCompte) {

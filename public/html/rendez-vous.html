@@ -116,7 +116,7 @@
       styles du parcours.
     -->
     <main id="contenu" class="booking-page">
-      <!-- ===== Étape « Choisir un service » : visible avec l'adresse rendez-vous.html#service ===== -->
+      <!-- ===== Espace patient : « Mon profil » (?vue=mon-profil), masqué pendant la réservation ===== -->
       <section class="container booking-container patient-appointments" id="mon-profil" aria-labelledby="mon-profil-titre" hidden>
         <div class="booking-heading">
           <p class="eyebrow">Mon espace patient</p>
@@ -147,6 +147,7 @@
         </div>
         <a class="button button-secondary" href="rendez-vous.html?vue=mes-rendez-vous">Mes rendez-vous</a>
       </section>
+      <!-- ===== Espace patient : « Mes rendez-vous » (?vue=mes-rendez-vous) ===== -->
       <section class="container booking-container patient-appointments" id="mes-rendez-vous" aria-labelledby="mes-rdv-titre" hidden>
         <div class="booking-heading">
           <p class="eyebrow">Mon espace patient</p>
@@ -158,6 +159,7 @@
         <div id="mes-rdv-groupes"></div>
         <a class="button button-primary" href="rendez-vous.html">Prendre rendez-vous</a>
       </section>
+      <!-- ===== Étape « Choisir un service » : visible avec l'adresse rendez-vous.html#service ===== -->
       <div id="service" class="booking-step">
         <!--
           Conteneur centré : limite la largeur de lecture tout en gardant des marges adaptées aux
@@ -841,6 +843,7 @@
           </div>
         </div>
       </div>
+      <!-- ===== Reçu : visible avec l'adresse rendez-vous.html?rdv=RÉFÉRENCE#confirmation ===== -->
       <div id="confirmation" class="booking-step">
         <div class="container booking-container">
           <div class="confirmation-preview">

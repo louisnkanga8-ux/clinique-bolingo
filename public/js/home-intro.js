@@ -18,11 +18,13 @@
   let activeFinish;
   let currentMode;
 
+  // Choisir le message d'accueil : celui de la connexion ou celui de l'inscription.
   function mode() {
     const hash = location.hash.slice(1);
     return Object.hasOwn(messages, hash) ? hash : auth?.dataset.authDefault;
   }
 
+  // Préparer l'introduction, la lancer, puis la retirer de la page.
   function play(intro) {
     if (auth) {
       currentMode = mode();
@@ -44,6 +46,7 @@
     let finished = false;
     let timer;
 
+    // Retirer l'introduction une seule fois et prévenir cascade.js que la page peut s'animer.
     function finish() {
       if (finished) return;
       finished = true;
@@ -56,6 +59,7 @@
       document.dispatchEvent(new Event('bolingo:intro-end'));
     }
 
+    // Mesurer la position réelle du logo pour que le cercle se referme exactement dessus.
     function updateGeometry() {
       if (finished || !target || !logo || !content) return;
       const bounds = intro.getBoundingClientRect();

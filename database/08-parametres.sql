@@ -1,11 +1,14 @@
 -- Après 05-personnel.sql. Ne change ni les mots de passe ni les affectations existantes.
 SET NAMES utf8mb4;
+-- Revision augmente à chaque modification du compte et ferme ses anciennes sessions.
+-- Doit_Changer vaut 1 quand le mot de passe est temporaire.
 ALTER TABLE personnel
     ADD COLUMN IF NOT EXISTS Revision INT UNSIGNED NOT NULL DEFAULT 1,
     ADD COLUMN IF NOT EXISTS Doit_Changer TINYINT(1) NOT NULL DEFAULT 0;
 
 -- Une seule fiche pour la clinique. Les horaires concernent l'accueil du lundi au vendredi.
 CREATE TABLE IF NOT EXISTS parametres_clinique (
+    -- Id vaut toujours 1 : une deuxième fiche est donc impossible.
     Id TINYINT UNSIGNED PRIMARY KEY CHECK (Id = 1),
     Nom VARCHAR(120) NOT NULL,
     Telephone VARCHAR(30) NOT NULL,
@@ -13,6 +16,7 @@ CREATE TABLE IF NOT EXISTS parametres_clinique (
     Adresse VARCHAR(300) NOT NULL,
     Ouverture TIME NOT NULL,
     Fermeture TIME NOT NULL,
+    -- Durée d’une nouvelle consultation, en minutes.
     Duree INT UNSIGNED NOT NULL,
     Alerte_Attente TINYINT(1) NOT NULL DEFAULT 1,
     Revision INT UNSIGNED NOT NULL DEFAULT 1,

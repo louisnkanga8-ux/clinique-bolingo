@@ -1,4 +1,9 @@
 <?php
+/*
+ * Actions d'une fiche : reporter, annuler, terminer. actionsRdv() renvoie celles que le profil peut faire.
+ * Champs cachés : csrf prouve que le formulaire vient de la gestion, version détecte une fiche modifiée
+ * entre-temps par un collègue. Les créneaux de report sont chargés par public/gestion/rendez-vous.js.
+ */
 $actions = Bolingo\Gestion\actionsRdv($agent, $rdv);
 $version = Bolingo\Gestion\versionRdv($rdv);
 $libelles = [

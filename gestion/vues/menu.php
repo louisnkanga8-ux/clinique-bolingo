@@ -1,3 +1,10 @@
+<?php
+/*
+ * MENU de la gestion. $autorisees contient les rubriques permises au profil connecté.
+ * Masquer un lien ne suffit pas à protéger une page : index.php vérifie aussi le droit à chaque ouverture.
+ * aria-current="page" signale la rubrique ouverte et lui donne sa couleur dans gestion.css.
+ */
+?>
 <?php if (in_array('accueil', $autorisees, true)): ?>
 <a href="?page=accueil"<?= $page === 'accueil' ? ' aria-current="page"' : '' ?>
           ><svg

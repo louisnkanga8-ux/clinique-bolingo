@@ -1,8 +1,13 @@
 <?php
+/*
+ * Liste des rendez-vous, commune à la rubrique Rendez-vous et au planning du médecin.
+ * data-label répète le nom de la colonne : sur mobile, gestion.css transforme chaque ligne en carte.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 
 $texteTitre = $page === 'planning' ? 'Mes rendez-vous' : 'Liste des rendez-vous';
+// Les liens de pagination gardent les filtres déjà appliqués.
 $parametres = array_filter(['page' => $page] + $liste['filtre'], static fn($v) => $v !== '');
 $adressePage = static fn(int $n): string => '?' . http_build_query($parametres + ['numero' => $n]) . '#liste-rendez-vous';
 ?>

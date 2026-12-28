@@ -1,4 +1,7 @@
 <?php
+/*
+ * Fiche d'un médecin ou d'une salle : information principale, horaires, absences ou fermetures, rendez-vous.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\{dateFrancaise, nomMedecin};
 if ($infoFiche && $infoFiche[0] === $fiche[$cleId]): ?>

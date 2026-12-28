@@ -1,4 +1,8 @@
 <?php
+/*
+ * Haut du tableau de bord : la carte du prochain rendez-vous et les compteurs par statut.
+ * Les barres sont des SVG, car la politique de sécurité du site interdit les styles écrits dans le HTML.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\dateFrancaise;
 

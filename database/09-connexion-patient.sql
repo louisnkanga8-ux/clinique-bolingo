@@ -1,5 +1,7 @@
 -- Utiliser uniquement sur une base locale de démonstration, après le script 08.
 -- La connexion par ID est limitée au poste local. Un seul compteur suffit par base.
+-- Echeance est la fin de la période de comptage, puis celle de la pause après cinq échecs.
+-- Voir verifierIdLocal() dans backend/connexion-patient.php.
 CREATE TABLE IF NOT EXISTS limite_connexion_patient (
     Poste TINYINT UNSIGNED NOT NULL PRIMARY KEY,
     Echecs TINYINT UNSIGNED NOT NULL DEFAULT 0,

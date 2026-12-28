@@ -1,4 +1,7 @@
 <?php
+/*
+ * Formulaires des paramètres : compte, rôle, mot de passe, état du compte et coordonnées de la clinique.
+ */
 use const Bolingo\Personnel\PROFILS;
 
 $initial = $clinique ?? $ficheCompte ?? [];

@@ -60,6 +60,7 @@ try {
         $champs = ['ID_Patient', 'Nom', 'Postnom', 'Prenom', 'Sexe', 'Telephone', 'Province', 'Ville', 'Commune'];
         repondre(200, ['profil' => array_intersect_key($fiche, array_flip($champs))]);
     }
+    // Vider la session, la détruire, puis supprimer le cookie du navigateur.
     if ($action === 'deconnexion') {
         $_SESSION = [];
         session_destroy();
@@ -68,6 +69,7 @@ try {
     }
 
     $patient = null;
+    // Connexion avec l’ID seul, acceptée uniquement en local. Voir backend/connexion-patient.php.
     if ($action === 'connexion') {
         if (!Bolingo\connexionLocaleAutorisee()) {
             repondre(403, ['erreur' => 'La connexion par ID seul est réservée à la version locale de test.']);

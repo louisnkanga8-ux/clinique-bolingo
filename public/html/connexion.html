@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 
+<!--
+  Connexion du patient avec son ID. patient-demo.js envoie le formulaire au serveur, puis ouvre
+  la prise de rendez-vous. Le bouton reste désactivé jusqu'à la réponse du serveur.
+-->
 <html lang="fr">
   <head>
     <meta charset="utf-8">
@@ -37,6 +41,7 @@
 
       <div class="auth-card">
         
+        <!-- Panneau bleu : message de bienvenue et retour à l'accueil. -->
         <aside class="auth-welcome" aria-label="Bienvenue dans votre espace patient">
           <div class="auth-welcome-content">
             <img class="auth-emblem" src="../assets/icons/logo-white.svg" width="64" height="64" alt="">
@@ -60,6 +65,7 @@
           <h1 id="connexion-auth-titre">Connectez-vous</h1>
           <p class="auth-intro">Retrouvez votre espace patient et préparez votre rendez-vous.</p>
           
+          <!-- Un seul champ. La zone role="alert" annonce aussi les erreurs aux lecteurs d'écran. -->
           <form class="auth-form" id="patient-login" method="post" action="../api/patient.php" aria-labelledby="connexion-auth-titre">
             <div class="auth-field">
               <label for="connexion-id-patient">ID patient</label>

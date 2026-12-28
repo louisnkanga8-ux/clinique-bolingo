@@ -1,4 +1,8 @@
 <?php
+/*
+ * TABLEAU DE BORD : prochain rendez-vous, répartition par statut et agenda des consultations.
+ * Chaque bloc data-rdv-zone est remplacé toutes les 15 secondes par public/gestion/rendez-vous.js.
+ */
 use function Bolingo\Gestion\dateFrancaise;
 
 // Libellés partagés par la synthèse et l’agenda. Les données viennent toutes de $liste.

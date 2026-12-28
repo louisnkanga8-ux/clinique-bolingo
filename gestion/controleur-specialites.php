@@ -12,6 +12,7 @@ if ($idSpec === false || !in_array($modeSpec, ['', 'ajouter', 'modifier', 'assoc
 }
 if (!$adminSpec && ($modeSpec !== '' || $methode === 'POST')) erreur(403, 'Accès refusé.');
 $contexteSpec = array_filter(array_intersect_key($_GET, array_flip(['recherche','equipe','numero'])), 'is_string');
+// Formulaire envoyé : enregistrer, puis rediriger pour qu’une actualisation ne le renvoie pas.
 if ($methode === 'POST') {
     if (!$modeSpec || ($_POST['mode'] ?? null) !== $modeSpec || ($_POST['id'] ?? null) !== (string) $idSpec) {
         erreur(400, 'Formulaire invalide.');
@@ -27,10 +28,12 @@ if ($methode === 'POST') {
         exit;
     } catch (InvalidArgumentException | DomainException $e) {
         $message = $e->getMessage();
+        // 409 signale un conflit avec l’état actuel, 422 une saisie à corriger.
         http_response_code($e instanceof DomainException ? 409 : 422);
     }
 }
 
+// Charger les données que la vue specialites.php affichera.
 try {
     $spec = $idSpec ? lireSpecialite($pdo, $idSpec) : null;
     if (!$modeSpec && !$spec) {

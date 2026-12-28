@@ -1,4 +1,7 @@
 <?php
+/*
+ * Fiche d'un patient : identité, coordonnées et historique de ses rendez-vous.
+ */
 use const Bolingo\Gestion\STATUTS;
 use function Bolingo\Gestion\{dateFrancaise, nomPatient};
 $ref = ['patient' => $patient['ID_Patient']];

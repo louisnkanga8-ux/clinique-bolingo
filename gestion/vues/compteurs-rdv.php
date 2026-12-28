@@ -1,4 +1,7 @@
 <?php
+/*
+ * Les quatre cartes de chiffres en haut de la page Rendez-vous.
+ */
 $chiffres = [
     ['calendar', 'blue', array_sum($liste['comptes']), 'Rendez-vous au total'],
     ['clock', 'orange', $liste['comptes']['En attente'] ?? 0, 'En attente de confirmation'],

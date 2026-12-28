@@ -1,3 +1,8 @@
+<?php
+/*
+ * Liste des salles : compteurs, recherche, filtre sur les horaires et accès aux fiches.
+ */
+?>
       <section class="stats-grid med-stats" aria-label="Résultats de la recherche">
         <?php foreach ([['total','Salles','building'], ['sansHoraire','Sans horaire en cours ou à venir','calendar']] as [$cle,$libelle,$icone]): ?>
           <article class="stat-card">

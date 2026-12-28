@@ -1,4 +1,8 @@
 <?php
+/*
+ * Formulaire d'ajout ou de modification d'un patient. Après une erreur, les réponses saisies sont conservées.
+ * À la modification, seules les coordonnées changent : l'identité reste celle de l'inscription.
+ */
 use const Bolingo\PROVINCES;
 use function Bolingo\Gestion\versionPatient;
 

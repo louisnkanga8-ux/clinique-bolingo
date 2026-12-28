@@ -1,4 +1,8 @@
 <!DOCTYPE html>
+<!--
+  Inscription du patient en trois étapes, réunies dans un seul formulaire. inscription.js affiche
+  une étape à la fois, contrôle les champs, puis envoie le dossier au serveur.
+-->
 <html lang="fr">
   <head>
     <meta charset="utf-8">
@@ -32,6 +36,7 @@
     </div>
     <a class="skip-link" href="#contenu">Aller au contenu</a>
     <main id="contenu" class="registration-main container">
+      <!-- Panneau bleu : progression dans les trois étapes. -->
       <aside class="registration-guide" aria-labelledby="registration-guide-title">
         <img class="registration-emblem" src="../assets/icons/logo-white.svg" width="64" height="64" alt="">
         <div class="registration-guide-copy">
@@ -50,6 +55,7 @@
         <p class="registration-intro" id="registration-description">Ces informations permettront à la clinique de préparer votre dossier patient.</p>
         <noscript><p class="registration-status">Activez JavaScript pour parcourir les étapes. Aucun enregistrement n’est effectué.</p></noscript>
         <form id="registration-form" method="post" action="../api/inscription.php" novalidate>
+          <!-- Étape 1 : identité. L'attribut name de chaque champ porte le nom de la colonne en base. -->
           <fieldset class="registration-step" data-step="0">
             <legend class="sr-only">Votre identité</legend>
             <div class="registration-fields">
@@ -59,6 +65,7 @@
               <div class="registration-field"><label for="patient-sexe">Sexe</label><select id="patient-sexe" name="Sexe" required><option value="">Sélectionner</option><option value="F">Féminin</option><option value="M">Masculin</option></select></div>
             </div>
           </fieldset>
+          <!-- Étape 2 : téléphone et lieu de résidence. -->
           <fieldset class="registration-step" data-step="1">
             <legend class="sr-only">Vos coordonnées</legend>
             <div class="registration-fields">
@@ -99,6 +106,7 @@
               <div class="registration-field"><label for="patient-commune">Commune</label><input id="patient-commune" name="Commune" autocomplete="address-level3" maxlength="50" placeholder="Votre commune" required></div>
             </div>
           </fieldset>
+          <!-- Étape 3 : relecture. Chaque data-review reçoit la réponse du champ du même nom. -->
           <fieldset class="registration-step" data-step="2">
             <legend class="sr-only">Vérification des informations</legend>
             <div class="registration-review-heading"><h2>Identité</h2><button type="button" class="registration-edit" data-edit-step="0">Modifier l’identité</button></div>
@@ -114,6 +122,7 @@
           </div>
           <p class="registration-login-prompt"><span>Déjà inscrit ?</span><a class="registration-login" href="connexion.html">Se connecter <span aria-hidden="true">→</span></a></p>
         </form>
+        <!-- Confirmation : affichée seulement quand le serveur a attribué un ID patient. -->
         <section id="registration-success" aria-label="Confirmation de votre inscription" hidden>
           <details class="header-notifications" name="patient-header-menu">
             <summary aria-label="Notifications de la clinique" title="Notifications de la clinique">
